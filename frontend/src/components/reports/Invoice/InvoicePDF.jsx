@@ -1,6 +1,7 @@
 import React, {forwardRef} from 'react';
 import {PaymentHelper} from "@helpers/PaymentHelper";
 import {StudentHelper} from "@helpers/StudentHelper";
+import {toArabicNumerals} from "@helpers/numberHelper.js";
 import styles from './Invoice.module.css';
 import ReportsHeader from "@reports/ReportsHeader/ReportsHeader.jsx";
 
@@ -8,9 +9,9 @@ export const InvoicePDF = forwardRef(({payment, student, academicYear, summaryDa
     const formattedAmount = PaymentHelper.formatCurrency(payment.value);
     const amountInWords = PaymentHelper.numberToArabicWords(payment.value);
 
-    const nationalId = student.nid || "--------------";
-    const studentId = student.id || "----";
-    const currentYear = academicYear || "2025 - 2026";
+    const nationalId = toArabicNumerals(student.nid || "--------------");
+    const studentId = toArabicNumerals(student.id || "----");
+    const currentYear = toArabicNumerals(academicYear || "2025 - 2026");
 
     return (
         <div ref={ref} className={styles.page}>
@@ -58,8 +59,8 @@ export const InvoicePDF = forwardRef(({payment, student, academicYear, summaryDa
                     </div>
                     <div className={styles.tableRowLast}>
                         <span
-                            className={`${styles.tableCell} ${styles.noBorderLeft}`}>{student?.classroom?.name?.match(/\d+\/\d+/ig) || "-"}</span>
-                        <span className={styles.tableCell}>{student.classroom?.grade || "-"}</span>
+                            className={`${styles.tableCell} ${styles.noBorderLeft}`}>{toArabicNumerals(student?.classroom?.name?.match(/\d+\/\d+/)?.[0] || "-")}</span>
+                        <span className={styles.tableCell}>{toArabicNumerals(student.classroom?.grade || "-")}</span>
                         <span className={styles.tableCell}>{student.classroom?.level || "-"}</span>
                     </div>
                 </div>
@@ -71,8 +72,8 @@ export const InvoicePDF = forwardRef(({payment, student, academicYear, summaryDa
                         <span className={styles.tableHeaderCell}>القيمة</span>
                     </div>
                     <div className={styles.tableRowLast}>
-                        <span className={`${styles.tableCell} ${styles.noBorderLeft}`}>{payment.id}</span>
-                        <span className={styles.tableCell}>{payment.date.replaceAll("-", "/")}</span>
+                        <span className={`${styles.tableCell} ${styles.noBorderLeft}`}>{toArabicNumerals(payment.id)}</span>
+                        <span className={styles.tableCell}>{toArabicNumerals(payment.date.replaceAll("-", "/"))}</span>
                         <span className={styles.tableCell}>{formattedAmount}</span>
                     </div>
                 </div>

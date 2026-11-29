@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: "/up",
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(\App\Http\Middleware\NormalizeArabicNumbers::class);
         $middleware->trustProxies(at: "*");
         $middleware->redirectGuestsTo(fn() => config("app.frontend_url"));
         $middleware->statefulApi();

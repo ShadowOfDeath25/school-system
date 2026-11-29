@@ -23,6 +23,87 @@ if (! function_exists('getLevel')) {
         };
     }
 }
+if (! function_exists('fileDataUri')) {
+    /**
+     * Encode a local file as a data URI so PDF rendering never has to read it from disk.
+     * Browsershot 5.5+ blocks file:// requests when rendering HTML.
+     */
+    function fileDataUri(?string $path, ?string $basePath = null): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+
+        $realPath = realpath($path);
+        if (! $realPath || ! is_file($realPath)) {
+            return null;
+        }
+
+        $allowedBases = array_filter([
+            realpath(public_path()),
+            realpath(storage_path('app')),
+            $basePath ? realpath($basePath) : null,
+        ]);
+
+        $isAllowed = false;
+        foreach ($allowedBases as $base) {
+            if (str_starts_with($realPath, $base . DIRECTORY_SEPARATOR)) {
+                $isAllowed = true;
+                break;
+            }
+        }
+
+        if (! $isAllowed) {
+            return null;
+        }
+
+        $mime = match (strtolower(pathinfo($realPath, PATHINFO_EXTENSION))) {
+            'ttf' => 'font/ttf',
+            'otf' => 'font/otf',
+            'woff' => 'font/woff',
+            'woff2' => 'font/woff2',
+            'svg' => 'image/svg+xml',
+            default => mime_content_type($realPath) ?: 'application/octet-stream',
+        };
+
+        return 'data:'.$mime.';base64,'.base64_encode(file_get_contents($realPath));
+    }
+}
+if (! function_exists('pdfInlineCss')) {
+    /**
+     * Report stylesheets with every local url() replaced by a data URI.
+     */
+    function pdfInlineCss(): string
+    {
+        $dir = public_path('css');
+        $css = '';
+
+        foreach (['pdf.css', 'pdf-fonts.css'] as $file) {
+            $filePath = "$dir/$file";
+            if (! is_file($filePath)) {
+                continue;
+            }
+
+            $content = file_get_contents($filePath);
+
+            $css .= preg_replace_callback(
+                '/url\(\s*([\'"]?)([^\'")]+)\1\s*\)/',
+                function (array $match) use ($dir) {
+                    if (preg_match('#^(data:|https?://)#', $match[2])) {
+                        return $match[0];
+                    }
+
+                    $uri = fileDataUri(realpath("$dir/{$match[2]}") ?: null);
+
+                    return $uri ? "url('$uri')" : $match[0];
+                },
+                $content
+            )."\n";
+        }
+
+        return $css;
+    }
+}
 if (! function_exists('generateReportUUID')) {
     function generateReportUUID(): array
     {

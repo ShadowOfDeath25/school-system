@@ -11,6 +11,7 @@ import IconButton from "@mui/material/IconButton";
 import EditIcon from "@mui/icons-material/Edit";
 import { useQueryClient } from "@tanstack/react-query";
 import { PaymentHelper } from "../../../utils/helpers/PaymentHelper.js";
+import { toArabicNumerals } from "@helpers/numberHelper.js";
 
 export default function PaymentsTable({ student, type, types, academicYear, btnText = "اضافة" }) {
     const paymentTypes = types || (type ? [type] : undefined);
@@ -173,11 +174,11 @@ export default function PaymentsTable({ student, type, types, academicYear, btnT
                         {payments?.data?.map((payment) => {
                             return (
                                 <tr key={`payment-${payment.id}`}>
-                                    <td key={`payment-${payment.id}-id`} className={styles.cell}>{payment.id}</td>
+                                    <td key={`payment-${payment.id}-id`} className={styles.cell}>{toArabicNumerals(payment.id)}</td>
                                     <td key={`payment-${payment.id}-date`}
-                                        className={styles.cell}>{payment.date.replaceAll('-', '/')}</td>
+                                        className={styles.cell}>{toArabicNumerals(payment.date.replaceAll('-', '/'))}</td>
                                     <td key={`payment-${payment.id}-value`}
-                                        className={styles.cell}>{payment.value - 0}</td>
+                                        className={styles.cell}>{toArabicNumerals(payment.value - 0)}</td>
                                     {showType && <td key={`payment-${payment.id}-type`}
                                         className={styles.cell}
                                     >

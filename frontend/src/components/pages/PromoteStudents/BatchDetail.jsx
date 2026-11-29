@@ -11,6 +11,7 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import RepeatIcon from "@mui/icons-material/Repeat";
 import SchoolIcon from "@mui/icons-material/School";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
+import { toArabicNumerals, toEnglishNumerals } from "@helpers/numberHelper.js";
 
 const DECISION_LABELS = {
     promoted: "ناجح",
@@ -83,7 +84,7 @@ export default function BatchDetail() {
                 <div className={styles.studentHeader}>
                     <h3>تفاصيل الترقية</h3>
                     <p>
-                        من عام {batch.from_academic_year} ← {batch.to_academic_year}
+                        من عام {toArabicNumerals(batch.from_academic_year)} ← {toArabicNumerals(batch.to_academic_year)}
                         {" | "}الحالة:{" "}
                         <span
                             className={`${styles.pill} ${batch.status === "completed" ? styles.pillCompleted : batch.status === "rolled_back" ? styles.pillRolledBack : styles.pillPending}`}>
@@ -214,12 +215,14 @@ export default function BatchDetail() {
                                 <label className={styles.numberField}>
                                     <span>عدد الطلاب الأوائل</span>
                                     <input
-                                        type="number"
-                                        min="1"
-                                        step="1"
-                                        value={topStudentCount}
-                                        onChange={(event) => setTopStudentCount(event.target.value)}
-                                        placeholder="مثال: 30"
+                                        type="text"
+                                        inputMode="numeric"
+                                        value={toArabicNumerals(topStudentCount)}
+                                        onChange={(event) => {
+                                            const next = toEnglishNumerals(event.target.value);
+                                            if (/^\d*$/.test(next)) setTopStudentCount(next);
+                                        }}
+                                        placeholder="مثال: ٣٠"
                                     />
                                 </label>
                             )}

@@ -3,6 +3,7 @@ import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
 import styles from './styles.module.css';
 import LoadingScreen from "@ui/LoadingScreen/LoadingScreen.jsx";
+import { toArabicNumerals } from "@helpers/numberHelper.js";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -72,7 +73,7 @@ export default function CustomPieChart({ data, loading = false }) {
                                 const style = meta.controller.getStyle(i);
 
                                 return {
-                                    text: label,
+                                    text: toArabicNumerals(label),
                                     fillStyle: style.backgroundColor,
                                     strokeStyle: 'transparent',
                                     lineWidth: 0,
@@ -102,7 +103,7 @@ export default function CustomPieChart({ data, loading = false }) {
                         const value = context.parsed || 0;
                         const total = context.dataset.data.reduce((acc, val) => acc + val, 0);
                         const percentage = ((value / total) * 100).toFixed(1);
-                        return `${label}: ${value.toLocaleString()} (${percentage}%)`;
+                        return `${toArabicNumerals(label)}: ${new Intl.NumberFormat('ar-EG').format(value)} (${toArabicNumerals(percentage)}%)`;
                     }
                 }
             }

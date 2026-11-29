@@ -1,18 +1,18 @@
 import styles from './styles.module.css'
-import GroupsIcon from '@mui/icons-material/Groups';
-export default function StatCard({stat, label, icon,backgroundColor}) {
+import { toArabicNumerals, toArabicNumeralsIfNumeric } from "@helpers/numberHelper.js";
+
+export default function StatCard({stat, label, icon, backgroundColor}) {
     return (
         <>
             <div className={styles.container}>
                 <div className={styles.texts}>
-                    <h4>{label}</h4>
-                    <span>{stat}</span>
+                    <h4>{toArabicNumeralsIfNumeric(label)}</h4>
+                    <span>{toArabicNumerals(stat)}</span>
                 </div>
-                <div className={styles.icon} style={{backgroundColor:backgroundColor}}>
+                <div className={styles.icon} style={{backgroundColor: backgroundColor}}>
                     {icon}
                 </div>
             </div>
         </>
     );
 }
-

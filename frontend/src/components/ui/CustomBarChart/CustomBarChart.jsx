@@ -11,6 +11,7 @@ import {
 import { Bar } from 'react-chartjs-2';
 import styles from './styles.module.css';
 import LoadingScreen from "@ui/LoadingScreen/LoadingScreen.jsx";
+import { toArabicNumerals } from "@helpers/numberHelper.js";
 
 ChartJS.register(
     CategoryScale,
@@ -30,9 +31,10 @@ export default function CustomBarChart({ data = [], loading = false }) {
     };
 
     const formatYAxis = (value) => {
-        if (value >= 1000000) return `${(value / 1000000).toFixed(1)}M`;
-        if (value >= 1000) return `${(value / 1000).toFixed(0)}K`;
-        return value;
+        let formatted = value;
+        if (value >= 1000000) formatted = `${(value / 1000000).toFixed(1)}M`;
+        else if (value >= 1000) formatted = `${(value / 1000).toFixed(0)}K`;
+        return toArabicNumerals(formatted);
     };
 
     const chartData = {
@@ -114,7 +116,14 @@ export default function CustomBarChart({ data = [], loading = false }) {
                 titleColor: getCssVariable('--primary-text-color'),
                 bodyColor: getCssVariable('--primary-text-color'),
                 padding: 12,
-                displayColors: true
+                displayColors: true,
+                callbacks: {
+                    label: function (context) {
+                        const label = context.dataset.label || '';
+                        const val = context.parsed.y !== null ? new Intl.NumberFormat('ar-EG').format(context.parsed.y) : '';
+                        return `${label}: ${val}`;
+                    }
+                }
             }
         }
     };

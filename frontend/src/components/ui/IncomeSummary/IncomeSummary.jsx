@@ -1,7 +1,7 @@
 import styles from './styles.module.css';
 import { useGetAll } from "@hooks/api/useCrud.js";
 import LoadingScreen from "../LoadingScreen/LoadingScreen.jsx";
-
+import { toArabicNumerals } from "@helpers/numberHelper.js";
 
 export default function IncomeSummary({ startDate, endDate }) {
     const { data, isLoading, isError } = useGetAll('reports/financial/summary', { start_date: startDate, end_date: endDate }, {
@@ -14,7 +14,7 @@ export default function IncomeSummary({ startDate, endDate }) {
 
     const { incomes, expenses } = data;
 
-    const formatValue = (val) => val;
+    const formatValue = (val) => toArabicNumerals(val);
 
     const totalIncomes = Object.values(incomes || {}).reduce((acc, val) => acc + parseFloat(val || 0), 0);
 
@@ -60,10 +60,9 @@ export default function IncomeSummary({ startDate, endDate }) {
                         <span className={styles.value}>{formatValue(uniformsExpense)}</span>
                     </div>
 
-                   
-                    {Object.entries(subExpenses).map(([type, value]) => (
-                        <div key={type} className={styles.item}>
-                            <span className={styles.label}>{type}</span>
+                    {Object.entries(subExpenses).map(([key, value]) => (
+                        <div key={key} className={styles.item}>
+                            <span className={styles.label}>{key}</span>
                             <span className={styles.value}>{formatValue(value)}</span>
                         </div>
                     ))}
@@ -74,18 +73,18 @@ export default function IncomeSummary({ startDate, endDate }) {
                     </div>
                 </div>
             </div>
+
             <div className={styles.section}>
-                <h3 className={styles.title}>صافي الربح</h3>
+                <h3 className={styles.title}>صافي الدخل</h3>
                 <div className={styles.grid}>
-                    <div className={styles.item}
-                        style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)', borderColor: 'var(--secondary-color)' }}>
+                    <div className={styles.item}>
                         <span className={styles.label}>الصافي</span>
-                        <span className={styles.value}
-                            style={{ fontSize: '1.5rem' }}>{formatValue(netIncome.toFixed(2))}</span>
+                        <span className={styles.value} style={{ color: netIncome >= 0 ? 'green' : 'red' }}>
+                            {formatValue(netIncome.toFixed(2))}
+                        </span>
                     </div>
                 </div>
             </div>
-
         </div>
     );
 }

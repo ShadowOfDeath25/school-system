@@ -6,7 +6,7 @@
     <!DOCTYPE html>
 <html>
     <head>
-        <link rel="stylesheet" href="{{ public_path('css/app.css') }}">
+        <x-styles/>
         <meta charset="utf-8">
         <title>@yield('title', 'Report')</title>
     </head>

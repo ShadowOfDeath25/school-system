@@ -1,3 +1,5 @@
+import { toArabicNumerals } from "@helpers/numberHelper.js";
+
 export const PaymentHelper = {
     PAYMENT_TYPES: {
         ADMINISTRATIVE: "مصروفات ادارية",
@@ -7,7 +9,7 @@ export const PaymentHelper = {
         EXTRA_DUES: "مستحقات اضافية",
         WITHDRAWAL: "مصروفات سحب الملف"
     },
-    formatCurrency: (value) => isNaN(value) ? "-" : value,
+    formatCurrency: (value) => isNaN(value) ? "-" : toArabicNumerals(value),
     getTotal: (data) => {
         let total = 0;
         if (data !== {}) {

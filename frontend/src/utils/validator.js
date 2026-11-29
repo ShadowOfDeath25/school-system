@@ -1,3 +1,5 @@
+import { toEnglishNumerals } from "@helpers/numberHelper.js";
+
 export const validator = {
     users: {
         email: (email) => {
@@ -12,18 +14,20 @@ export const validator = {
     },
     students: {
         nid: (nid) => {
-            return /^([0-9]{14}|SEED[0-9]{8})$/.test(nid)
+            const normalized = toEnglishNumerals(nid);
+            return /^([0-9]{14}|SEED[0-9]{8})$/.test(normalized)
         }
     },
     parents: {
         phoneNumber: (phone_number) => {
-            return !phone_number || /^(?:\+20|0)?1[0125][0-9]{8}$/.test(phone_number)
+            const normalized = toEnglishNumerals(phone_number);
+            return !phone_number || /^(?:\+20|0)?1[0125][0-9]{8}$/.test(normalized)
         }
 
     },
     seatNumbers: {
         ends_at: (ends_at, starts_at) => {
-            return Number(ends_at) > Number(starts_at)
+            return Number(toEnglishNumerals(ends_at)) > Number(toEnglishNumerals(starts_at))
         }
 
     }

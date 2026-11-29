@@ -1,6 +1,7 @@
 import React, {forwardRef} from 'react';
 import styles from './ArrearsReport.module.css';
 import ReportsHeader from "@reports/ReportsHeader/ReportsHeader.jsx";
+import { toArabicNumerals } from "@helpers/numberHelper.js";
 
 const ArrearsReportPDF = forwardRef(({data, metadata, academicYear: academicYearProp}, ref) => {
 
@@ -67,23 +68,23 @@ const ArrearsReportPDF = forwardRef(({data, metadata, academicYear: academicYear
 
                     <div className={styles.subHeaderTable}>
                         <div className={styles.subHeaderCell} style={{borderRight: 'none'}}>
-                            <span className={styles.subHeaderValue}>{info.actual}</span>
+                            <span className={styles.subHeaderValue}>{toArabicNumerals(info.actual)}</span>
                             <span className={styles.subHeaderLabel}>الطاقة الفعلية</span>
                         </div>
                         <div className={styles.subHeaderCell}>
-                            <span className={styles.subHeaderValue}>{info.capacity}</span>
+                            <span className={styles.subHeaderValue}>{toArabicNumerals(info.capacity)}</span>
                             <span className={styles.subHeaderLabel}>الطاقة الإستيعابية</span>
                         </div>
                         <div className={styles.subHeaderCell}>
-                            <span className={styles.subHeaderValue}>{info.level}</span>
+                            <span className={styles.subHeaderValue}>{toArabicNumerals(info.level)}</span>
                             <span className={styles.subHeaderLabel}>الفرقة</span>
                         </div>
                         <div className={styles.subHeaderCell}>
-                            <span className={styles.subHeaderValue}>{info.grade}</span>
+                            <span className={styles.subHeaderValue}>{toArabicNumerals(info.grade)}</span>
                             <span className={styles.subHeaderLabel}>المرحلة</span>
                         </div>
                         <div className={styles.subHeaderCell} style={{borderLeft: 'none'}}>
-                            <span className={styles.subHeaderValue}>{info.classCode}</span>
+                            <span className={styles.subHeaderValue}>{toArabicNumerals(info.classCode)}</span>
                             <span className={styles.subHeaderLabel}>رمز الفصل</span>
                         </div>
                     </div>
@@ -93,7 +94,7 @@ const ArrearsReportPDF = forwardRef(({data, metadata, academicYear: academicYear
                         <thead className={styles.tableHeader}>
                             <tr>
                                 <th rowSpan="2" className={`${styles.cellMobile}`}>المحمول</th>
-                                <th colSpan="4">المصروفات الدراسية - {reportData[0]?.value || 0}</th>
+                                <th colSpan="4">المصروفات الدراسية - {toArabicNumerals(reportData[0]?.value || 0)}</th>
                                 <th rowSpan="2" className={`${styles.cellName}`}>اسم التلميذ</th>
                                 <th rowSpan="2" className={`${styles.cellRegistration}`}>رقم القيد</th>
                                 <th rowSpan="2" className={`${styles.cellM}`} style={{borderLeft: 'none'}}>م</th>
@@ -120,19 +121,19 @@ const ArrearsReportPDF = forwardRef(({data, metadata, academicYear: academicYear
                                             <td className={styles.cellName}>&nbsp;</td>
                                             <td className={styles.cellRegistration}>&nbsp;</td>
                                             <td className={styles.cellM}
-                                                style={{borderLeft: 'none'}}>{pageIndex * ROWS_PER_PAGE + rowIndex + 1}</td>
+                                                style={{borderLeft: 'none'}}>{toArabicNumerals(pageIndex * ROWS_PER_PAGE + rowIndex + 1)}</td>
                                         </>
                                     ) : (
                                         <>
-                                            <td className={styles.cellMobile}>{student.mobile}</td>
-                                            <td>{student.remaining}</td>
-                                            <td>{student.exemptions}</td>
-                                            <td>{student.paid}</td>
-                                            <td style={{borderLeft: 'none'}}>{student.value}</td>
+                                            <td className={styles.cellMobile}>{toArabicNumerals(student.mobile)}</td>
+                                            <td>{toArabicNumerals(student.remaining)}</td>
+                                            <td>{toArabicNumerals(student.exemptions)}</td>
+                                            <td>{toArabicNumerals(student.paid)}</td>
+                                            <td style={{borderLeft: 'none'}}>{toArabicNumerals(student.value)}</td>
                                             <td className={styles.cellName}>{student.name}</td>
-                                            <td className={styles.cellRegistration}>{student.regId}</td>
+                                            <td className={styles.cellRegistration}>{toArabicNumerals(student.regId)}</td>
                                             <td className={styles.cellM}
-                                                style={{borderLeft: 'none'}}>{pageIndex * ROWS_PER_PAGE + rowIndex + 1}</td>
+                                                style={{borderLeft: 'none'}}>{toArabicNumerals(pageIndex * ROWS_PER_PAGE + rowIndex + 1)}</td>
                                         </>
                                     )}
                                 </tr>
@@ -142,13 +143,13 @@ const ArrearsReportPDF = forwardRef(({data, metadata, academicYear: academicYear
                             {pageIndex === totalPages - 1 && (
                                 <tr className={`${styles.totalsRow}`}>
                                     <td className={styles.cellMobile}></td>
-                                    <td>{totals.remaining}</td>
-                                    <td>{totals.exemptions}</td>
-                                    <td>{totals.paid}</td>
-                                    <td style={{borderLeft: 'none'}}>{totals.value}</td>
+                                    <td>{toArabicNumerals(totals.remaining)}</td>
+                                    <td>{toArabicNumerals(totals.exemptions)}</td>
+                                    <td>{toArabicNumerals(totals.paid)}</td>
+                                    <td style={{borderLeft: 'none'}}>{toArabicNumerals(totals.value)}</td>
                                     <td colSpan="3"
                                         style={{textAlign: 'right', paddingRight: '20px', borderLeft: 'none'}}>الإجمالي
-                                        لفصل {info.classCode}</td>
+                                        لفصل {toArabicNumerals(info.classCode)}</td>
                                 </tr>
                             )}
                         </tbody>
@@ -158,8 +159,8 @@ const ArrearsReportPDF = forwardRef(({data, metadata, academicYear: academicYear
                     <div className={styles.footer}>
                         <span
                             className={styles.timestamp}>التاريخ: {new Date().toLocaleDateString('ar-EG')} الساعة {new Date().toLocaleTimeString('ar-EG')}</span>
-                        <span className={styles.pageNumber}>( الصفحة {pageIndex + 1} )</span>
-                        <span>إجمالي الصفحات: {totalPages}</span>
+                        <span className={styles.pageNumber}>( الصفحة {toArabicNumerals(pageIndex + 1)} )</span>
+                        <span>إجمالي الصفحات: {toArabicNumerals(totalPages)}</span>
                     </div>
                 </div>
             ))}

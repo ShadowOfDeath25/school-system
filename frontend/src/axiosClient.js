@@ -19,6 +19,6 @@ const axiosClient = axios.create({
         });
         return searchParams.toString();
     }
-})
+});
 
-export default axiosClient
+export default axiosClient;

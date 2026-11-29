@@ -7,6 +7,7 @@ import Table from "@ui/Table/Table.jsx";
 import {useCreate} from "@hooks/api/useCrud.js";
 import ActivateAcademicYearButton from "@ui/ActivateAcademicYearButton/ActivateAcademicYearButton.jsx";
 import {useCurrentUser} from "@hooks/api/auth.js";
+import { toArabicNumerals, toEnglishNumerals } from "@helpers/numberHelper.js";
 
 
 export default function AcademicYears() {
@@ -52,16 +53,17 @@ export default function AcademicYears() {
                             <input
                                 min={1800}
                                 max={9999}
-                                onChange={(e) => setStartYear(Number(e.target.value))}
-                                value={startYear}
-                                type="number"
+                                onChange={(e) => setStartYear(Number(toEnglishNumerals(e.target.value)) || 0)}
+                                value={toArabicNumerals(startYear)}
+                                type="text"
+                                inputMode="numeric"
                                 style={{padding: '5px', borderRadius: '4px', border: '1px solid #ccc'}}
                             />
                             <span style={{margin: '0 5px'}}>/</span>
                             <input
                                 id={'start-year'}
-                                type="number"
-                                value={startYear + 1}
+                                type="text"
+                                value={toArabicNumerals(startYear + 1)}
                                 disabled={true}
                                 style={{padding: '5px', borderRadius: '4px', border: '1px solid #ccc'}}
                             />

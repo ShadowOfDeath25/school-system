@@ -1,5 +1,6 @@
 import styles from './styles.module.css';
 import { FormHelperText, MenuItem, Select } from '@mui/material';
+import { toArabicNumeralsIfNumeric } from "@helpers/numberHelper.js";
 
 export default function SelectField({
     name,
@@ -21,13 +22,11 @@ export default function SelectField({
     const selectValue = multiple ? (Array.isArray(value) ? value : []) : value ?? '';
     const renderMultipleValue = (selected) => {
         if (selected.length === 0) {
-
             return placeholder ? <em>{placeholder}</em> : null;
         }
 
-        return selected.map((val) => options.find((opt) => opt.value === val)?.label || val).join(' ، ');
+        return selected.map((val) => toArabicNumeralsIfNumeric(options.find((opt) => opt.value === val)?.label || val)).join(' ، ');
     };
-
 
     return (
         <div className={`${styles.inputWrapper} ${label ? '' : styles.noLabel} ${isModal ? styles.modalInputWrapper : ''}`}>
@@ -64,7 +63,7 @@ export default function SelectField({
                             key={option.value === undefined ? option : option.value}
                             value={option.value === undefined ? option : option.value}
                             disabled={option.disabled ?? false}>
-                            {option.label ?? option}
+                            {toArabicNumeralsIfNumeric(option.label ?? option)}
                         </MenuItem>
                     ))}
                 </Select>

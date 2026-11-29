@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="{{ public_path('css/app.css') }}">
+<x-styles/>
 <div class="letters">
 
     @foreach($studentsByClassrooms as $classroom)

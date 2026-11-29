@@ -5,6 +5,7 @@ import LoadingScreen from "@ui/LoadingScreen/LoadingScreen.jsx";
 import styles from "@ui/Page/style.module.css";
 import localStyles from './styles.module.css';
 import { getMarkPerformanceColor, getMarkPerformanceLabel } from "@helpers/MarksHelper.js";
+import { toArabicNumerals, toEnglishNumerals } from "@helpers/numberHelper.js";
 import { useSnackbar } from "@contexts/SnackbarContext.jsx";
 import axiosClient from "../../../../axiosClient.js";
 
@@ -35,7 +36,12 @@ export default function RecordMarks() {
             });
     }, [studentId]);
 
-    const handleMarkChange = (examId, value) => {
+    const handleMarkChange = (examId, value, max) => {
+        // Accept only non-negative numbers (partial decimals allowed while typing)
+        if (!/^\d*\.?\d*$/.test(value)) return;
+        if (value !== "" && max !== undefined && max !== null && Number(value) > max) {
+            value = String(max);
+        }
         setEditedMarks((prev) => ({ ...prev, [examId]: value }));
         setDirty((prev) => ({ ...prev, [examId]: true }));
     };
@@ -64,7 +70,7 @@ export default function RecordMarks() {
 
             const newMarks = editedMarks[examId];
             const originalMark = exam.marks;
-            const normalizedNew = newMarks === "" ? null : Number(newMarks);
+            const normalizedNew = newMarks === "" ? null : Number(toEnglishNumerals(newMarks));
             const normalizedOriginal = originalMark === null ? null : Number(originalMark);
 
             if (normalizedNew === normalizedOriginal) continue;
@@ -215,7 +221,7 @@ export default function RecordMarks() {
                                                     className={localStyles.totalMarkValue}
                                                     style={{ color: totalColor }}
                                                 >
-                                                    {totalMarks} / {totalMax}
+                                                    {toArabicNumerals(totalMarks)} / {toArabicNumerals(totalMax)}
                                                 </span>
                                             </td>
                                             <td className={localStyles.performanceCell}>
@@ -231,7 +237,7 @@ export default function RecordMarks() {
                                         </tr>
                                         {isExpanded && group.components.map(comp => {
                                             const currentMark = getCurrentMark(comp);
-                                            const numericMark = currentMark === "" ? null : Number(currentMark);
+                                            const numericMark = currentMark === "" ? null : Number(toEnglishNumerals(currentMark));
                                             const color = comp.component_max_marks
                                                 ? getMarkPerformanceColor(numericMark, comp.component_max_marks)
                                                 : "#7f8c8d";
@@ -243,16 +249,14 @@ export default function RecordMarks() {
                                                 <tr key={comp.exam_id} className={localStyles.componentRow}>
                                                     <td></td>
                                                     <td className={localStyles.componentNameCell}>{comp.component_name}</td>
-                                                    <td className={localStyles.maxMarksCell}>{comp.component_max_marks}</td>
+                                                    <td className={localStyles.maxMarksCell}>{toArabicNumerals(comp.component_max_marks)}</td>
                                                     <td className={localStyles.marksCell}>
                                                         <div className={localStyles.inputWrapper}>
                                                             <input
-                                                                type="number"
-                                                                min={0}
-                                                                max={comp.component_max_marks ?? undefined}
-                                                                step={0.1}
-                                                                value={currentMark}
-                                                                onChange={(e) => handleMarkChange(comp.exam_id, e.target.value)}
+                                                                type="text"
+                                                                inputMode="decimal"
+                                                                value={toArabicNumerals(currentMark)}
+                                                                onChange={(e) => handleMarkChange(comp.exam_id, toEnglishNumerals(e.target.value), comp.component_max_marks)}
                                                                 className={localStyles.marksInput}
                                                                 style={{ border: `4px solid ${color}` }}
                                                                 placeholder="—"

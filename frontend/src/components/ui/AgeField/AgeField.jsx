@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import styles from './styles.module.css';
+import { toArabicNumerals, toEnglishNumerals } from "@helpers/numberHelper.js";
 
 export default function AgeField({
     name,
@@ -18,24 +19,25 @@ export default function AgeField({
 
     const yearsError = formErrors?.[yearsKey];
     const monthsError = formErrors?.[monthsKey];
-    const isInvalid = yearsError || monthsError;
+    const isTouched = touched[yearsKey] || touched[monthsKey];
+    const isInvalid = isTouched && (yearsError || monthsError);
 
     const handleYearsChange = (e) => {
-        handleChange({ target: { name: yearsKey, value: e.target.value } });
+        handleChange({ target: { name: yearsKey, value: toEnglishNumerals(e.target.value) } });
     };
 
     const handleMonthsChange = (e) => {
-        handleChange({ target: { name: monthsKey, value: e.target.value } });
+        handleChange({ target: { name: monthsKey, value: toEnglishNumerals(e.target.value) } });
     };
 
     const handleYearsBlur = (e) => {
         handleBlur?.(e);
-        setTouched(prev => ({ ...prev, yearsKey: true }));
+        setTouched(prev => ({ ...prev, [yearsKey]: true }));
     };
 
     const handleMonthsBlur = (e) => {
         handleBlur?.(e);
-        setTouched(prev => ({ ...prev, monthsKey: true }));
+        setTouched(prev => ({ ...prev, [monthsKey]: true }));
     };
 
     return (
@@ -43,8 +45,9 @@ export default function AgeField({
             <label>{label}</label>
             <div className={styles.inputsRow}>
                 <input
-                    type="number"
-                    value={formData?.[yearsKey] ?? ''}
+                    type="text"
+                    inputMode="numeric"
+                    value={toArabicNumerals(formData?.[yearsKey] ?? '')}
                     onChange={handleYearsChange}
                     onBlur={handleYearsBlur}
                     placeholder="سنوات"
@@ -52,18 +55,17 @@ export default function AgeField({
                 />
                 <span className={styles.unit}>سنوات</span>
                 <input
-                    type="number"
-                    value={formData?.[monthsKey] ?? ''}
+                    type="text"
+                    inputMode="numeric"
+                    value={toArabicNumerals(formData?.[monthsKey] ?? '')}
                     onChange={handleMonthsChange}
                     onBlur={handleMonthsBlur}
                     placeholder="شهور"
                     className={`${styles.smallInput} ${monthsError ? styles.error : ''}`}
                 />
                 <span className={styles.unit}>شهور</span>
-                {isInvalid && touched && (
-                    <span className={styles.errorText}>{yearsError || monthsError}</span>
-                )}
             </div>
+            {isInvalid && <span className={styles.errorText}>{yearsError || monthsError}</span>}
         </div>
     );
 }

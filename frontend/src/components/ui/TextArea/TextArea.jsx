@@ -1,4 +1,5 @@
 import styles from './styles.module.css'
+import {createNormalizedInputEvent, toArabicNumerals, toEnglishNumerals} from "@helpers/numberHelper.js";
 
 export default function TextArea({
                                      name,
@@ -19,6 +20,28 @@ export default function TextArea({
 
     const isInvalid = isValid === false;
 
+    const onTextChange = (e) => {
+        if (!handleChange) return;
+        const rawValue = e?.target?.value;
+        if (typeof rawValue === 'string') {
+            handleChange(createNormalizedInputEvent(e, toEnglishNumerals(rawValue), name));
+            return;
+        }
+        handleChange(e);
+    };
+
+    const onTextBlur = (e) => {
+        if (!handleBlur) return;
+        const rawValue = e?.target?.value;
+        if (typeof rawValue === 'string') {
+            handleBlur(createNormalizedInputEvent(e, toEnglishNumerals(rawValue), name));
+            return;
+        }
+        handleBlur(e);
+    };
+
+    const displayValue = value !== undefined && value !== null ? toArabicNumerals(value) : "";
+
     return (
         <>
             <div className={`${styles.inputWrapper} ${isModal ? styles.modalInputWrapper : ""} `}>
@@ -28,11 +51,11 @@ export default function TextArea({
                         className={`${isInvalid ? styles.error : ""}`}
                         id={id}
                         name={name}
-                        placeholder={placeholder ?? ""}
-                        value={value}
-                        onChange={handleChange}
+                        placeholder={placeholder ? toArabicNumerals(placeholder) : ""}
+                        value={displayValue}
+                        onChange={onTextChange}
                         dir="auto"
-                        onBlur={handleBlur}
+                        onBlur={onTextBlur}
                         rows={rows}
                         {...{...props}}
                     />

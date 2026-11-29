@@ -9,6 +9,7 @@ import { usePDFPreview } from "@contexts/PDFPreviewContext.jsx";
 import { useSnackbar } from "@contexts/SnackbarContext.jsx";
 import { useInputModal } from "@contexts/InputModalContext.jsx";
 import { StudentHelper } from "@utils/helpers/StudentHelper.js";
+import { toArabicNumerals } from "@helpers/numberHelper.js";
 
 export default function StudentData({student, academicYear, setAcademicYear}) {
     const queryClient = useQueryClient();
@@ -156,9 +157,9 @@ export default function StudentData({student, academicYear, setAcademicYear}) {
                         </tr>
                         <tr>
                             <td className={styles.label}>رقم القيد</td>
-                            <td>{student?.id}</td>
+                            <td>{toArabicNumerals(student?.id)}</td>
                             <td className={styles.label}>تاريخ الانضمام</td>
-                            <td>{student?.joined_at}</td>
+                            <td>{toArabicNumerals(student?.joined_at)}</td>
 
                         </tr>
                         <tr>
@@ -177,11 +178,11 @@ export default function StudentData({student, academicYear, setAcademicYear}) {
                             <td className={styles.label}>المرحلة</td>
                             <td>{student?.classroom?.level}</td>
                             <td className={styles.label}>الصف</td>
-                            <td>{student?.classroom?.grade}</td>
+                            <td>{toArabicNumerals(student?.classroom?.grade)}</td>
                         </tr>
                         <tr>
                             <td className={styles.label}>الفصل المدرسي</td>
-                            <td>{student?.classroom?.name}</td>
+                            <td>{toArabicNumerals(student?.classroom?.name)}</td>
                             <td className={styles.label}>حالة القيد</td>
                             <td>{student?.status}</td>
                         </tr>

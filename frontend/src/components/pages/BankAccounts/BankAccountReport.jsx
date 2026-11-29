@@ -5,6 +5,7 @@ import { usePDFPreview } from "@contexts/PDFPreviewContext.jsx";
 import { useSnackbar } from "@contexts/SnackbarContext.jsx";
 import { useExport } from "@hooks/useExport.js";
 import axiosClient from "../../../axiosClient.js";
+import { toArabicNumerals } from "@helpers/numberHelper.js";
 import styles from "./report.module.css";
 
 const numberFormatter = new Intl.NumberFormat("ar-EG", {
@@ -18,7 +19,7 @@ const formatDate = (value) => {
     if (!value) return "—";
 
     const [year, month, day] = value.slice(0, 10).split("-");
-    return `${day}/${month}/${year}`;
+    return toArabicNumerals(`${day}/${month}/${year}`);
 };
 
 export default function BankAccountReport() {

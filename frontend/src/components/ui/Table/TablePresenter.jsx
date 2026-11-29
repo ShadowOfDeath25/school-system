@@ -2,6 +2,7 @@ import styles from './styles.module.css';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from "@mui/material/IconButton";
+import { toArabicNumeralsIfNumeric } from "@helpers/numberHelper.js";
 
 const get = (obj, path, defaultValue) => {
   const keys = Array.isArray(path) ? path : path.split('.');
@@ -65,7 +66,10 @@ export default function TablePresenter({
                             <td key={`${row.id}-${key}`} className={styles.cell}>
                                 {(() => {
                                     const field = fields.find(f => f.name === key);
-                                    return field?.render ? field.render(row) : (Array.isArray(get(row, key)) ? get(row, key).join(', ') : get(row, key));
+                                    const rawVal = field?.render ? field.render(row) : (Array.isArray(get(row, key)) ? get(row, key).join(', ') : get(row, key));
+                                    return (typeof rawVal === 'string' || typeof rawVal === 'number')
+                                        ? toArabicNumeralsIfNumeric(rawVal)
+                                        : rawVal;
                                 })()}
                             </td>
                         ))}
@@ -98,7 +102,7 @@ export default function TablePresenter({
                                     e.stopPropagation();
                                     onDeleteClick(row.id);
                                 }}>
-                                    <DeleteIcon sx={{color: 'var(--color-danger)'}}/>
+                                    <DeleteIcon sx={{color: "var(--color-danger)"}}/>
                                 </IconButton>
                             </td>
                         }
