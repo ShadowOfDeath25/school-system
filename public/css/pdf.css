@@ -50,6 +50,7 @@ body {
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    text-align: center;
 }
 
 .image-wrapper {
@@ -209,6 +210,53 @@ hr {
 .shaded-cell {
     background-color: #cbcbcb;
 
+}
+
+.pdf-portrait-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+
+.pdf-portrait-table thead {
+    display: table-header-group;
+}
+
+.pdf-portrait-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.pdf-portrait-table th,
+.pdf-portrait-table td {
+    padding: 5px 4px;
+    overflow-wrap: break-word;
+}
+
+.pdf-portrait-table.compact {
+    font-size: 10px;
+}
+
+.pdf-portrait-table.compact th,
+.pdf-portrait-table.compact td {
+    padding: 4px 3px;
+}
+
+.pdf-portrait-table.ultra-compact {
+    font-size: 9px;
+    table-layout: fixed;
+}
+
+.pdf-portrait-table.ultra-compact th,
+.pdf-portrait-table.ultra-compact td {
+    padding: 3px 2px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.pdf-subtable-wrap {
+    margin-top: 10px;
+    break-inside: avoid-page;
 }
 
 @page {

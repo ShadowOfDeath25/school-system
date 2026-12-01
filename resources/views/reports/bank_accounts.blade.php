@@ -5,12 +5,12 @@
     <p style="margin:4px 0 0;font-size:13px">
         العام الدراسي: {{ $academic_year }}
         @if ($formatted_start_date || $formatted_end_date)
-            — الفترة من {{ $formatted_start_date ?? 'البداية' }} إلى {{ $formatted_end_date ?? 'النهاية' }}
+            — الفترة من {{ $formatted_start_date ? formatPdfDateRtl($formatted_start_date) : 'البداية' }} إلى {{ $formatted_end_date ? formatPdfDateRtl($formatted_end_date) : 'النهاية' }}
         @endif
     </p>
 </x-pdf-header>
 
-<table class="table table-bordered" style="margin-top:10px;font-size:12px">
+<table class="table table-bordered pdf-portrait-table" style="margin-top:10px;font-size:11px">
     <thead>
         <tr>
             <th>رقم الحركة</th>
@@ -26,7 +26,7 @@
         @forelse ($transactions as $transaction)
             <tr>
                 <td style="text-align:center">{{ $transaction['id'] }}</td>
-                <td style="text-align:center">{{ \Carbon\Carbon::parse($transaction['date'])->format('d/m/Y') }}</td>
+                <td style="text-align:center">{{ formatPdfDateRtl($transaction['date']) }}</td>
                 <td style="text-align:center">{{ $transaction['type'] }}</td>
                 <td style="text-align:center">{{ $transaction['deposit'] ? number_format($transaction['deposit'], 2) : '—' }}</td>
                 <td style="text-align:center">{{ $transaction['withdrawal'] ? number_format($transaction['withdrawal'], 2) : '—' }}</td>

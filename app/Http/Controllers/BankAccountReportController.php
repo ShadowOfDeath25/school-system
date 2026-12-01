@@ -37,7 +37,7 @@ class BankAccountReportController extends Controller
 
             Pdf::view('reports.bank_accounts', $data)
                 ->format('a4')
-                ->orientation(Orientation::Landscape)
+                ->orientation(Orientation::Portrait)
                 ->footerView('components.pdf-footer')
                 ->margins(10, 5, 10, 5)
                 ->save(storage_path("app/$filePath"));

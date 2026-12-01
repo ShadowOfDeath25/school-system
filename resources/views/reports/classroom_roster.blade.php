@@ -1,8 +1,5 @@
 <x-styles/>
 <style>
-    @page {
-        size: landscape;
-    }
     .classroom-header-box {
         margin-top: 15px;
         margin-bottom: 10px;

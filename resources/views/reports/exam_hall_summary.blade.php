@@ -4,7 +4,7 @@
     <h3>كشف إحصائي للجان - {{ $academicYear }}</h3>
 </x-pdf-header>
 
-<table class="table table-bordered">
+<table class="table table-bordered pdf-portrait-table">
     <thead>
         <tr>
             <th>م</th>

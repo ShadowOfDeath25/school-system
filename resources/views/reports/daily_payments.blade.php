@@ -33,7 +33,7 @@
             </div>
 
         </div>
-        <table class="table table-bordered">
+        <table class="table table-bordered pdf-portrait-table">
             <thead>
                 <tr>
                     <th>رقم الإيصال</th>

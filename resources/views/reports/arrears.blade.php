@@ -25,7 +25,7 @@
             </div>
 
         </div>
-        <table class="table table-bordered">
+        <table class="table table-bordered pdf-portrait-table compact">
             <thead>
                 <tr>
                     <th>م</th>
@@ -70,7 +70,7 @@
                     @endphp
                     <tr style="background-color: #f8f9fa; font-weight: bold;">
                         <td colspan="6" style="text-align: center;">إجمالي المتبقي للفصل</td>
-                        <td colspan="3" style="text-align: center;">{{ number_format($totalRemaining, 2) }} ج.م</td>
+                        <td colspan="{{ request()->boolean('show_notes') ? 3 : 2 }}" style="text-align: center;">{{ number_format($totalRemaining, 2) }} ج.م</td>
 
                     </tr>
                 @endif

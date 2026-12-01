@@ -61,7 +61,7 @@ class MarksReportController extends Controller
 
             Pdf::view('reports.student_marks', $data)
                 ->format('a4')
-                ->orientation(Orientation::Landscape)
+                ->orientation(Orientation::Portrait)
                 ->footerView('components.pdf-footer')
                 ->margins(10, 5, 10, 5)
                 ->save(storage_path("app/$filePath"));
@@ -116,7 +116,7 @@ class MarksReportController extends Controller
 
             Pdf::view('reports.final_exam_marks', $data)
                 ->format('a4')
-                ->orientation(Orientation::Landscape)
+                ->orientation(Orientation::Portrait)
                 ->footerView('components.pdf-footer')
                 ->margins(10, 5, 10, 5)
                 ->save(storage_path("app/$filePath"));
@@ -171,7 +171,7 @@ class MarksReportController extends Controller
 
             Pdf::view('reports.year_work_marks', $data)
                 ->format('a4')
-                ->orientation(Orientation::Landscape)
+                ->orientation(Orientation::Portrait)
                 ->footerView('components.pdf-footer')
                 ->margins(10, 5, 10, 5)
                 ->save(storage_path("app/$filePath"));
@@ -216,7 +216,7 @@ class MarksReportController extends Controller
 
             Pdf::view('reports.classroom_statistics', $data)
                 ->format('a4')
-                ->orientation(Orientation::Landscape)
+                ->orientation(Orientation::Portrait)
                 ->footerView('components.pdf-footer')
                 ->margins(10, 5, 10, 5)
                 ->save(storage_path("app/$filePath"));
@@ -262,7 +262,7 @@ class MarksReportController extends Controller
 
             Pdf::view('reports.top_students', $data)
                 ->format('a4')
-                ->orientation(Orientation::Landscape)
+                ->orientation(Orientation::Portrait)
                 ->footerView('components.pdf-footer')
                 ->margins(10, 5, 10, 5)
                 ->save(storage_path("app/$filePath"));

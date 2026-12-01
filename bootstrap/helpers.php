@@ -117,3 +117,95 @@ if (! function_exists('generateReportUUID')) {
         return ['uuid' => $uuid, 'filePath' => $filePath];
     }
 }
+if (! function_exists('chunkReportSubjects')) {
+    /**
+     * Partition subjects into sub-table groups without splitting a subject,
+     * keeping each group's unit count within $maxUnits when possible.
+     *
+     * @param  iterable<int, mixed>  $subjects
+     * @param  callable(mixed): int  $unitsPerSubject
+     * @return array<int, array{subjects: array<int, mixed>, offset: int, length: int}>
+     */
+    function chunkReportSubjects(iterable $subjects, callable $unitsPerSubject, int $maxUnits = 10): array
+    {
+        $items = [];
+        foreach ($subjects as $subject) {
+            $items[] = $subject;
+        }
+
+        if ($items === []) {
+            return [[
+                'subjects' => [],
+                'offset' => 0,
+                'length' => 0,
+            ]];
+        }
+
+        $chunks = [];
+        $currentSubjects = [];
+        $currentOffset = 0;
+        $currentLength = 0;
+        $runningOffset = 0;
+
+        foreach ($items as $subject) {
+            $units = max(1, (int) $unitsPerSubject($subject));
+            if ($currentSubjects !== [] && ($currentLength + $units) > $maxUnits) {
+                $chunks[] = [
+                    'subjects' => $currentSubjects,
+                    'offset' => $currentOffset,
+                    'length' => $currentLength,
+                ];
+                $currentSubjects = [];
+                $currentOffset = $runningOffset;
+                $currentLength = 0;
+            }
+
+            $currentSubjects[] = $subject;
+            $currentLength += $units;
+            $runningOffset += $units;
+        }
+
+        if ($currentSubjects !== []) {
+            $chunks[] = [
+                'subjects' => $currentSubjects,
+                'offset' => $currentOffset,
+                'length' => $currentLength,
+            ];
+        }
+
+        return $chunks;
+    }
+}
+if (! function_exists('formatPdfDateRtl')) {
+    /**
+     * Format a date as Y/m/d so Unicode BiDi in RTL PDF templates renders
+     * day-month-year from right to left (e.g. ٢٠٢٤/٠٩/٠١).
+     */
+    function formatPdfDateRtl(mixed $value, string $fallback = '—'): string
+    {
+        if ($value === null || $value === '' || $value === '—') {
+            return $fallback;
+        }
+
+        if ($value instanceof \DateTimeInterface) {
+            return $value->format('Y/m/d');
+        }
+
+        $raw = trim((string) $value);
+        foreach (['Y/m/d', 'Y-m-d', 'd/m/Y', 'd-m-Y'] as $format) {
+            try {
+                $parsed = \Carbon\Carbon::createFromFormat($format, $raw);
+                if ($parsed !== false && $parsed->format($format) === $raw) {
+                    return $parsed->format('Y/m/d');
+                }
+            } catch (\Throwable) {
+            }
+        }
+
+        try {
+            return \Carbon\Carbon::parse($raw)->format('Y/m/d');
+        } catch (\Throwable) {
+            return $raw;
+        }
+    }
+}

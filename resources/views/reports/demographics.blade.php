@@ -4,7 +4,7 @@
     <h3>{{$title}}</h3>
 </x-pdf-header>
 
-<table class="table table-bordered" style="margin-top:10px">
+<table class="table table-bordered pdf-portrait-table compact" style="margin-top:10px">
     <thead>
         <tr>
             <th rowspan="2">اسم الفصل</th>

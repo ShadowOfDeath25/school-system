@@ -8,6 +8,7 @@ use App\Services\SummaryService;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
+use Spatie\LaravelPdf\Enums\Orientation;
 use Spatie\LaravelPdf\Facades\Pdf;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
@@ -57,6 +58,7 @@ class FinancialReportsController extends Controller
 
         Pdf::view('reports.net_income', $viewData)
             ->format('a4')
+            ->orientation(Orientation::Portrait)
             ->margins(5, 5, 5, 5)
             ->footerView('components.pdf-footer')
             ->save(storage_path("app/$filePath"));

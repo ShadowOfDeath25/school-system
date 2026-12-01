@@ -9,12 +9,12 @@
     <div style="font-weight:bold; font-size:14px; text-align:right; padding:8px; margin-top:10px;">
         {{ $hallLabel }}
     </div>
-    <table class="table table-bordered">
+    <table class="table table-bordered pdf-portrait-table">
         <thead>
             <tr>
-                <th>م</th>
+                <th style="width: 50px;">م</th>
                 <th>الاسم</th>
-                <th>رقم الجلوس</th>
+                <th style="width: 110px;">رقم الجلوس</th>
             </tr>
         </thead>
         <tbody>

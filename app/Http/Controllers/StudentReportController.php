@@ -121,7 +121,7 @@ class StudentReportController extends Controller
 
         Pdf::view($view, $viewData)
             ->format('a4')
-            ->orientation(Orientation::Landscape)
+            ->orientation(Orientation::Portrait)
             ->footerView('components.pdf-footer')
             ->margins(10, 5, 10, 5)
             ->save(storage_path(("app/$filePath")));
@@ -168,6 +168,7 @@ class StudentReportController extends Controller
 
         Pdf::view('reports.letters', $viewData)
             ->format('a4')
+            ->orientation(Orientation::Portrait)
             ->margins(0, 0, 10, 0)
             ->footerView('components.pdf-footer')
             ->save(storage_path("app/$filePath"));
@@ -194,7 +195,7 @@ class StudentReportController extends Controller
             'min' => isset($validated['min']) ? (float) $validated['min'] : 0,
             'sorting' => $validated['sorting'] ?? null,
             'type' => $validated['type'] ?? PaymentType::TUITION->value,
-            'per_chunk' => $validated['per_chunk'] ?? 12,
+            'per_chunk' => $validated['per_chunk'] ?? ($request instanceof GenerateArrearsReportRequest ? 18 : 12),
             'show_notes' => $validated['show_notes'] ?? false,
             'grouped' => $validated['grouped'] ?? false,
         ];
@@ -228,7 +229,7 @@ class StudentReportController extends Controller
 
         Pdf::view('reports.demographics', $viewData)
             ->format('a4')
-            ->orientation(Orientation::Landscape)
+            ->orientation(Orientation::Portrait)
             ->footerView('components.pdf-footer')
             ->margins(10, 5, 10, 5)
             ->save(storage_path("app/$filePath"));
@@ -270,7 +271,7 @@ class StudentReportController extends Controller
 
         Pdf::view('reports.student_stats', $viewData)
             ->format('a4')
-            ->orientation(Orientation::Landscape)
+            ->orientation(Orientation::Portrait)
             ->footerView('components.pdf-footer')
             ->margins(10, 5, 10, 5)
             ->save(storage_path("app/$filePath"));
@@ -331,7 +332,7 @@ class StudentReportController extends Controller
 
             Pdf::view('reports.roster', ['rows' => $rows, 'title' => 'كشف الطلاب'])
                 ->format('a4')
-                ->orientation(Orientation::Landscape)
+                ->orientation(Orientation::Portrait)
                 ->footerView('components.pdf-footer')
                 ->margins(10, 5, 10, 5)
                 ->save(storage_path("app/$filePath"));
@@ -396,7 +397,7 @@ class StudentReportController extends Controller
 
         Pdf::view('reports.classroom_roster', $viewData)
             ->format('a4')
-            ->orientation(Orientation::Landscape)
+            ->orientation(Orientation::Portrait)
             ->footerView('components.pdf-footer')
             ->margins(10, 5, 10, 5)
             ->save(storage_path("app/$filePath"));
@@ -439,7 +440,7 @@ class StudentReportController extends Controller
             default => $type->value
         };
 
-        $perChunk = $requestData['per_chunk'] ?? 12;
+        $perChunk = $requestData['per_chunk'] ?? 18;
         $payments = $query->get()
             ->groupBy('recipient_id')
             ->map(fn (Collection $group) => $group->chunk($perChunk));
@@ -456,7 +457,7 @@ class StudentReportController extends Controller
         }
 
         Pdf::view('reports.daily_payments', $viewData)
-            ->orientation(Orientation::Landscape)
+            ->orientation(Orientation::Portrait)
             ->format(Format::A4)
             ->footerView('components.pdf-footer')
             ->margins(5, 5, 10, 5)

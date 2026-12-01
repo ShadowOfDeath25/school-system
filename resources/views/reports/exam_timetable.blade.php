@@ -29,7 +29,7 @@
                 <tr>
                     <td style="text-align:center">{{ $exam['index'] }}</td>
                     <td>{{ $exam['subject_name'] }}</td>
-                    <td style="text-align:center">{{ \Carbon\Carbon::parse($exam['date'])->format('Y-m-d') }}</td>
+                    <td style="text-align:center">{{ formatPdfDateRtl($exam['date']) }}</td>
                     <td style="text-align:center">{{ $exam['day'] }}</td>
                     <td style="text-align:center">{{ $exam['time'] }}</td>
                     <td style="text-align:center">{{ number_format($exam['duration'], 1) }}</td>

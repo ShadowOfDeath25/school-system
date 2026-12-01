@@ -17,7 +17,7 @@
             {{ $gradeData['grade_name'] }} — المجموع الكلي: {{ $gradeData['max_score'] }}
         </h4>
 
-        <table class="table table-bordered" style="font-size:12px">
+        <table class="table table-bordered pdf-portrait-table" style="font-size:12px">
             <thead>
                 <tr>
                     <th style="width:50px">الرتبة</th>
