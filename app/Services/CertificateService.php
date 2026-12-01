@@ -71,7 +71,7 @@ class CertificateService
         $gradeSubjects = GradeSubject::with('subject')
             ->whereHas('grade', fn ($q) => $q->where('grade', $student->grade))
             ->where('language', $student->language)
-            ->when($semester !== 'both', fn ($q) => $q->whereIn('semester', [$semester, 'طوال العام']))
+            ->when($semester !== 'both', fn ($q) => $q->whereIn('semester', array_merge(GradingComponentService::semesterQueryValues($semester), ['طوال العام'])))
             ->get();
 
         if ($componentName) {
@@ -99,21 +99,20 @@ class CertificateService
         $gsIds = $gradeSubjects->pluck('id');
 
         $firstRoundRaw = DB::table('marks')
-            ->join('exams', 'marks.exam_id', '=', 'exams.id')
-            ->where('marks.student_id', $student->id)
-            ->whereIn('exams.grade_subject_id', $gsIds)
-            ->where('marks.academic_year', $academicYear)
-            ->where('marks.round', 'first')
-            ->when($semester !== 'both', fn ($q) => $q->where('exams.semester', $semester))
+            ->where('student_id', $student->id)
+            ->whereIn('grade_subject_id', $gsIds)
+            ->where('academic_year', $academicYear)
+            ->where('round', 'first')
+            ->when($semester !== 'both', fn ($q) => $q->whereIn('semester', GradingComponentService::semesterQueryValues($semester)))
             ->when($componentMap, function ($q) use ($componentMap) {
                 $validComponentIds = $componentMap->pluck('id')->unique()->values()->all();
-                $q->whereIn('exams.component_id', $validComponentIds);
+                $q->whereIn('component_id', $validComponentIds);
             })
-            ->select('exams.grade_subject_id', 'exams.semester', 'marks.component_id', DB::raw('COALESCE(SUM(marks.marks), 0) as total'))
-            ->groupBy('exams.grade_subject_id', 'exams.semester', 'marks.component_id')
+            ->select('grade_subject_id', 'semester', 'component_id', DB::raw('COALESCE(SUM(marks), 0) as total'))
+            ->groupBy('grade_subject_id', 'semester', 'component_id')
             ->get();
 
-        $firstRoundMarks = $firstRoundRaw->groupBy(fn ($r) => $r->grade_subject_id . '|' . $r->semester)
+        $firstRoundMarks = $firstRoundRaw->groupBy(fn ($r) => $r->grade_subject_id . '|' . GradingComponentService::normalizeSemester($r->semester))
             ->map(function ($group, $key) use ($gradeSubjects) {
                 [$gsId] = explode('|', $key);
                 $gs = $gradeSubjects->firstWhere('id', (int) $gsId);
@@ -122,16 +121,15 @@ class CertificateService
             });
 
         $secondRoundGS = DB::table('marks')
-            ->join('exams', 'marks.exam_id', '=', 'exams.id')
-            ->where('marks.student_id', $student->id)
-            ->whereIn('exams.grade_subject_id', $gsIds)
-            ->where('marks.academic_year', $academicYear)
-            ->where('marks.round', 'second')
+            ->where('student_id', $student->id)
+            ->whereIn('grade_subject_id', $gsIds)
+            ->where('academic_year', $academicYear)
+            ->where('round', 'second')
             ->when($componentMap, function ($q) use ($componentMap) {
                 $validComponentIds = $componentMap->pluck('id')->unique()->values()->all();
-                $q->whereIn('exams.component_id', $validComponentIds);
+                $q->whereIn('component_id', $validComponentIds);
             })
-            ->select('exams.grade_subject_id')
+            ->select('grade_subject_id')
             ->distinct()
             ->get()
             ->pluck('grade_subject_id');

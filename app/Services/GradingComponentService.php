@@ -99,6 +99,7 @@ class GradingComponentService
     public static function isSemester1ComponentId(string $id): bool
     {
         return str_contains($id, 'first_semester')
+            || str_starts_with($id, 'first_')
             || str_starts_with($id, 'monthly_s1')
             || str_contains($id, '_s1_')
             || str_contains($id, 'october')
@@ -108,9 +109,55 @@ class GradingComponentService
     public static function isSemester2ComponentId(string $id): bool
     {
         return str_contains($id, 'second_semester')
+            || str_starts_with($id, 'second_')
             || str_starts_with($id, 'monthly_s2')
             || str_contains($id, '_s2_')
             || str_contains($id, 'march')
             || str_contains($id, 'april');
+    }
+
+    public static function normalizeSemester(?string $semester): string
+    {
+        return match (trim((string) $semester)) {
+            'الاول', 'الأول', 'Ø§Ù„Ø§ÙˆÙ„', 'Ø§Ù„Ø£ÙˆÙ„' => 'الأول',
+            'الثاني', 'Ø§Ù„Ø«Ø§Ù†ÙŠ' => 'الثاني',
+            'طوال العام', 'Ø·ÙˆØ§Ù„ Ø§Ù„Ø¹Ø§Ù…' => 'طوال العام',
+            default => trim((string) $semester),
+        };
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function semesterQueryValues(string $semester): array
+    {
+        return match (self::normalizeSemester($semester)) {
+            'الأول' => ['الأول', 'الاول'],
+            'الثاني' => ['الثاني'],
+            'طوال العام' => ['طوال العام'],
+            default => [$semester],
+        };
+    }
+
+    public static function inferComponentSemester(string $subjectSemester, array $component): string
+    {
+        $normalized = self::normalizeSemester($subjectSemester);
+
+        if ($normalized === 'الأول' || $normalized === 'الثاني') {
+            return $normalized;
+        }
+
+        $id = (string) ($component['id'] ?? '');
+        $name = (string) ($component['name'] ?? '');
+
+        if (self::isSemester1ComponentId($id) || str_ends_with($name, '- الأول') || str_ends_with($name, '- الاول')) {
+            return 'الأول';
+        }
+
+        if (self::isSemester2ComponentId($id) || str_ends_with($name, '- الثاني')) {
+            return 'الثاني';
+        }
+
+        return 'الأول';
     }
 }

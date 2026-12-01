@@ -3,7 +3,6 @@
 namespace App\Services\Promotion;
 
 use App\Models\AcademicYear;
-use App\Models\Exam;
 use App\Models\GradeSubject;
 use App\Models\Student;
 use App\Models\StudentSecretAssignment;
@@ -26,7 +25,8 @@ class PromotionEligibilityService
     public function evaluateStudent(Student $student, AcademicYear $fromYear): array
     {
         $subjects = $this->getStudentMarksBySubject($student, $fromYear, 'first');
-        $gradeSubjects = GradeSubject::whereHas('grade', fn ($q) => $q->where('grade', $student->grade))
+        $gradeSubjects = GradeSubject::with('subject')
+            ->whereHas('grade', fn ($q) => $q->where('grade', $student->grade))
             ->where('language', $student->language)
             ->get();
 
@@ -38,17 +38,15 @@ class PromotionEligibilityService
             $achievableMax = $gs->total_marks;
             $effectiveMin = $achievableMax > 0 ? min($minMarks, $achievableMax) : $minMarks;
             $passed = $totalMarks >= $effectiveMin;
-            $hasExams = Exam::where('grade_subject_id', $gs->id)
-                ->where('academic_year', $fromYear->name)
-                ->exists();
+            $hasComponents = ! empty($gs->components);
 
             $details[] = [
                 'grade_subject_id' => $gs->id,
                 'subject_name' => $gs->subject?->name,
                 'total_marks' => $totalMarks,
                 'min_marks' => $minMarks,
-                'passed' => $hasExams ? $passed : true,
-                'has_exams' => $hasExams,
+                'passed' => $hasComponents ? $passed : true,
+                'has_components' => $hasComponents,
             ];
         }
 
@@ -65,8 +63,7 @@ class PromotionEligibilityService
     public function getStudentMarksBySubject(Student $student, AcademicYear $year, string $round = 'first'): Collection
     {
         $rawMarks = DB::table('marks')
-            ->join('exams', 'marks.exam_id', '=', 'exams.id')
-            ->join('grade_subject', 'exams.grade_subject_id', '=', 'grade_subject.id')
+            ->join('grade_subject', 'marks.grade_subject_id', '=', 'grade_subject.id')
             ->where('marks.student_id', $student->id)
             ->where('marks.academic_year', $year->name)
             ->where('marks.round', $round)
@@ -122,15 +119,18 @@ class PromotionEligibilityService
         $year = AcademicYear::where('name', $fromYear)->firstOrFail();
         $now = $year->name;
 
-        $gradeSubjectIds = GradeSubject::whereHas('grade', fn ($q) => $q->where('grade', $grade))
+        $gradeSubjects = GradeSubject::whereHas('grade', fn ($q) => $q->where('grade', $grade))
             ->where('language', $language)
-            ->pluck('id');
+            ->get();
 
-        $expectedExamIds = Exam::whereIn('grade_subject_id', $gradeSubjectIds)
-            ->where('academic_year', $now)
-            ->pluck('id');
+        $expectedKeys = $gradeSubjects->flatMap(function (GradeSubject $gs) {
+            return collect($gs->components ?? [])
+                ->pluck('id')
+                ->filter()
+                ->map(fn ($componentId) => $gs->id.'|'.$componentId);
+        })->unique()->values();
 
-        if ($expectedExamIds->isEmpty()) {
+        if ($expectedKeys->isEmpty()) {
             return collect();
         }
 
@@ -152,15 +152,19 @@ class PromotionEligibilityService
             ->whereIn('student_id', $students->pluck('id'))
             ->where('academic_year', $now)
             ->where('round', 'first')
-            ->whereIn('exam_id', $expectedExamIds)
-            ->select('student_id', 'exam_id')
+            ->whereIn('grade_subject_id', $gradeSubjects->pluck('id'))
+            ->whereNotNull('marks')
+            ->select('student_id', 'grade_subject_id', 'component_id')
             ->distinct()
             ->get()
             ->groupBy('student_id');
 
-        return $students->filter(function (Student $s) use ($expectedExamIds, $existingMarks) {
-            $markedExamIds = $existingMarks->get($s->id)?->pluck('exam_id') ?? collect();
-            return $expectedExamIds->diff($markedExamIds)->isNotEmpty();
+        return $students->filter(function (Student $s) use ($expectedKeys, $existingMarks) {
+            $markedKeys = $existingMarks->get($s->id)
+                ?->map(fn ($row) => $row->grade_subject_id.'|'.$row->component_id)
+                ?? collect();
+
+            return $expectedKeys->diff($markedKeys)->isNotEmpty();
         })->map(function (Student $s) use ($secretNumbers) {
             return [
                 'id' => $s->id,

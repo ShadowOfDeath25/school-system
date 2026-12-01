@@ -1,0 +1,227 @@
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--primary-color);
+    color: var(--primary-text-color);
+    padding: 20px;
+    border-top: var(--container-border);
+    box-shadow: var(--container-box-shadow);
+    box-sizing: border-box;
+}
+
+.title {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 10px;
+    margin-bottom: 0;
+    color: var(--primary-text-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    row-gap: 3vh;
+    column-gap: 3rem;
+    padding-block: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.body > div {
+    grid-column: span 1;
+}
+
+.actions {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.uploadArea {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    margin-top: 18px;
+    border: 1.5px dashed var(--secondary-color);
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.04);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.uploadAreaDragging {
+    border-style: solid;
+    border-width: 2px;
+    border-color: var(--secondary-color);
+    background-color: rgba(191, 161, 92, 0.16);
+}
+
+.uploadIcon {
+    color: var(--secondary-color);
+    font-size: 1.8rem !important;
+}
+
+.fileInfo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.fileName {
+    color: var(--ternary-text-color);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.hiddenFileInput {
+    display: none;
+}
+
+.summaryGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.sectionBox {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.sectionError {
+    border: 1px solid var(--color-danger);
+    background-color: rgba(190, 67, 74, 0.14);
+}
+
+.sectionWarn {
+    border: 1px solid var(--secondary-color);
+    background-color: rgba(191, 161, 92, 0.1);
+}
+
+.sectionHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.sectionHeading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--primary-text-color);
+}
+
+.sectionHeadingError {
+    color: #fca5a5;
+}
+
+.sectionHeadingWarn {
+    color: var(--secondary-color);
+}
+
+.tableWrapper {
+    overflow-x: auto;
+    margin-top: 10px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.th {
+    padding: 10px 12px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 13px;
+    color: var(--secondary-color);
+    border-bottom: 2px solid var(--secondary-color);
+    white-space: nowrap;
+}
+
+.td {
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--primary-text-color);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+}
+
+.trEven {
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+.trOdd {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.issueRow {
+    background-color: rgba(190, 67, 74, 0.22);
+}
+
+.issueBadge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background-color: rgba(190, 67, 74, 0.35);
+    color: #fecaca;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.confirmRow {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.metaSummary {
+    margin-top: 12px;
+    font-size: 0.92rem;
+    color: var(--ternary-text-color);
+}
+
+@media (max-width: 768px) {
+    .body {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        padding-block: 10px;
+    }
+
+    .body > div {
+        grid-column: span 1;
+        width: 100%;
+    }
+
+    .actions {
+        justify-content: center;
+    }
+}

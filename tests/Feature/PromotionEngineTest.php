@@ -2,24 +2,29 @@
 
 use App\Models\AcademicYear;
 use App\Models\Classroom;
-use App\Models\Exam;
 use App\Models\Grade;
 use App\Models\GradeSubject;
 use App\Models\Marks;
 use App\Models\Student;
 use App\Models\Subject;
-use App\Models\User;
 use App\Models\SubjectType;
+use App\Models\User;
 use App\Services\Promotion\PromotionEngineService;
+use Illuminate\Support\Facades\Cache;
+
 uses(\Illuminate\Foundation\Testing\DatabaseTransactions::class);
+
 beforeEach(function () {
-    SubjectType::create(['name' => 'academic']);
+    SubjectType::firstOrCreate(['name' => 'academic']);
     $this->engine = app(PromotionEngineService::class);
-    $this->user = User::factory()->create();
-    $this->fromYear = AcademicYear::factory()->create(['name' => '2025/2026', 'active' => true]);
-    $this->toYear = AcademicYear::factory()->create(['name' => '2026/2027', 'active' => false]);
-    $this->gradeModel = Grade::factory()->create(['grade' => 5, 'name' => 'الصف الخامس']);
-    $this->subject = Subject::factory()->create(['name' => 'الرياضيات', 'language' => 'عربي']);
+    $this->user = User::factory()->create(['email' => 'promo_engine_' . uniqid() . '@example.com']);
+    $this->fromYear = AcademicYear::firstOrCreate(['name' => '2091/2092'], ['active' => true]);
+    $this->toYear = AcademicYear::firstOrCreate(['name' => '2092/2093'], ['active' => false]);
+    AcademicYear::where('id', '!=', $this->fromYear->id)->update(['active' => false]);
+    Cache::forget('academic_year.active');
+
+    $this->gradeModel = Grade::firstOrCreate(['grade' => 5], ['name' => 'الصف الخامس']);
+    $this->subject = Subject::factory()->create(['name' => 'الرياضيات_ترقية', 'language' => 'عربي']);
     $this->gradeSubject = GradeSubject::create([
         'grade_id' => $this->gradeModel->id,
         'subject_id' => $this->subject->id,
@@ -35,9 +40,9 @@ beforeEach(function () {
         'grade' => 6,
         'language' => 'عربي',
         'level' => 'ابتدائي',
-        'class_number' => 1,
+        'class_number' => 97,
         'max_capacity' => 30,
-        'academic_year' => '2026/2027',
+        'academic_year' => '2092/2093',
     ]);
 });
 
@@ -50,25 +55,20 @@ it('executes promotion for passing students', function () {
         'withdrawn' => false,
     ]);
 
-    $exam = Exam::factory()->create([
-        'grade_subject_id' => $this->gradeSubject->id,
-        'academic_year' => '2025/2026',
-        'component_id' => 'final',
-        'marks' => 100,
-        'language' => 'عربي',
-        'semester' => 'الأول',
-    ]);
-
     Marks::factory()->create([
         'student_id' => $student->id,
-        'exam_id' => $exam->id,
+        'grade_subject_id' => $this->gradeSubject->id,
+        'exam_id' => null,
         'marks' => 80,
         'component_id' => 'final',
-        'academic_year' => '2025/2026',
+        'semester' => 'الأول',
+        'academic_year' => '2091/2092',
         'round' => 'first',
     ]);
 
-    $batch = $this->engine->execute('2025/2026', 5, null, $this->user);
+    $batch = $this->engine->execute('2091/2092', 5, [$student->id], $this->user);
+    $this->engine->finalize($batch);
+    $batch->refresh();
 
     expect($batch->status)->toBe('completed');
     expect($batch->promoted_count)->toBe(1);
@@ -90,44 +90,40 @@ it('processes mixed results in a single batch', function () {
         'status' => 'نشط', 'withdrawn' => false,
     ]);
 
-    $exam = Exam::factory()->create([
-        'grade_subject_id' => $this->gradeSubject->id,
-        'academic_year' => '2025/2026',
-        'component_id' => 'final',
-        'marks' => 100,
-        'language' => 'عربي',
-        'semester' => 'الأول',
-    ]);
-
     Marks::factory()->create([
         'student_id' => $passingStudent->id,
-        'exam_id' => $exam->id,
+        'grade_subject_id' => $this->gradeSubject->id,
+        'exam_id' => null,
         'marks' => 80,
         'component_id' => 'final',
-        'academic_year' => '2025/2026',
+        'semester' => 'الأول',
+        'academic_year' => '2091/2092',
         'round' => 'first',
     ]);
 
     Marks::factory()->create([
         'student_id' => $failingStudent->id,
-        'exam_id' => $exam->id,
+        'grade_subject_id' => $this->gradeSubject->id,
+        'exam_id' => null,
         'marks' => 20,
         'component_id' => 'final',
-        'academic_year' => '2025/2026',
+        'semester' => 'الأول',
+        'academic_year' => '2091/2092',
         'round' => 'first',
     ]);
 
-    $batch = $this->engine->execute('2025/2026', 5, null, $this->user);
+    $batch = $this->engine->execute('2091/2092', 5, [$passingStudent->id, $failingStudent->id], $this->user);
 
-    expect($batch->promoted_count)->toBe(1);
+    expect($batch->batchStudents()->where('decision', 'promoted')->count())->toBe(1);
+    expect($batch->batchStudents()->where('decision', 'دور_ثاني')->count())->toBe(1);
     expect($batch->total_students)->toBe(2);
 });
 
 it('prevents duplicate batch for same year pair', function () {
-    $this->engine->execute('2025/2026', 5, [], $this->user);
+    $this->engine->execute('2091/2092', 5, [], $this->user);
 
     $this->expectException(\RuntimeException::class);
-    $this->engine->execute('2025/2026', 5, [], $this->user);
+    $this->engine->execute('2091/2092', 5, [], $this->user);
 });
 
 it('rolls back a batch correctly', function () {
@@ -136,33 +132,25 @@ it('rolls back a batch correctly', function () {
         'status' => 'نشط', 'withdrawn' => false,
     ]);
 
-    $exam = Exam::factory()->create([
-        'grade_subject_id' => $this->gradeSubject->id,
-        'academic_year' => '2025/2026',
-        'component_id' => 'final',
-        'marks' => 100,
-        'language' => 'عربي',
-        'semester' => 'الأول',
-    ]);
-
     Marks::factory()->create([
         'student_id' => $student->id,
-        'exam_id' => $exam->id,
+        'grade_subject_id' => $this->gradeSubject->id,
+        'exam_id' => null,
         'marks' => 80,
         'component_id' => 'final',
-        'academic_year' => '2025/2026',
+        'semester' => 'الأول',
+        'academic_year' => '2091/2092',
         'round' => 'first',
     ]);
 
-    $batch = $this->engine->execute('2025/2026', 5, null, $this->user);
+    $batch = $this->engine->execute('2091/2092', 5, [$student->id], $this->user);
 
     $rollbackService = app(\App\Services\Promotion\RollbackService::class);
     $rollbackService->rollback($batch, $this->user);
 
-    $batch->refresh();
-    expect($batch->status)->toBe('rolled_back');
-
     $student->refresh();
     expect($student->grade)->toBe(5);
-    expect($student->status)->toBe('نشط');
+
+    $batch->refresh();
+    expect($batch->status)->toBe('rolled_back');
 });

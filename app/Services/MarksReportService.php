@@ -16,10 +16,10 @@ class MarksReportService
 {
     public function getClassReportData(string $academicYear, int $grade, string $language, string $semester, ?int $classroomId, bool $detailed = false, ?string $scoreFilter = null, ?string $noteFilter = null, ?string $sorting = null): array
     {
-        $gradeSubjects = GradeSubject::with(['exams', 'subject'])
+        $gradeSubjects = GradeSubject::with(['subject'])
             ->whereHas('grade', fn ($q) => $q->where('grade', $grade))
             ->where('language', $language)
-            ->when($semester !== 'both', fn ($q) => $q->where('semester', $semester))
+            ->when($semester !== 'both', fn ($q) => $q->whereIn('semester', GradingComponentService::semesterQueryValues($semester)))
             ->get();
 
         if ($gradeSubjects->isEmpty()) {
@@ -69,22 +69,20 @@ class MarksReportService
         $studentIds = $students->pluck('id');
 
         $firstRound = DB::table('marks')
-            ->join('exams', 'marks.exam_id', '=', 'exams.id')
-            ->whereIn('marks.student_id', $studentIds)
-            ->whereIn('exams.grade_subject_id', $gsIds)
-            ->where('marks.academic_year', $academicYear)
-            ->where('marks.round', 'first')
-            ->select('marks.student_id', 'exams.grade_subject_id', 'marks.component_id', DB::raw('COALESCE(SUM(marks.marks), 0) as total'))
-            ->groupBy('marks.student_id', 'exams.grade_subject_id', 'marks.component_id')
+            ->whereIn('student_id', $studentIds)
+            ->whereIn('grade_subject_id', $gsIds)
+            ->where('academic_year', $academicYear)
+            ->where('round', 'first')
+            ->select('student_id', 'grade_subject_id', 'component_id', DB::raw('COALESCE(SUM(marks), 0) as total'))
+            ->groupBy('student_id', 'grade_subject_id', 'component_id')
             ->get();
 
         $secondRound = DB::table('marks')
-            ->join('exams', 'marks.exam_id', '=', 'exams.id')
-            ->whereIn('marks.student_id', $studentIds)
-            ->whereIn('exams.grade_subject_id', $gsIds)
-            ->where('marks.academic_year', $academicYear)
-            ->where('marks.round', 'second')
-            ->select('marks.student_id', 'exams.grade_subject_id')
+            ->whereIn('student_id', $studentIds)
+            ->whereIn('grade_subject_id', $gsIds)
+            ->where('academic_year', $academicYear)
+            ->where('round', 'second')
+            ->select('student_id', 'grade_subject_id')
             ->distinct()
             ->get()
             ->groupBy('student_id')
@@ -259,10 +257,10 @@ class MarksReportService
 
     public function getFinalExamReportData(string $academicYear, int $grade, string $language, string $semester, ?int $classroomId, ?string $scoreFilter = null, ?string $noteFilter = null, ?string $sorting = null): array
     {
-        $gradeSubjects = GradeSubject::with(['exams', 'subject'])
+        $gradeSubjects = GradeSubject::with(['subject'])
             ->whereHas('grade', fn ($q) => $q->where('grade', $grade))
             ->where('language', $language)
-            ->where('semester', $semester)
+            ->whereIn('semester', GradingComponentService::semesterQueryValues($semester))
             ->get();
 
         if ($gradeSubjects->isEmpty()) {
@@ -323,23 +321,22 @@ class MarksReportService
         $studentIds = $students->pluck('id');
 
         $firstRound = DB::table('marks')
-            ->join('exams', 'marks.exam_id', '=', 'exams.id')
-            ->whereIn('marks.student_id', $studentIds)
-            ->whereIn('exams.grade_subject_id', $gsIds)
-            ->where('marks.academic_year', $academicYear)
-            ->where('marks.round', 'first')
-            ->select('marks.student_id', 'exams.grade_subject_id', DB::raw('COALESCE(SUM(marks.marks), 0) as total'))
-            ->groupBy('marks.student_id', 'exams.grade_subject_id')
+            ->whereIn('student_id', $studentIds)
+            ->whereIn('grade_subject_id', $gsIds)
+            ->whereIn('component_id', $finalComponentIds)
+            ->where('academic_year', $academicYear)
+            ->where('round', 'first')
+            ->select('student_id', 'grade_subject_id', 'component_id', DB::raw('COALESCE(SUM(marks), 0) as total'))
+            ->groupBy('student_id', 'grade_subject_id', 'component_id')
             ->get();
 
         $secondRound = DB::table('marks')
-            ->join('exams', 'marks.exam_id', '=', 'exams.id')
-            ->whereIn('marks.student_id', $studentIds)
-            ->whereIn('exams.grade_subject_id', $gsIds)
-            ->where('marks.academic_year', $academicYear)
-            ->where('marks.round', 'second')
-            ->whereIn('marks.component_id', $finalComponentIds)
-            ->select('marks.student_id', 'exams.grade_subject_id')
+            ->whereIn('student_id', $studentIds)
+            ->whereIn('grade_subject_id', $gsIds)
+            ->where('academic_year', $academicYear)
+            ->where('round', 'second')
+            ->whereIn('component_id', $finalComponentIds)
+            ->select('student_id', 'grade_subject_id')
             ->distinct()
             ->get()
             ->groupBy('student_id')
@@ -468,10 +465,10 @@ class MarksReportService
 
     public function getYearWorkReportData(string $academicYear, int $grade, string $language, string $semester, ?int $classroomId, ?string $scoreFilter = null, ?string $noteFilter = null, ?string $sorting = null): array
     {
-        $gradeSubjects = GradeSubject::with(['exams', 'subject'])
+        $gradeSubjects = GradeSubject::with(['subject'])
             ->whereHas('grade', fn ($q) => $q->where('grade', $grade))
             ->where('language', $language)
-            ->where('semester', $semester)
+            ->whereIn('semester', GradingComponentService::semesterQueryValues($semester))
             ->get();
 
         if ($gradeSubjects->isEmpty()) {
@@ -535,24 +532,22 @@ class MarksReportService
         $studentIds = $students->pluck('id');
 
         $firstRound = DB::table('marks')
-            ->join('exams', 'marks.exam_id', '=', 'exams.id')
-            ->whereIn('marks.student_id', $studentIds)
-            ->whereIn('exams.grade_subject_id', $gsIds)
-            ->whereIn('marks.component_id', $workComponentIds)
-            ->where('marks.academic_year', $academicYear)
-            ->where('marks.round', 'first')
-            ->select('marks.student_id', 'exams.grade_subject_id', 'marks.component_id', DB::raw('COALESCE(SUM(marks.marks), 0) as total'))
-            ->groupBy('marks.student_id', 'exams.grade_subject_id', 'marks.component_id')
+            ->whereIn('student_id', $studentIds)
+            ->whereIn('grade_subject_id', $gsIds)
+            ->whereIn('component_id', $workComponentIds)
+            ->where('academic_year', $academicYear)
+            ->where('round', 'first')
+            ->select('student_id', 'grade_subject_id', 'component_id', DB::raw('COALESCE(SUM(marks), 0) as total'))
+            ->groupBy('student_id', 'grade_subject_id', 'component_id')
             ->get();
 
         $secondRound = DB::table('marks')
-            ->join('exams', 'marks.exam_id', '=', 'exams.id')
-            ->whereIn('marks.student_id', $studentIds)
-            ->whereIn('exams.grade_subject_id', $gsIds)
-            ->where('marks.academic_year', $academicYear)
-            ->where('marks.round', 'second')
-            ->whereIn('marks.component_id', $workComponentIds)
-            ->select('marks.student_id', 'exams.grade_subject_id')
+            ->whereIn('student_id', $studentIds)
+            ->whereIn('grade_subject_id', $gsIds)
+            ->where('academic_year', $academicYear)
+            ->where('round', 'second')
+            ->whereIn('component_id', $workComponentIds)
+            ->select('student_id', 'grade_subject_id')
             ->distinct()
             ->get()
             ->groupBy('student_id')
@@ -725,7 +720,7 @@ class MarksReportService
         $gradeSubjects = GradeSubject::with('subject')
             ->whereHas('grade', fn ($q) => $q->where('grade', $grade))
             ->where('language', $language)
-            ->where('semester', $semester)
+            ->whereIn('semester', GradingComponentService::semesterQueryValues($semester))
             ->get();
 
         if ($gradeSubjects->isEmpty()) {
@@ -766,22 +761,20 @@ class MarksReportService
         $studentIds = $students->pluck('id');
 
         $firstRound = DB::table('marks')
-            ->join('exams', 'marks.exam_id', '=', 'exams.id')
-            ->whereIn('marks.student_id', $studentIds)
-            ->whereIn('exams.grade_subject_id', $gsIds)
-            ->where('marks.academic_year', $academicYear)
-            ->where('marks.round', 'first')
-            ->select('marks.student_id', 'exams.grade_subject_id', 'marks.component_id', DB::raw('COALESCE(SUM(marks.marks), 0) as total'))
-            ->groupBy('marks.student_id', 'exams.grade_subject_id', 'marks.component_id')
+            ->whereIn('student_id', $studentIds)
+            ->whereIn('grade_subject_id', $gsIds)
+            ->where('academic_year', $academicYear)
+            ->where('round', 'first')
+            ->select('student_id', 'grade_subject_id', 'component_id', DB::raw('COALESCE(SUM(marks), 0) as total'))
+            ->groupBy('student_id', 'grade_subject_id', 'component_id')
             ->get();
 
         $secondRound = DB::table('marks')
-            ->join('exams', 'marks.exam_id', '=', 'exams.id')
-            ->whereIn('marks.student_id', $studentIds)
-            ->whereIn('exams.grade_subject_id', $gsIds)
-            ->where('marks.academic_year', $academicYear)
-            ->where('marks.round', 'second')
-            ->select('marks.student_id', 'exams.grade_subject_id')
+            ->whereIn('student_id', $studentIds)
+            ->whereIn('grade_subject_id', $gsIds)
+            ->where('academic_year', $academicYear)
+            ->where('round', 'second')
+            ->select('student_id', 'grade_subject_id')
             ->distinct()
             ->get()
             ->groupBy('student_id')
@@ -915,7 +908,7 @@ class MarksReportService
             ->whereIn('grade_id', $gradeIds)
             ->where('language', $language)
             ->where('added_to_total', true)
-            ->when($semesterFilter, fn ($q) => $q->where('semester', $semester))
+            ->when($semesterFilter, fn ($q) => $q->whereIn('semester', GradingComponentService::semesterQueryValues($semester)))
             ->get();
 
         if ($gradeSubjects->isEmpty()) {
@@ -940,13 +933,12 @@ class MarksReportService
         $studentIds = $students->pluck('id');
 
         $marksByStudentRaw = DB::table('marks')
-            ->join('exams', 'marks.exam_id', '=', 'exams.id')
-            ->whereIn('marks.student_id', $studentIds)
-            ->whereIn('exams.grade_subject_id', $allGSIds)
-            ->where('marks.academic_year', $academicYear)
-            ->where('marks.round', 'first')
-            ->select('marks.student_id', 'exams.grade_subject_id', 'marks.component_id', DB::raw('COALESCE(SUM(marks.marks), 0) as total'))
-            ->groupBy('marks.student_id', 'exams.grade_subject_id', 'marks.component_id')
+            ->whereIn('student_id', $studentIds)
+            ->whereIn('grade_subject_id', $allGSIds)
+            ->where('academic_year', $academicYear)
+            ->where('round', 'first')
+            ->select('student_id', 'grade_subject_id', 'component_id', DB::raw('COALESCE(SUM(marks), 0) as total'))
+            ->groupBy('student_id', 'grade_subject_id', 'component_id')
             ->get();
 
         $marksByStudent = $marksByStudentRaw->groupBy('student_id')
@@ -1058,13 +1050,12 @@ class MarksReportService
         $studentIds = $students->pluck('id');
 
         $totalsRaw = DB::table('marks')
-            ->join('exams', 'marks.exam_id', '=', 'exams.id')
-            ->whereIn('marks.student_id', $studentIds)
-            ->whereIn('exams.grade_subject_id', $addedToTotalIds)
-            ->where('marks.academic_year', $academicYear)
-            ->where('marks.round', 'first')
-            ->select('marks.student_id', 'exams.grade_subject_id', 'marks.component_id', DB::raw('COALESCE(SUM(marks.marks), 0) as total'))
-            ->groupBy('marks.student_id', 'exams.grade_subject_id', 'marks.component_id')
+            ->whereIn('student_id', $studentIds)
+            ->whereIn('grade_subject_id', $addedToTotalIds)
+            ->where('academic_year', $academicYear)
+            ->where('round', 'first')
+            ->select('student_id', 'grade_subject_id', 'component_id', DB::raw('COALESCE(SUM(marks), 0) as total'))
+            ->groupBy('student_id', 'grade_subject_id', 'component_id')
             ->get();
 
         $totals = $totalsRaw->groupBy('student_id')

@@ -4,9 +4,10 @@ namespace App\Http\Requests\Marks;
 
 use App\Models\AcademicYear;
 use App\Models\Exam;
+use App\Models\GradeSubject;
 use App\Models\Marks;
 use App\Models\Student;
-use Illuminate\Contracts\Validation\ValidationRule;
+use App\Services\GradingComponentService;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateMarksRequest extends FormRequest
@@ -18,10 +19,18 @@ class UpdateMarksRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $merge = [];
+
         if (! $this->filled('academic_year')) {
-            $this->merge([
-                'academic_year' => AcademicYear::activeCached()?->name,
-            ]);
+            $merge['academic_year'] = AcademicYear::activeCached()?->name;
+        }
+
+        if ($this->filled('semester')) {
+            $merge['semester'] = GradingComponentService::normalizeSemester($this->input('semester'));
+        }
+
+        if ($merge !== []) {
+            $this->merge($merge);
         }
     }
 
@@ -29,9 +38,12 @@ class UpdateMarksRequest extends FormRequest
     {
         return [
             'student_id' => ['exists:students,id'],
-            'exam_id' => ['exists:exams,id'],
+            'grade_subject_id' => ['exists:grade_subject,id'],
+            'exam_id' => ['nullable', 'exists:exams,id'],
             'marks' => ['nullable', 'numeric', 'min:0'],
             'component_id' => ['string'],
+            'semester' => ['string', 'in:الأول,الثاني'],
+            'round' => ['string', 'in:first,second'],
             'academic_year' => ['string', 'exists:academic_years,name'],
         ];
     }
@@ -48,27 +60,25 @@ class UpdateMarksRequest extends FormRequest
 
             $componentId = $this->input('component_id', $mark?->component_id);
             $studentId = $this->input('student_id', $mark?->student_id);
+            $gradeSubjectId = $this->input('grade_subject_id', $mark?->grade_subject_id);
             $examId = $this->input('exam_id', $mark?->exam_id);
 
-            if (! $componentId || ! $studentId || ! $examId) {
+            if (! $gradeSubjectId && $examId) {
+                $gradeSubjectId = Exam::where('id', $examId)->value('grade_subject_id');
+            }
+
+            if (! $componentId || ! $studentId || ! $gradeSubjectId) {
                 return;
             }
 
             $student = Student::find($studentId);
-            $exam = Exam::with('gradeSubject')->find($examId);
+            $gradeSubject = GradeSubject::with('grade')->find($gradeSubjectId);
 
-            if (! $student || ! $exam) {
+            if (! $student || ! $gradeSubject) {
                 return;
             }
 
-            if ($componentId !== $exam->component_id) {
-                $validator->errors()->add('component_id', 'المكون المختار لا يتطابق مع مكون الامتحان.');
-
-                return;
-            }
-
-            $gradeSubject = $exam->gradeSubject;
-            $component = $gradeSubject?->component($componentId);
+            $component = $gradeSubject->component($componentId);
 
             if (! $component) {
                 $validator->errors()->add('component_id', 'المكون المختار غير موجود لهذه المادة.');
@@ -82,8 +92,9 @@ class UpdateMarksRequest extends FormRequest
                 return;
             }
 
-            if ($student->grade != $exam->gradeSubject->grade_id || $student->language !== $exam->language) {
-                $validator->errors()->add('exam_id', 'الامتحان المختار غير متاح لهذا الطالب.');
+            $expectedGrade = $gradeSubject->grade?->grade ?? $gradeSubject->grade_id;
+            if ((int) $student->grade !== (int) $expectedGrade || $student->language !== $gradeSubject->language) {
+                $validator->errors()->add('grade_subject_id', 'المادة المختارة غير متاحة لهذا الطالب.');
             }
         });
     }

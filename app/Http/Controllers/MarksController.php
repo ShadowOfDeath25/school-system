@@ -8,13 +8,14 @@ use App\Http\Resources\MarksResource;
 use App\Http\Resources\SecondRoundStudentResource;
 use App\Http\Resources\SecretAssignmentListResource;
 use App\Models\AcademicYear;
-use App\Models\Exam;
 use App\Models\Grade;
+use App\Models\GradeSubject;
 use App\Models\Marks;
 use App\Models\PromotionBatch;
 use App\Models\PromotionBatchStudent;
 use App\Models\Student;
 use App\Models\StudentSecretAssignment;
+use App\Services\GradingComponentService;
 use App\Traits\HasCRUD;
 use App\Traits\HasFilters;
 use Illuminate\Http\JsonResponse;
@@ -27,16 +28,18 @@ class MarksController extends Controller
 
     protected array $filterable = [
         'student_id',
+        'grade_subject_id',
         'exam_id',
         'component_id',
+        'semester',
+        'round',
         'academic_year',
-        'exam.component_id',
-        'exam.gradeSubject.subject.name',
-        'exam.language',
-        'exam.semester',
+        'gradeSubject.subject.name',
+        'gradeSubject.language',
+        'gradeSubject.semester',
     ];
 
-    protected array $relationsToLoad = ['student.parents', 'exam.gradeSubject.subject'];
+    protected array $relationsToLoad = ['student.parents', 'gradeSubject.subject', 'exam'];
 
     protected string $model = Marks::class;
 
@@ -49,46 +52,57 @@ class MarksController extends Controller
     public function studentExams(Request $request, Student $student): JsonResponse
     {
         $round = $request->input('round', 'first');
+        $academicYear = $request->input('academic_year', AcademicYear::activeCached()?->name);
 
-        $exams = Exam::with('gradeSubject.subject')
-            ->whereHas('gradeSubject', function ($q) use ($student) {
-                $q->where('grade_id', $student->grade)
-                    ->where('language', $student->language);
-            })
+        $gradeSubjects = GradeSubject::with(['subject', 'grade'])
+            ->whereHas('grade', fn ($q) => $q->where('grade', $student->grade))
+            ->where('language', $student->language)
+            ->get();
+
+        $existingMarks = $student->marks()
+            ->where('round', $round)
+            ->when($academicYear, fn ($q) => $q->where('academic_year', $academicYear))
             ->get()
-            ->map(function ($exam) use ($student, $round) {
-                $mark = $student->marks()
-                    ->where('exam_id', $exam->id)
-                    ->where('round', $round)
-                    ->first();
+            ->keyBy(fn (Marks $m) => $m->grade_subject_id.'|'.$m->component_id.'|'.GradingComponentService::normalizeSemester($m->semester));
+
+        $components = $gradeSubjects->flatMap(function (GradeSubject $gs) use ($existingMarks) {
+            $subjectName = $gs->subject?->name;
+
+            return collect($gs->components ?? [])->map(function (array $comp) use ($gs, $subjectName, $existingMarks) {
+                $componentId = (string) ($comp['id'] ?? '');
+                $semester = GradingComponentService::inferComponentSemester((string) $gs->semester, $comp);
+                $key = $gs->id.'|'.$componentId.'|'.$semester;
+                $mark = $existingMarks->get($key);
 
                 return [
-                    'exam_id' => $exam->id,
-                    'exam_name' => $exam->name,
-                    'subject_name' => $exam->gradeSubject?->subject?->name,
-                    'component_id' => $exam->component_id,
-                    'component_name' => $exam->component['name'] ?? null,
-                    'component_max_marks' => $exam->component['marks'] ?? null,
+                    'key' => $key,
+                    'grade_subject_id' => $gs->id,
+                    'exam_id' => $mark?->exam_id,
+                    'subject_name' => $subjectName,
+                    'component_id' => $componentId,
+                    'component_name' => $comp['name'] ?? null,
+                    'component_max_marks' => (float) ($comp['marks'] ?? 0),
+                    'is_final_exam' => (bool) ($comp['is_final_exam'] ?? false),
+                    'is_monthly_exam' => (bool) ($comp['is_monthly_exam'] ?? false),
                     'marks_id' => $mark?->id,
                     'marks' => $mark?->marks,
-                    'semester' => $exam->semester,
-                    'type' => $exam->type,
-                    'date' => $exam->date,
+                    'semester' => $semester,
                 ];
             });
+        })->values();
 
         return response()->json([
             'student' => [
                 'id' => $student->id,
                 'grade' => $student->grade,
-                'grade_name' => Grade::find($student->grade)?->name,
+                'grade_name' => Grade::where('grade', $student->grade)->value('name'),
                 'level' => $student->level,
                 'language' => $student->language,
                 'secret_number' => StudentSecretAssignment::where('student_id', $student->id)
-                    ->where('academic_year', AcademicYear::activeCached()?->name)
+                    ->where('academic_year', $academicYear)
                     ->value('assigned_number'),
             ],
-            'exams' => $exams,
+            'exams' => $components,
         ]);
     }
 
@@ -96,7 +110,8 @@ class MarksController extends Controller
     {
         $academicYear = $request->input('academic_year', AcademicYear::activeCached()?->name);
 
-        $assignments = StudentSecretAssignment::where('academic_year', $academicYear);
+        $assignments = StudentSecretAssignment::where('academic_year', $academicYear)
+            ->whereHas('student', fn ($q) => $q->active());
 
         if ($request->filled('search')) {
             $assignments->where('assigned_number', 'like', '%'.$request->input('search').'%');
@@ -137,8 +152,7 @@ class MarksController extends Controller
 
     public function secondRoundFilters(): JsonResponse
     {
-        $years = PromotionBatch::whereHas('batchStudents', fn ($q) =>
-            $q->where('decision', 'دور_ثاني')->whereNull('second_round_passed')->where('rolled_back', false)
+        $years = PromotionBatch::whereHas('batchStudents', fn ($q) => $q->where('decision', 'دور_ثاني')->whereNull('second_round_passed')->where('rolled_back', false)
         )->distinct()->orderBy('from_academic_year')->pluck('from_academic_year');
 
         return response()->json(['academic_year' => $years]);
@@ -163,11 +177,27 @@ class MarksController extends Controller
 
     public function studentsByNameFilters(): JsonResponse
     {
-        $grades = Grade::select('id', 'name')->orderBy('name')->get();
-        $languages = Student::distinct()->orderBy('language')->pluck('language');
+        $activeAcademicYear = AcademicYear::activeCached()?->name;
+
+        $activeStudentsQuery = Student::query()
+            ->active()
+            ->whereHas('classroom', fn ($q) => $q->where('academic_year', $activeAcademicYear));
+
+        $levels = (clone $activeStudentsQuery)
+            ->distinct()
+            ->whereNotNull('level')
+            ->orderBy('level')
+            ->pluck('level');
+        $grades = Grade::select('grade', 'name')->orderBy('grade')->get();
+        $languages = (clone $activeStudentsQuery)
+            ->distinct()
+            ->whereNotNull('language')
+            ->orderBy('language')
+            ->pluck('language');
 
         return response()->json([
-            'grade' => $grades->map(fn ($g) => ['id' => $g->id, 'name' => $g->name]),
+            'level' => $levels,
+            'grade' => $grades->map(fn ($g) => ['id' => $g->grade, 'name' => $g->name]),
             'language' => $languages,
         ]);
     }
@@ -175,14 +205,18 @@ class MarksController extends Controller
     public function studentsByName(Request $request): JsonResponse
     {
         $search = $request->input('search');
+        $level = $request->input('level');
         $grade = $request->input('grade');
         $language = $request->input('language');
-        $academicYear = $request->input('academic_year', AcademicYear::activeCached()?->name);
+        $academicYear = AcademicYear::activeCached()?->name;
 
         $students = Student::query()
+            ->active()
+            ->whereHas('classroom', fn ($q) => $q->where('academic_year', $academicYear))
             ->when($search, fn ($q) => $q->searchByFullName($search))
-            ->when($grade, fn ($q) => $q->where('grade', $grade))
-            ->when($language, fn ($q) => $q->where('language', $language))
+            ->when($level, fn ($q) => is_array($level) ? $q->whereIn('level', $level) : $q->where('level', $level))
+            ->when($grade, fn ($q) => is_array($grade) ? $q->whereIn('grade', $grade) : $q->where('grade', $grade))
+            ->when($language, fn ($q) => is_array($language) ? $q->whereIn('language', $language) : $q->where('language', $language))
             ->with(['secretAssignments' => fn ($q) => $q->where('academic_year', $academicYear), 'parents'])
             ->orderBy('name_in_arabic')
             ->paginate($request->input('per_page', 30));

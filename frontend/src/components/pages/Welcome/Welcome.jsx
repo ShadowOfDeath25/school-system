@@ -14,6 +14,19 @@ export default function Welcome() {
         const isSuperAdmin = user.role.includes("Super Admin");
 
         return sidebarItems.flatMap(item => {
+            if (item.children) {
+                return item.children.flatMap(child => {
+                    const accessible = isSuperAdmin
+                        ? child.links
+                        : child.links.filter(link => user.permissions?.contains(link.action));
+
+                    return accessible.map(link => ({
+                        ...link,
+                        panelHeader: `${item.header} - ${child.header}`,
+                    }));
+                });
+            }
+
             const accessible = isSuperAdmin
                 ? item.links
                 : item.links.filter(link => user.permissions?.contains(link.action));

@@ -3,6 +3,7 @@ import RecordMarks from "@pages/Marks/RecordMarks/RecordMarks.jsx";
 import RecordByName from "@pages/Marks/RecordByName/RecordByName.jsx";
 import SecondRoundStudents from "@pages/Marks/SecondRoundStudents.jsx";
 import MarksReports from "@pages/Marks/MarksReports/MarksReports.jsx";
+import ControlSheet from "@pages/Marks/ControlSheet/ControlSheet.jsx";
 import PromotionDashboard from "@pages/PromoteStudents/PromotionDashboard.jsx";
 import BatchHistory from "@pages/PromoteStudents/BatchHistory.jsx";
 import BatchDetail from "@pages/PromoteStudents/BatchDetail.jsx";
@@ -56,6 +57,14 @@ const routes = {
             handle: {
                 sidebar: { title: "تقارير الدرجات" },
                 action: "view student-reports",
+            },
+        },
+        {
+            path: "control-sheet",
+            element: <ControlSheet />,
+            handle: {
+                sidebar: { title: "شيت رصد الدرجات (Excel)" },
+                action: "view marks",
             },
         },
         {

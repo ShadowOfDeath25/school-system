@@ -2,7 +2,7 @@ import {Accordion, AccordionDetails, AccordionSummary} from "@mui/material";
 import styles from './styles.module.css';
 
 
-export default function CustomAccordion({children, header, icon, expanded, onChange}) {
+export default function CustomAccordion({children, header, icon, expanded, onChange, nested = false}) {
 
     return (
         <>
@@ -11,13 +11,13 @@ export default function CustomAccordion({children, header, icon, expanded, onCha
                 disableGutters
                 onChange={onChange}
                 sx={{margin: 0}}
-                className={styles.customAccordion}
+                className={`${styles.customAccordion} ${nested ? styles.nestedAccordion : ''}`}
             >
-                <AccordionSummary className={styles.accordionSummary}>
+                <AccordionSummary className={`${styles.accordionSummary} ${nested ? styles.nestedSummary : ''}`}>
                     {header}
                 </AccordionSummary>
                 <AccordionDetails sx={{padding: 0}}>
-                    <div className={styles.accordionContent}>
+                    <div className={`${styles.accordionContent} ${nested ? styles.nestedContent : ''}`}>
                         {children}
                     </div>
                 </AccordionDetails>

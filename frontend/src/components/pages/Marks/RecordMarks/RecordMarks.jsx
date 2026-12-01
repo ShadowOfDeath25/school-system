@@ -34,20 +34,20 @@ export default function RecordMarks() {
                 showSnackbar("حدث خطأ أثناء تحميل البيانات", "error");
                 setLoading(false);
             });
-    }, [studentId]);
+    }, [studentId, round]);
 
-    const handleMarkChange = (examId, value, max) => {
+    const handleMarkChange = (itemKey, value, max) => {
         // Accept only non-negative numbers (partial decimals allowed while typing)
         if (!/^\d*\.?\d*$/.test(value)) return;
         if (value !== "" && max !== undefined && max !== null && Number(value) > max) {
             value = String(max);
         }
-        setEditedMarks((prev) => ({ ...prev, [examId]: value }));
-        setDirty((prev) => ({ ...prev, [examId]: true }));
+        setEditedMarks((prev) => ({ ...prev, [itemKey]: value }));
+        setDirty((prev) => ({ ...prev, [itemKey]: true }));
     };
 
-    const getCurrentMark = (exam) => {
-        return dirty[exam.exam_id] ? editedMarks[exam.exam_id] : (exam.marks ?? "");
+    const getCurrentMark = (item) => {
+        return dirty[item.key] ? editedMarks[item.key] : (item.marks ?? "");
     };
 
     const toggleGroup = (key) => {
@@ -61,35 +61,36 @@ export default function RecordMarks() {
     const handleSave = async () => {
         if (!data) return;
         setSaving(true);
-        const dirtyExamIds = Object.keys(dirty);
+        const dirtyKeys = Object.keys(dirty);
         const results = [];
 
-        for (const examId of dirtyExamIds) {
-            const exam = data.exams.find((e) => e.exam_id === Number(examId));
-            if (!exam) continue;
+        for (const itemKey of dirtyKeys) {
+            const item = data.exams.find((e) => e.key === itemKey);
+            if (!item) continue;
 
-            const newMarks = editedMarks[examId];
-            const originalMark = exam.marks;
+            const newMarks = editedMarks[itemKey];
+            const originalMark = item.marks;
             const normalizedNew = newMarks === "" ? null : Number(toEnglishNumerals(newMarks));
             const normalizedOriginal = originalMark === null ? null : Number(originalMark);
 
             if (normalizedNew === normalizedOriginal) continue;
 
             try {
-                if (exam.marks_id) {
-                    await axiosClient.put(`marks/${exam.marks_id}`, { marks: normalizedNew });
+                if (item.marks_id) {
+                    await axiosClient.put(`marks/${item.marks_id}`, { marks: normalizedNew });
                 } else if (normalizedNew !== null) {
                     await axiosClient.post("marks", {
-                        exam_id: exam.exam_id,
+                        grade_subject_id: item.grade_subject_id,
                         student_id: Number(studentId),
-                        component_id: exam.component_id,
+                        component_id: item.component_id,
+                        semester: item.semester,
                         marks: normalizedNew,
                         round,
                     });
                 }
-                results.push({ examId, success: true });
+                results.push({ itemKey, success: true });
             } catch (error) {
-                results.push({ examId, success: false });
+                results.push({ itemKey, success: false });
             }
         }
 
@@ -124,18 +125,17 @@ export default function RecordMarks() {
 
     const groupedBySemester = useMemo(() => {
         const map = {};
-        for (const exam of exams) {
-            if (!map[exam.semester]) map[exam.semester] = {};
-            const groupKey = `${exam.subject_name}|${exam.exam_name}`;
-            if (!map[exam.semester][groupKey]) {
-                map[exam.semester][groupKey] = {
+        for (const item of exams) {
+            if (!map[item.semester]) map[item.semester] = {};
+            const groupKey = `${item.semester}|${item.grade_subject_id}`;
+            if (!map[item.semester][groupKey]) {
+                map[item.semester][groupKey] = {
                     key: groupKey,
-                    subject_name: exam.subject_name,
-                    exam_name: exam.exam_name,
+                    subject_name: item.subject_name,
                     components: [],
                 };
             }
-            map[exam.semester][groupKey].components.push(exam);
+            map[item.semester][groupKey].components.push(item);
         }
         return Object.entries(map).map(([semester, groups]) => ({
             semester,
@@ -179,7 +179,7 @@ export default function RecordMarks() {
 
             {exams.length === 0 && (
                 <div className={localStyles.emptyState}>
-                    <h3>لا توجد امتحانات متاحة لهذا الطالب</h3>
+                    <h3>لا توجد مواد متاحة لهذا الطالب</h3>
                 </div>
             )}
 
@@ -190,7 +190,7 @@ export default function RecordMarks() {
                         <thead>
                             <tr>
                                 <th>المادة</th>
-                                <th>الامتحان</th>
+                                <th>المكونات</th>
                                 <th>الدرجة الكلية</th>
                                 <th>المستوى</th>
                                 <th></th>
@@ -215,7 +215,7 @@ export default function RecordMarks() {
                                             onClick={() => toggleGroup(group.key)}
                                         >
                                             <td>{group.subject_name}</td>
-                                            <td>{group.exam_name}</td>
+                                            <td>{toArabicNumerals(group.components.length)} مكون</td>
                                             <td className={localStyles.totalMarksCell}>
                                                 <span
                                                     className={localStyles.totalMarkValue}
@@ -246,7 +246,7 @@ export default function RecordMarks() {
                                                 : "";
 
                                             return (
-                                                <tr key={comp.exam_id} className={localStyles.componentRow}>
+                                                <tr key={comp.key} className={localStyles.componentRow}>
                                                     <td></td>
                                                     <td className={localStyles.componentNameCell}>{comp.component_name}</td>
                                                     <td className={localStyles.maxMarksCell}>{toArabicNumerals(comp.component_max_marks)}</td>
@@ -256,7 +256,7 @@ export default function RecordMarks() {
                                                                 type="text"
                                                                 inputMode="decimal"
                                                                 value={toArabicNumerals(currentMark)}
-                                                                onChange={(e) => handleMarkChange(comp.exam_id, toEnglishNumerals(e.target.value), comp.component_max_marks)}
+                                                                onChange={(e) => handleMarkChange(comp.key, toEnglishNumerals(e.target.value), comp.component_max_marks)}
                                                                 className={localStyles.marksInput}
                                                                 style={{ border: `4px solid ${color}` }}
                                                                 placeholder="—"

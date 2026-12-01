@@ -47,7 +47,7 @@ class ComprehensivePromotionTestSeeder extends Seeder
 
         $exams = $this->createExams($gradeSubjectMap);
 
-        $this->createMarks($students, $exams);
+        $this->createMarks($students, $exams, $gradeSubjectMap);
 
         $count = count($students);
         $this->command->info("ComprehensivePromotionTestSeeder: {$count} students seeded across all promotion cases.");
@@ -375,7 +375,7 @@ class ComprehensivePromotionTestSeeder extends Seeder
         return $examMap;
     }
 
-    private function createMarks(array $students, array $exams): void
+    private function createMarks(array $students, array $exams, array $gradeSubjectMap = []): void
     {
         $now = now();
 
@@ -389,15 +389,18 @@ class ComprehensivePromotionTestSeeder extends Seeder
 
             foreach ($entry['marks'] as $subjectName => $markValue) {
                 $examId = $exams[$grade][$lang][$subjectName] ?? null;
-                if (! $examId) {
+                $gradeSubjectId = $gradeSubjectMap[$grade][$lang][$subjectName] ?? null;
+                if (! $gradeSubjectId) {
                     continue;
                 }
 
                 DB::table('marks')->insert([
                     'student_id' => $entry['student']->id,
+                    'grade_subject_id' => $gradeSubjectId,
                     'exam_id' => $examId,
                     'marks' => $markValue,
                     'component_id' => 'final',
+                    'semester' => 'الأول',
                     'academic_year' => $this->year,
                     'round' => 'first',
                     'created_at' => $now,

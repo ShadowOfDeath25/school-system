@@ -13,7 +13,7 @@ export default function RecordByName() {
             <Filters
                 resource={"marks/students-by-name"}
                 onSubmit={(f) => setFilters(f)}
-                labels={{ grade: "الصف", language: "اللغة" }}
+                labels={{ level: "المرحلة", grade: "الصف", language: "اللغة" }}
             />
             <Table
                 resource={"marks/students-by-name"}

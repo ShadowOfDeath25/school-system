@@ -124,6 +124,14 @@ class Student extends Model
         return trim("{$this->name_in_arabic} {$fatherName}");
     }
 
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query
+            ->where(fn (Builder $q) => $q->whereNull('withdrawn')->orWhere('withdrawn', false))
+            ->where(fn (Builder $q) => $q->whereNull('transferred_out')->orWhere('transferred_out', false))
+            ->where(fn (Builder $q) => $q->whereNull('status')->orWhere('status', '!=', 'متخرج'));
+    }
+
     public function scopeSearchByFullName(Builder $query, string $search): Builder
     {
         $parts = preg_split('/\s+/', trim($search), 2);
@@ -261,14 +269,21 @@ class Student extends Model
             return collect();
         }
 
+        $recordedKeys = Marks::where('student_id', $this->id)
+            ->whereNotNull('marks')
+            ->get(['grade_subject_id', 'component_id'])
+            ->map(fn ($m) => $m->grade_subject_id.'|'.$m->component_id)
+            ->all();
+
         return Exam::whereHas('gradeSubject', function ($q) {
-            $q->where('grade_id', $this->grade)
+            $q->whereHas('grade', fn ($gq) => $gq->where('grade', $this->grade))
                 ->where('language', $this->language);
         })
             ->whereDoesntHave('marks', function ($q) {
                 $q->where('marks.student_id', $this->id);
             })
-            ->get();
-
+            ->get()
+            ->reject(fn ($exam) => in_array($exam->grade_subject_id.'|'.$exam->component_id, $recordedKeys, true))
+            ->values();
     }
 }

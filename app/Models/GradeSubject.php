@@ -12,6 +12,8 @@ class GradeSubject extends Pivot
 {
     use LogsActivityInArabic;
 
+    public $incrementing = true;
+
     protected $table = 'grade_subject';
 
     protected $fillable = [
@@ -137,5 +139,10 @@ class GradeSubject extends Pivot
     public function exams(): HasMany
     {
         return $this->hasMany(Exam::class, 'grade_subject_id');
+    }
+
+    public function marks(): HasMany
+    {
+        return $this->hasMany(Marks::class, 'grade_subject_id');
     }
 }

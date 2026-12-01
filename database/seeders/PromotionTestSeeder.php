@@ -203,9 +203,11 @@ class PromotionTestSeeder extends Seeder
                         $semesterMark = $gsSemester === 'طوال العام' ? $markValue / 2 : $markValue;
                         DB::table('marks')->insert([
                             'student_id' => $student->id,
+                            'grade_subject_id' => $gradeSubjectIds[$gNum][$subjName],
                             'exam_id' => $examIds[$gNum][$subjName][$examSemester],
                             'marks' => $semesterMark,
                             'component_id' => $componentId,
+                            'semester' => $examSemester,
                             'academic_year' => $year,
                             'round' => 'first',
                         ]);
