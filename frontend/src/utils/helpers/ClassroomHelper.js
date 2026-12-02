@@ -29,6 +29,20 @@ const GRADES = {
     ],
 };
 
+const GRADE_LABELS = {
+    1: 'الاول رياض أطفال',
+    2: 'الثاني رياض أطفال',
+    3: 'الاول الابتدائي',
+    4: 'الثاني الابتدائي',
+    5: 'الثالث الابتدائي',
+    6: 'الرابع الابتدائي',
+    7: 'الخامس الابتدائي',
+    8: 'السادس الابتدائي',
+    9: 'الاول الاعدادي',
+    10: 'الثاني الاعدادي',
+    11: 'الثالث الاعدادي',
+};
+
 const FIELDS = {
     LEVEL: {
         name: 'level',
@@ -93,7 +107,18 @@ export const ClassroomHelper = {
     LEVELS,
     LANGUAGES,
     GRADES,
+    GRADE_LABELS,
     FIELDS,
+    getGradeLabel: (grade, fallbackLevel = null) => {
+        const numericGrade = Number(grade);
+        if (GRADE_LABELS[numericGrade]) {
+            return GRADE_LABELS[numericGrade];
+        }
+        if (fallbackLevel && grade !== undefined && grade !== null && grade !== '') {
+            return `${fallbackLevel} - ${grade}`;
+        }
+        return fallbackLevel || (grade !== undefined && grade !== null && grade !== '' ? String(grade) : '-');
+    },
     getGradeOptionsByLevel: (arg) => {
         let level;
         if (typeof arg === 'string') {

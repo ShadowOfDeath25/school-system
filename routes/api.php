@@ -61,6 +61,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/logout', AuthController::class.'@logout')->name('logout');
     Route::get('note-types', [NoteTypeController::class, 'index'])->name('note-types.index');
     Route::get('/students/{student}/exams/required', [StudentController::class, 'requiredExams'])->name('students.exams.required')->middleware('authorization:view exams');
+    Route::post('/students/by-parent', [StudentController::class, 'byParent'])->name('students.by-parent')->middleware('authorization:view students');
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard.index')->middleware('authorization:view dashboard');
     Route::prefix('/reports')->name('reports.')->group(function () {
 

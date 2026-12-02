@@ -25,6 +25,7 @@ export const useLogout = () => {
             await axiosClient.post("/logout");
         },
         onSuccess: () => {
+            sessionStorage.removeItem("students_by_parent_lookup");
             queryClient.invalidateQueries({
                 queryKey: ["currentUser"]
             });

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Student\LookupStudentsByParentRequest;
 use App\Http\Requests\Student\StoreStudentRequest;
 use App\Http\Requests\Student\UpdateStudentRequest;
 use App\Http\Resources\StudentResource;
@@ -385,5 +386,81 @@ class StudentController extends Controller
     public function requiredExams(Request $request, Student $student)
     {
         return $student->required_exams;
+    }
+
+    public function byParent(LookupStudentsByParentRequest $request): JsonResponse
+    {
+        $nid = $request->validated('nid');
+        $includeInactive = $request->boolean('include_inactive');
+
+        $guardian = Guardian::where('nid', $nid)->first();
+
+        if (! $guardian) {
+            return response()->json([
+                'message' => 'لم يتم العثور على ولي أمر بهذا الرقم القومي',
+                'parent' => null,
+                'students' => [],
+                'counts' => [
+                    'active' => 0,
+                    'inactive' => 0,
+                    'total' => 0,
+                ],
+            ], 404);
+        }
+
+        $allStudents = Student::query()
+            ->with($this->relationsToLoad)
+            ->where(function (Builder $q) use ($guardian) {
+                $q->where('guardian_id', $guardian->id)
+                    ->orWhereHas('parents', fn (Builder $pq) => $pq->where('parents.id', $guardian->id));
+            })
+            ->orderBy('name_in_arabic')
+            ->get();
+
+        [$activeStudents, $inactiveStudents] = $allStudents->partition(
+            static fn (Student $student): bool => $student->isActive()
+        );
+        $visibleStudents = $includeInactive ? $allStudents : $activeStudents->values();
+
+        $allParentIds = $visibleStudents->flatMap(
+            static fn (Student $student) => $student->parents->pluck('id')
+        )->unique();
+
+        if ($allParentIds->isNotEmpty()) {
+            $pivotByParent = GuardianStudent::whereIn('parent_id', $allParentIds)
+                ->get(['parent_id', 'student_id'])
+                ->groupBy('parent_id');
+
+            foreach ($visibleStudents as $student) {
+                $student->preloadedHasSiblings = $student->parents->contains(
+                    static fn (Guardian $parent): bool => $pivotByParent
+                        ->get($parent->id, collect())
+                        ->contains(static fn ($pivot): bool => (int) $pivot->student_id !== (int) $student->id)
+                );
+            }
+        } else {
+            foreach ($visibleStudents as $student) {
+                $student->preloadedHasSiblings = false;
+            }
+        }
+
+        return response()->json([
+            'parent' => [
+                'id' => $guardian->id,
+                'name' => $guardian->name,
+                'nid' => $guardian->nid,
+                'phone_number' => $guardian->phone_number,
+                'job' => $guardian->job,
+                'edu' => $guardian->edu,
+                'gender' => $guardian->gender,
+                'relationship' => $guardian->relationship,
+            ],
+            'students' => StudentResource::collection($visibleStudents)->resolve(),
+            'counts' => [
+                'active' => $activeStudents->count(),
+                'inactive' => $inactiveStudents->count(),
+                'total' => $allStudents->count(),
+            ],
+        ]);
     }
 }

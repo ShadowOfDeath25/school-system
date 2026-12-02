@@ -5,6 +5,7 @@ import StatCard from "@ui/StatCard/StatCard.jsx";
 import LoadingScreen from "@ui/LoadingScreen/LoadingScreen.jsx";
 import { useSnackbar } from "@contexts/SnackbarContext.jsx";
 import ConfirmModal from "@ui/ConfirmModal/ConfirmModal.jsx";
+import { ClassroomHelper } from "@helpers/ClassroomHelper.js";
 import styles from "./styles.module.css";
 import axiosClient from "../../../axiosClient.js";
 import EligibilityPreview from "./EligibilityPreview.jsx";
@@ -13,19 +14,10 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import SchoolIcon from "@mui/icons-material/School";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 
-const GRADE_OPTIONS = [
-    { value: "1", label: "الاول رياض أطفال" },
-    { value: "2", label: "الثاني رياض أطفال" },
-    { value: "3", label: "الاول الابتدائي" },
-    { value: "4", label: "الثاني الابتدائي" },
-    { value: "5", label: "الثالث الابتدائي" },
-    { value: "6", label: "الرابع الابتدائي" },
-    { value: "7", label: "الخامس الابتدائي" },
-    { value: "8", label: "السادس الابتدائي" },
-    { value: "9", label: "الاول الاعدادي" },
-    { value: "10", label: "الثاني الاعدادي" },
-    { value: "11", label: "الثالث الاعدادي" },
-];
+const GRADE_OPTIONS = Object.entries(ClassroomHelper.GRADE_LABELS).map(([value, label]) => ({
+    value,
+    label,
+}));
 
 const LANGUAGE_OPTIONS = [
     { value: "عربي", label: "عربي" },

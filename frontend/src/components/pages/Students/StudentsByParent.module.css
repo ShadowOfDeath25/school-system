@@ -1,0 +1,311 @@
+.searchCard,
+.parentCard,
+.tableCard,
+.emptyCard,
+.errorCard {
+    background-color: var(--primary-color);
+    color: var(--primary-text-color);
+    border-top: var(--container-border);
+    box-shadow: var(--container-box-shadow);
+    padding: 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.searchForm {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.searchRow {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.inputGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1 1 320px;
+    min-width: 240px;
+}
+
+.inputLabel {
+    color: var(--ternary-text-color);
+    font-weight: 600;
+}
+
+.inputWrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.searchInput {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 2px solid var(--secondary-color);
+    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--primary-text-color);
+    box-sizing: border-box;
+    letter-spacing: 0.06em;
+}
+
+.searchInput::placeholder {
+    color: rgba(255, 255, 255, 0.55);
+    letter-spacing: normal;
+}
+
+.searchInput:focus {
+    outline: var(--color-focus) solid 2px;
+    border-color: transparent;
+}
+
+.buttonGroup {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.primaryBtn {
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.primaryBtn:hover:not(:disabled) {
+    background-color: var(--btn-primary-hover-bg);
+}
+
+.primaryBtn:disabled {
+    background-color: var(--btn-disabled-bg);
+    color: var(--btn-disabled-text);
+    cursor: not-allowed;
+}
+
+.outlineBtn {
+    background-color: transparent;
+    color: var(--btn-outline-text);
+    border: 1px solid var(--btn-outline-border);
+    border-radius: 10px;
+    padding: 11px 18px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.outlineBtn:hover:not(:disabled) {
+    background-color: var(--btn-outline-hover-bg);
+    color: var(--btn-outline-hover-text);
+}
+
+.optionsRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.validationError {
+    color: #ff8a80;
+    font-size: 0.92rem;
+    margin-top: 2px;
+}
+
+.errorCard {
+    border-top-color: var(--color-danger);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #ffb3b3;
+}
+
+.parentHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(191, 161, 92, 0.3);
+}
+
+.sectionTitle {
+    font-size: 1.25rem;
+    color: var(--primary-text-color);
+    margin: 0;
+}
+
+.countBadges {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.countBadge {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    background-color: rgba(191, 161, 92, 0.18);
+    color: var(--ternary-text-color);
+    border: 1px solid rgba(191, 161, 92, 0.4);
+}
+
+.countBadgeMuted {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.78);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.parentGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px 20px;
+}
+
+.parentField {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.fieldLabel {
+    font-size: 0.85rem;
+    color: var(--ternary-text-color);
+}
+
+.fieldValue {
+    font-size: 1rem;
+    color: var(--primary-text-color);
+    font-weight: 500;
+}
+
+.tableContainer {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--primary-text-color);
+}
+
+.table thead {
+    border-bottom: 2px solid var(--secondary-color);
+}
+
+.table th {
+    text-align: start;
+    padding: 12px 10px;
+    color: var(--ternary-text-color);
+    white-space: nowrap;
+}
+
+.table tbody tr {
+    border-bottom: 1px solid rgba(191, 161, 92, 0.24);
+    transition: background-color 0.15s ease;
+}
+
+.clickableRow {
+    cursor: pointer;
+}
+
+.clickableRow:hover,
+.clickableRow:focus-visible {
+    background-color: rgba(255, 255, 255, 0.12);
+    outline: none;
+}
+
+.table td {
+    padding: 14px 10px;
+    white-space: nowrap;
+}
+
+.statusBadge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.statusActive {
+    background-color: rgba(46, 125, 50, 0.25);
+    color: #81c784;
+}
+
+.statusInactive {
+    background-color: rgba(190, 67, 74, 0.25);
+    color: #ff8a80;
+}
+
+.rowArrow {
+    color: var(--secondary-color);
+    display: inline-flex;
+    align-items: center;
+}
+
+.emptyCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 36px 20px;
+    text-align: center;
+}
+
+.emptyTitle {
+    font-size: 1.15rem;
+    margin: 0;
+}
+
+.emptyHint {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+.loadingWrapper {
+    display: flex;
+    justify-content: center;
+    padding: 32px;
+}
+
+@media (max-width: 768px) {
+    .searchCard,
+    .parentCard,
+    .tableCard,
+    .emptyCard,
+    .errorCard {
+        padding: 14px;
+    }
+
+    .buttonGroup {
+        width: 100%;
+    }
+
+    .primaryBtn,
+    .outlineBtn {
+        flex: 1;
+    }
+}

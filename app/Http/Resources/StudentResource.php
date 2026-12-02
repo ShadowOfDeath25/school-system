@@ -54,6 +54,8 @@ class StudentResource extends JsonResource
             'note' => $this->note ?? 'لا يوجد',
             'status' => $this->status,
             'withdrawn' => $this->withdrawn ? 'نعم' : 'لا',
+            'transferred_out' => (bool) $this->transferred_out,
+            'is_active' => $this->isActive(),
             'nationality' => $this->nationality,
             'name_in_english' => $this->name_in_english,
             'gender' => $this->gender,

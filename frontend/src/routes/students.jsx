@@ -1,5 +1,6 @@
 import AddStudents from "@pages/Students/AddStudents.jsx";
 import ViewStudents from "@pages/Students/ViewStudents.jsx";
+import StudentsByParent from "@pages/Students/StudentsByParent.jsx";
 import NotEnrolled from "@pages/Students/NotEnrolled.jsx";
 import Withdrawn from "@pages/Students/Withdrawn.jsx";
 import StudentReports from "@pages/StudentReports/StudentReports.jsx";
@@ -22,6 +23,26 @@ const routes = {
     },
     children: [
         {
+            index: true,
+            element: <ViewStudents/>,
+            handle: {
+                sidebar: {
+                    title: "التلاميذ",
+                },
+                action: "view students"
+            }
+        },
+        {
+            path: "by-parent",
+            element: <StudentsByParent/>,
+            handle: {
+                sidebar: {
+                    title: "بحث بولي الأمر",
+                },
+                action: "view students"
+            }
+        },
+        {
             path: ":id",
             element: <StudentDetailsLayout/>,
             handle: {
@@ -30,16 +51,6 @@ const routes = {
                 breadcrumbs: () => [
                     <Link className={style.breadcrumbLink} to={'/students'}>التلاميذ</Link>
                 ]
-            }
-        },
-        {
-            index: true,
-            element: <ViewStudents/>,
-            handle: {
-                sidebar: {
-                    title: "التلاميذ",
-                },
-                action: "view students"
             }
         },
         {

@@ -21,6 +21,8 @@ class Student extends Model
 {
     use HasFactory, LogsActivityInArabic;
 
+    public ?bool $preloadedHasSiblings = null;
+
     protected $fillable = [
         'name_in_arabic',
         'name_in_english',
@@ -80,6 +82,10 @@ class Student extends Model
     {
         return Attribute::make(
             get: function () {
+                if ($this->preloadedHasSiblings !== null) {
+                    return $this->preloadedHasSiblings;
+                }
+
                 if (! $this->relationLoaded('parents')) {
                     return false;
                 }
@@ -122,6 +128,13 @@ class Student extends Model
         }
 
         return trim("{$this->name_in_arabic} {$fatherName}");
+    }
+
+    public function isActive(): bool
+    {
+        return ! $this->withdrawn
+            && ! $this->transferred_out
+            && $this->status !== 'متخرج';
     }
 
     public function scopeActive(Builder $query): Builder
