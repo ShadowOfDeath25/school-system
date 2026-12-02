@@ -29,4 +29,12 @@ class StoreExtraDueRequest extends FormRequest
             'academic_year' => ['required', 'string', 'exists:academic_years,name'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'note' => 'البيان',
+            'value' => 'قيمة المستحق',
+        ];
+    }
 }

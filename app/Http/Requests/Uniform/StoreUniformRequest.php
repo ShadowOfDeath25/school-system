@@ -34,4 +34,11 @@ class StoreUniformRequest extends FormRequest
             'level' => ['required', 'string', 'in:ابتدائي,اعدادي,رياض أطفال'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'type' => 'نوع الزي',
+        ];
+    }
 }

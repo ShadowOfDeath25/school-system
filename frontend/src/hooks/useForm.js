@@ -42,7 +42,7 @@ const useForm = ({initialValues, fields, onSubmit, serverErrors}) => {
         const dependencyValues = dependencies.map(depName => currentFormData[depName]);
         const isValid = field.validator(value, ...dependencyValues);
 
-        return isValid ? null : (field.error || 'Invalid field');
+        return isValid ? null : (field.error || 'قيمة غير صالحة');
     }, [fields]);
 
     const handleChange = useCallback((e) => {

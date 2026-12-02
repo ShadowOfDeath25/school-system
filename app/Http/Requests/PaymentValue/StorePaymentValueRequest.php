@@ -31,4 +31,12 @@ class StorePaymentValueRequest extends FormRequest
             'type' => ['string', 'required'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'type' => 'نوع الدفع',
+            'value' => 'قيمة المصروفات',
+        ];
+    }
 }

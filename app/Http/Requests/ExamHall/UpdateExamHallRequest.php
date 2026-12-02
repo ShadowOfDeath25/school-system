@@ -25,4 +25,11 @@ class UpdateExamHallRequest extends FormRequest
             'academic_year' => 'nullable|exists:academic_years,name',
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'capacity' => 'سعة اللجنة',
+        ];
+    }
 }

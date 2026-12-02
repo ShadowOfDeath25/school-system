@@ -41,25 +41,6 @@ class GenerateLetterRequest extends FormRequest
     }
 
     /**
-     * Get custom attribute names for validator errors.
-     *
-     * @return array<string, string>
-     */
-    public function attributes(): array
-    {
-        return [
-            'academic_year' => 'السنة الدراسية',
-            'language' => 'اللغة',
-            'level' => 'المرحلة',
-            'grade' => 'الصف',
-            'classroom' => 'الفصل',
-            'min' => 'الحد الأدنى للمستحقات',
-            'sorting' => 'الترتيب',
-            'type' => 'نوع الدفع',
-        ];
-    }
-
-    /**
      * Get custom messages for validator errors.
      *
      * @return array<string, string>
@@ -73,7 +54,7 @@ class GenerateLetterRequest extends FormRequest
             'min.min' => 'الحد الأدنى للمستحقات يجب أن يكون 0 أو أكثر',
             'language.in' => 'اللغة يجب أن تكون عربي أو لغات',
             'level.in' => 'المرحلة يجب أن تكون ابتدائي أو اعدادي أو ثانوي',
-            'sorting.in' => 'الترتيب يجب أن يكون maleFirst أو femaleFirst',
+            'sorting.in' => 'الترتيب يجب أن يكون الذكور أولاً أو الإناث أولاً',
         ];
     }
 }

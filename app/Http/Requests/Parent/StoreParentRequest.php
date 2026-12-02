@@ -24,4 +24,11 @@ class StoreParentRequest extends FormRequest
             'nid' => ['required', 'string', 'regex:/^[0-9]{14}$/'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'اسم ولي الأمر',
+        ];
+    }
 }

@@ -53,4 +53,11 @@ class StoreStudentRequest extends FormRequest
             'photo' => ['nullable', 'image', 'max:2048'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'note' => 'العلامة المميزة',
+        ];
+    }
 }

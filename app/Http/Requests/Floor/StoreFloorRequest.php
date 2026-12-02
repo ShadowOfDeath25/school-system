@@ -27,4 +27,11 @@ class StoreFloorRequest extends FormRequest
             'building_id' => ['required', 'exists:buildings,id'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'اسم الدور',
+        ];
+    }
 }

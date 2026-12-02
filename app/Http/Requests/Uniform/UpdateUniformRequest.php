@@ -34,4 +34,11 @@ class UpdateUniformRequest extends FormRequest
             'level' => ['string', 'in:ابتدائي,اعدادي,رياض أطفال'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'type' => 'نوع الزي',
+        ];
+    }
 }

@@ -26,7 +26,7 @@ export default function RootLayout() {
                     margin: 0,
                     textAlign: 'center',
                 }}>
-                    {error.response?.data?.message || error.message}
+                    {error.response?.data?.message || 'حدث خطأ أثناء الاتصال بالخادم'}
                 </p>
             </div>
         );

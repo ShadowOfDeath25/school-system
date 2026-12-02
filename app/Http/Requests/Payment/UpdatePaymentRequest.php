@@ -31,4 +31,12 @@ class UpdatePaymentRequest extends FormRequest
             'value' => ['numeric'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'type' => 'نوع الدفع',
+            'value' => 'المبلغ المدفوع',
+        ];
+    }
 }

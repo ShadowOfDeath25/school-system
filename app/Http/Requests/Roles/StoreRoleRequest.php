@@ -27,4 +27,11 @@ class StoreRoleRequest extends FormRequest
             'permissions' => ['array', 'required'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'اسم الرتبة',
+        ];
+    }
 }

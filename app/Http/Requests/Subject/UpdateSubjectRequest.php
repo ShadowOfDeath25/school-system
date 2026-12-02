@@ -28,4 +28,12 @@ class UpdateSubjectRequest extends FormRequest
             'type' => ['string'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'اسم المادة',
+            'type' => 'نوع المادة',
+        ];
+    }
 }

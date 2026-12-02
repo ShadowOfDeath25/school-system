@@ -31,4 +31,12 @@ class StoreBusRequest extends FormRequest
             'number' => ['required', 'numeric', 'integer'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'number' => 'رقم الحافلة',
+            'capacity' => 'سعة الحافلة',
+        ];
+    }
 }

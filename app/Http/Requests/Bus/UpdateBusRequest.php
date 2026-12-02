@@ -31,4 +31,11 @@ class UpdateBusRequest extends FormRequest
             'license_plate' => [Rule::unique('buses', 'license_plate')->ignore($this->route('bus'))],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'capacity' => 'سعة الحافلة',
+        ];
+    }
 }

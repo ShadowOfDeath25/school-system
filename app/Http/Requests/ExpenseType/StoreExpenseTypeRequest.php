@@ -26,4 +26,11 @@ class StoreExpenseTypeRequest extends FormRequest
             'name' => ['string', 'required', 'unique:expense_types,name'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'اسم نوع المصروف',
+        ];
+    }
 }

@@ -34,6 +34,8 @@ class NoteTypeController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', Rule::unique('note_types')],
             'is_active' => ['nullable', 'boolean'],
+        ], [], [
+            'name' => 'اسم العلامة المميزة',
         ]);
 
         $record = NoteType::create($validated);
@@ -47,6 +49,8 @@ class NoteTypeController extends Controller
         $validated = $request->validate([
             'name' => ['sometimes', 'string', 'max:255', Rule::unique('note_types')->ignore($id)],
             'is_active' => ['nullable', 'boolean'],
+        ], [], [
+            'name' => 'اسم العلامة المميزة',
         ]);
 
         $record->update($validated);

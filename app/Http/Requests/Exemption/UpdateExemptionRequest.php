@@ -27,4 +27,12 @@ class UpdateExemptionRequest extends FormRequest
             'value' => ['numeric'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'type' => 'نوع الإعفاء',
+            'value' => 'قيمة الإعفاء',
+        ];
+    }
 }

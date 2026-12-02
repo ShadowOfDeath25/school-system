@@ -29,4 +29,11 @@ class UpdateRoleRequest extends FormRequest
             'permissions.*' => ['required', 'string', 'exists:permissions,name'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'اسم الرتبة',
+        ];
+    }
 }

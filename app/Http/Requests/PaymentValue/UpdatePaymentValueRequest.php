@@ -31,4 +31,12 @@ class UpdatePaymentValueRequest extends FormRequest
             'type' => ['string', 'sometimes'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'type' => 'نوع الدفع',
+            'value' => 'قيمة المصروفات',
+        ];
+    }
 }

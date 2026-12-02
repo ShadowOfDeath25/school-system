@@ -29,4 +29,11 @@ class UpdateStationRequest extends FormRequest
             'value' => ['numeric', 'sometimes'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'value' => 'قيمة الاشتراك',
+        ];
+    }
 }

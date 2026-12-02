@@ -30,4 +30,12 @@ class StoreExpensesRequest extends FormRequest
             'type' => ['required', 'exists:expense_types,name'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'type' => 'نوع المصروف',
+            'value' => 'قيمة المصروف',
+        ];
+    }
 }

@@ -28,4 +28,12 @@ class UpdateExtraDueRequest extends FormRequest
             'academic_year' => ['string', 'exists:academic_years,name'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'note' => 'البيان',
+            'value' => 'قيمة المستحق',
+        ];
+    }
 }

@@ -26,4 +26,11 @@ class StoreAcademicYearRequest extends FormRequest
             'name' => ['required', 'unique:academic_years,name', 'regex:/^\d{4}\/\d{4}$/'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'اسم العام الدراسي',
+        ];
+    }
 }

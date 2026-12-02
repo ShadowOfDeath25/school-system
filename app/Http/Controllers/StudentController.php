@@ -152,7 +152,7 @@ class StudentController extends Controller
 
                 if ($newClassroom->students_count >= $newClassroom->max_capacity) {
                     throw ValidationException::withMessages([
-                        'classroom_id' => ['The selected classroom is full.'],
+                        'classroom_id' => ['الفصل المختار ممتلئ.'],
                     ]);
                 }
             }
@@ -236,28 +236,28 @@ class StudentController extends Controller
 
                     if ($newClassroom->students_count >= $newClassroom->max_capacity) {
                         throw ValidationException::withMessages([
-                            'classroom_id' => ['The selected classroom is full.'],
+                            'classroom_id' => ['الفصل المختار ممتلئ.'],
                         ]);
                     }
 
                     $studentGrade = $validated['grade'] ?? $student->grade ?? $student->classroom?->grade;
                     if ($studentGrade && (string) $newClassroom->grade !== (string) $studentGrade) {
                         throw ValidationException::withMessages([
-                            'classroom_id' => ['The selected classroom does not match the student grade.'],
+                            'classroom_id' => ['الفصل المختار لا يطابق الصف الدراسي للطالب.'],
                         ]);
                     }
 
                     $studentLanguage = $validated['language'] ?? $student->language;
                     if ($studentLanguage && $newClassroom->language !== $studentLanguage) {
                         throw ValidationException::withMessages([
-                            'classroom_id' => ['The selected classroom does not match the student language.'],
+                            'classroom_id' => ['الفصل المختار لا يطابق لغة الطالب.'],
                         ]);
                     }
 
                     $studentAcademicYear = $student->classroom?->academic_year ?? AcademicYear::activeCached()?->name;
                     if ($studentAcademicYear && $newClassroom->academic_year !== $studentAcademicYear) {
                         throw ValidationException::withMessages([
-                            'classroom_id' => ['The selected classroom does not match the student academic year.'],
+                            'classroom_id' => ['الفصل المختار لا يطابق العام الدراسي للطالب.'],
                         ]);
                     }
                 }

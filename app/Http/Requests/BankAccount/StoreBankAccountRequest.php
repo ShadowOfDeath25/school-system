@@ -31,4 +31,13 @@ class StoreBankAccountRequest extends FormRequest
             'date' => ['required', 'date'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'type' => 'نوع العملية',
+            'value' => 'المبلغ',
+            'notes' => 'البيان',
+        ];
+    }
 }

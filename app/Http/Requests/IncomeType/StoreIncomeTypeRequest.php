@@ -26,4 +26,11 @@ class StoreIncomeTypeRequest extends FormRequest
             'name' => ['string', 'required', 'unique:income_types,name'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'اسم نوع الإيراد',
+        ];
+    }
 }

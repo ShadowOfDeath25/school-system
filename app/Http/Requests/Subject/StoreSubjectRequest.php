@@ -28,4 +28,12 @@ class StoreSubjectRequest extends FormRequest
             'type' => ['required', 'string'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'اسم المادة',
+            'type' => 'نوع المادة',
+        ];
+    }
 }

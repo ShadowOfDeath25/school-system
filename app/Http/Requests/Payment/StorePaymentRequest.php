@@ -31,4 +31,12 @@ class StorePaymentRequest extends FormRequest
             'value' => ['required', 'numeric', 'min:1'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'type' => 'نوع الدفع',
+            'value' => 'المبلغ المدفوع',
+        ];
+    }
 }

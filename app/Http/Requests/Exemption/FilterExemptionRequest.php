@@ -28,4 +28,11 @@ class FilterExemptionRequest extends FormRequest
             'globalOnly' => ['sometimes', 'boolean'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'type' => 'نوع الإعفاء',
+        ];
+    }
 }

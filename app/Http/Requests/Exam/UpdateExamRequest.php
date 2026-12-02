@@ -54,4 +54,12 @@ class UpdateExamRequest extends FormRequest
             $validator->errors()->add('component_id', 'المكون المختار غير موجود لهذه المادة.');
         });
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'اسم الاختبار',
+            'type' => 'نوع الاختبار',
+        ];
+    }
 }

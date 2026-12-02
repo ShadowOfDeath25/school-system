@@ -167,7 +167,7 @@ class StudentReportService
         $type = PaymentType::tryFrom($type);
 
         if (! $type) {
-            abort(422, 'Invalid payment type');
+            abort(422, 'نوع الدفع غير صالح');
         }
 
         match ($type) {

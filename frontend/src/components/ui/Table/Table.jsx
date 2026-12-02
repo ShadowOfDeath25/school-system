@@ -104,7 +104,8 @@ export default function Table({
                 onSuccess: () => {
                     showSnackbar("تم حذف العنصر بنجاح");
                 }, onError: (error) => {
-                    showSnackbar(`حدث خطأ أثناء حذف العنصر: ${error.response.data.message}`, "error");
+                    const serverMessage = error?.response?.data?.message;
+                    showSnackbar(serverMessage ? `حدث خطأ أثناء حذف العنصر: ${serverMessage}` : "حدث خطأ أثناء حذف العنصر", "error");
                 }
             });
         }

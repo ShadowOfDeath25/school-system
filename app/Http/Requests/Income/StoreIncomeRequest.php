@@ -30,4 +30,12 @@ class StoreIncomeRequest extends FormRequest
             'academic_year' => ['string', 'required', 'exists:academic_years,name'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'type' => 'نوع الإيراد',
+            'value' => 'قيمة الإيراد',
+        ];
+    }
 }

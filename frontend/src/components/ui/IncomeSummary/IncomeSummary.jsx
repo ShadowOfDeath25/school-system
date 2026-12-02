@@ -9,7 +9,7 @@ export default function IncomeSummary({ startDate, endDate }) {
     });
 
     if (isLoading) return <LoadingScreen />;
-    if (isError) return <div className={styles.error}>Error loading summary data</div>;
+    if (isError) return <div className={styles.error}>حدث خطأ أثناء تحميل بيانات الملخص</div>;
     if (!data) return null;
 
     const { incomes, expenses } = data;

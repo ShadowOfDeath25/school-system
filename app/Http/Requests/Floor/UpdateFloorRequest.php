@@ -27,4 +27,11 @@ class UpdateFloorRequest extends FormRequest
             'building_id' => ['exists:buildings,id'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'اسم الدور',
+        ];
+    }
 }

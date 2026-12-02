@@ -37,6 +37,27 @@ trait HasReportFilters
 
     }
 
+    /**
+     * Get custom attribute names for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'academic_year' => 'السنة الدراسية',
+            'language' => 'اللغة',
+            'level' => 'المرحلة',
+            'grade' => 'الصف',
+            'classroom' => 'الفصل',
+            'min' => 'الحد الأدنى للمستحقات',
+            'sorting' => 'الترتيب',
+            'type' => 'نوع الدفع',
+            'show_notes' => 'عرض الملاحظات',
+            'grouped' => 'التجميع',
+        ];
+    }
+
     protected function prepareForValidation(): void
     {
         $this->merge([

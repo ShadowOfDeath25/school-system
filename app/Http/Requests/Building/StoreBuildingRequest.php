@@ -27,4 +27,11 @@ class StoreBuildingRequest extends FormRequest
 
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'اسم المبنى',
+        ];
+    }
 }

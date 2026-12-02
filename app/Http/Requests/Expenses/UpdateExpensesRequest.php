@@ -30,4 +30,12 @@ class UpdateExpensesRequest extends FormRequest
             'type' => ['exists:expense_types,name'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'type' => 'نوع المصروف',
+            'value' => 'قيمة المصروف',
+        ];
+    }
 }

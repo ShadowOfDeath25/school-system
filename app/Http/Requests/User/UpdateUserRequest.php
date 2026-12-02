@@ -31,4 +31,11 @@ class UpdateUserRequest extends FormRequest
             'role' => ['exists:roles,name'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'اسم المستخدم',
+        ];
+    }
 }

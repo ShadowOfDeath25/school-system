@@ -29,4 +29,11 @@ class StoreStationRequest extends FormRequest
             'value' => ['numeric'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'value' => 'قيمة الاشتراك',
+        ];
+    }
 }

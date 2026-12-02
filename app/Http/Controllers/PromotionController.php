@@ -15,6 +15,7 @@ use App\Services\Promotion\RollbackService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use RuntimeException;
 
 class PromotionController extends Controller
 {
@@ -77,12 +78,16 @@ class PromotionController extends Controller
             ], 422);
         }
 
-        $batch = $this->engine->execute(
-            $fromYear,
-            $grade,
-            $request->input('student_ids'),
-            $request->user(),
-        );
+        try {
+            $batch = $this->engine->execute(
+                $fromYear,
+                $grade,
+                $request->input('student_ids'),
+                $request->user(),
+            );
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
 
         return response()->json([
             'batch' => new PromotionBatchResource($batch->load('batchStudents.student.parents')),
@@ -125,7 +130,11 @@ class PromotionController extends Controller
             'top_student_count' => 'integer|min:0',
         ]);
 
-        $this->engine->finalize($batch, $config);
+        try {
+            $this->engine->finalize($batch, $config);
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
 
         return response()->json([
             'batch' => new PromotionBatchResource($batch->fresh()->load('batchStudents.student.parents')),

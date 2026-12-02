@@ -37,4 +37,11 @@ class StoreBookRequest extends FormRequest
             'language' => ['required', 'string', 'in:لغات,عربي'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'type' => 'نوع الكتاب',
+        ];
+    }
 }

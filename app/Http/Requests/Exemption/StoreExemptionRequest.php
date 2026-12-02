@@ -28,4 +28,12 @@ class StoreExemptionRequest extends FormRequest
             'student_id' => ['sometimes', 'integer', 'exists:students,id'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'type' => 'نوع الإعفاء',
+            'value' => 'قيمة الإعفاء',
+        ];
+    }
 }

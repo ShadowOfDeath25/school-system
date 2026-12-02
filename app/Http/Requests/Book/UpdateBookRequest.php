@@ -36,4 +36,11 @@ class UpdateBookRequest extends FormRequest
             'language' => ['string', 'in:لغات,عربي'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'type' => 'نوع الكتاب',
+        ];
+    }
 }

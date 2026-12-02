@@ -14,7 +14,7 @@ class AuthorizationException extends Exception
     public function render(Request $request): JsonResponse
     {
         return response()->json([
-            'error' => 'Access denied',
+            'error' => 'غير مصرح بالوصول',
             'message' => $this->getMessage() ?: 'انت غير مصرح لك للقيام بهذه العملية',
         ], 403);
     }

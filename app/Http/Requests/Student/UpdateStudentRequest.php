@@ -53,4 +53,11 @@ class UpdateStudentRequest extends FormRequest
             'photo' => ['nullable', 'sometimes', 'image', 'max:2048'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'note' => 'العلامة المميزة',
+        ];
+    }
 }

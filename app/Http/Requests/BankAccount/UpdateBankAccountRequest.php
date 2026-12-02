@@ -31,4 +31,13 @@ class UpdateBankAccountRequest extends FormRequest
             'date' => ['date'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'type' => 'نوع العملية',
+            'value' => 'المبلغ',
+            'notes' => 'البيان',
+        ];
+    }
 }

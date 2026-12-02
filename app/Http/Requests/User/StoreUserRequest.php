@@ -30,4 +30,11 @@ class StoreUserRequest extends FormRequest
             'role' => ['required', 'exists:roles,name'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'اسم المستخدم',
+        ];
+    }
 }
