@@ -50,16 +50,33 @@
         cursor: not-allowed;
     }
 }
-@media (max-width: 768px){
+@media (max-width: 1024px){
     .filtersContainer{
-        grid-template-columns: 100%;
-        gap: 10px;
-        background-color: transparent;
+        grid-template-columns: 1fr;
+        gap: 2rem;
     }
     .container{
-        gap: 30px;
+        gap: 2rem;
+    }
+}
+
+@media (max-width: 768px){
+    .filtersContainer{
+        gap: 10px;
+        padding-inline: 10px;
+    }
+    .container{
+        gap: 1.5rem;
+        padding: 8px;
     }
     .container h3{
         align-self: center;
+    }
+    .actions {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .container button {
+        width: 100%;
     }
 }

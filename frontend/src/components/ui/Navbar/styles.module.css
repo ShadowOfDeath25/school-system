@@ -21,3 +21,14 @@
     color: var(--primary-text-color);
 
 }
+
+@media (max-width: 480px) {
+    .navbar {
+        min-height: 64px;
+    }
+
+    .navbar :global(img) {
+        height: 48px;
+        width: 48px;
+    }
+}

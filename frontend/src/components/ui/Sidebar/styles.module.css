@@ -4,7 +4,8 @@
 
     min-height: 100vh;
     overflow-y: auto;
-    width: 15vw;
+    width: clamp(220px, 15vw, 320px);
+    flex-shrink: 0;
     background-color: var(--primary-color);
     scrollbar-width: none;
     border-left: 3px solid var(--secondary-color);
@@ -46,7 +47,7 @@
 }
 
 .open {
-    max-width: 15vw;
+    max-width: clamp(220px, 15vw, 320px);
     opacity: 1;
 }
 

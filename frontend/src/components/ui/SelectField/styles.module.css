@@ -92,21 +92,24 @@
     text-align: right;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
     .inputWrapper {
         flex-direction: column;
         align-items: flex-start;
         margin-bottom: 20px;
     }
 
+    .inputWrapper>div {
+        width: 100%;
+    }
+
+    .selectField {
+        font-size: 16px !important;
+    }
+}
+
+@media (max-width: 768px) {
     .inputWrapper select {
         width: 100%;
     }
-
-    .inputWrapper>div {
-        width: 100%;
-
-    }
-
-
 }

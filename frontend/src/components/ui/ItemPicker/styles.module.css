@@ -6,9 +6,11 @@
     width: 100%;
     box-shadow: var(--container-box-shadow);
     padding: 10px;
-    height: 400px;
-    overflow-x: scroll;
-    overflow-y: scroll;
+    height: min(400px, 70dvh);
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: auto;
 
     scrollbar-width: none;
 }

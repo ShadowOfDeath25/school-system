@@ -3,8 +3,11 @@
     flex-direction: column;
     background-color: var(--primary-color);
     border-top: var(--container-border);
-    height: 720px;
+    height: min(720px, 85dvh);
+    min-height: 420px;
     width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     box-shadow: var(--container-box-shadow);
     padding: 10px;
 }
@@ -152,7 +155,23 @@
 
 @media (max-width: 768px) {
     .tableContainer {
-        overflow-x: scroll;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .table {
+        min-width: max-content;
+    }
+
+    .cell {
+        height: auto;
+        min-height: 48px;
+        padding: 8px;
+        white-space: nowrap;
+    }
+
+    .actionCell {
+        padding: 4px;
     }
 
     .toolbar {

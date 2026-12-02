@@ -119,7 +119,7 @@
 }
 
 .selectContainer {
-    width: 300px;
+    width: min(300px, 100%);
 }
 
 .radioOptionWrapper {

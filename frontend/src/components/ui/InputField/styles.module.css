@@ -132,5 +132,11 @@
 
     .inputWrapper input {
         width: 100%;
+        min-width: 0;
+        font-size: 16px; /* prevents iOS zoom-on-focus */
+    }
+
+    .inputWrapper label {
+        margin-bottom: 6px;
     }
 }

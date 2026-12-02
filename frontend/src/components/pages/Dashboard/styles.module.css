@@ -2,6 +2,8 @@
     width: 100%;
     display: flex;
     justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
 }
 
 .statCards {
@@ -11,6 +13,16 @@
     gap:2% 2%;
 }
 
+@media (max-width: 1200px) {
+    .statCards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .chartsWrapper {
+        flex-direction: column;
+    }
+}
+
 @media (max-width: 768px) {
     .wrapper {
         flex-direction: column;
@@ -18,6 +30,12 @@
     }
 
     .statCards {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .chartsWrapper {
+        gap: 15px;
     }
 }
+

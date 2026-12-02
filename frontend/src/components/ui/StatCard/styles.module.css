@@ -1,6 +1,7 @@
 .container {
     width: 100%;
-    height: 10vh;
+    min-height: 10vh;
+    height: auto;
     background-color: var(--primary-color);
     box-shadow: var(--container-box-shadow);
     /*border-top: var(--container-border);*/
@@ -27,6 +28,7 @@
 .icon {
 
     width: 30%;
+    min-width: 60px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -38,5 +40,19 @@
 
 }
 
+@media (max-width: 480px) {
+    .container {
+        min-height: 80px;
+    }
+
+    .texts {
+        padding: 8px;
+    }
+
+    .container h4 {
+        font-size: 0.9rem;
+        margin-bottom: 4px;
+    }
+}
 
 
