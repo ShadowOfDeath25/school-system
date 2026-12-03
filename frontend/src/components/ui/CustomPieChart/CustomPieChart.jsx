@@ -51,7 +51,7 @@ export default function CustomPieChart({ data, loading = false }) {
         maintainAspectRatio: false,
         animation: false,
         layout: {
-            padding: 30
+            padding: 20
         },
         plugins: {
             legend: {
@@ -121,7 +121,7 @@ export default function CustomPieChart({ data, loading = false }) {
     return (
         <div className={styles.container}>
             <h3 className={styles.title}>التلاميذ</h3>
-            <div style={{ minWidth: "400px", width: '100%', height: 400 }}>
+            <div style={{ minWidth: 0, width: '100%', height: 400 }}>
                 {loading && <LoadingScreen />}
                 {!loading && (
                     <Doughnut ref={chartRef} data={doughnutData} options={options} />

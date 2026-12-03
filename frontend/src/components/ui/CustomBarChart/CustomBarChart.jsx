@@ -66,7 +66,7 @@ export default function CustomBarChart({ data = [], loading = false }) {
                 ticks: {
                     color: getCssVariable('--primary-text-color'),
                     font: {
-                        size: 16
+                        size: 13
                     }
                 },
                 grid: {
@@ -83,7 +83,7 @@ export default function CustomBarChart({ data = [], loading = false }) {
                         return formatYAxis(value);
                     },
                     font: {
-                        size: 16
+                        size: 13
                     }
                 },
                 grid: {
@@ -138,7 +138,7 @@ export default function CustomBarChart({ data = [], loading = false }) {
 
     return (
         <div className={styles.container}>
-            <div style={{ minWidth: "900px", width: '100%', height: 400 }}>
+            <div style={{ minWidth: "540px", width: '100%', height: 400 }}>
                 {loading && <LoadingScreen />}
                 {!loading && (
                     <Bar ref={chartRef} data={chartData} options={options} />

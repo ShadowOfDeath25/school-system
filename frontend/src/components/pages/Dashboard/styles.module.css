@@ -17,10 +17,6 @@
     .statCards {
         grid-template-columns: repeat(2, 1fr);
     }
-
-    .chartsWrapper {
-        flex-direction: column;
-    }
 }
 
 @media (max-width: 768px) {
