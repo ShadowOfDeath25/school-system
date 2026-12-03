@@ -29,7 +29,18 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class ControlSheetService
 {
-    private const DATA_START_ROW = 8;
+    private const DATA_START_ROW = 7;
+
+    private const FOOTER_GAP_ROWS = 3;
+
+    private const FOOTER_LABELS = [
+        'ناجح',
+        'راسب',
+        'أملاه',
+        'كتبه',
+        'راجع الكتابه',
+        'راجع الآملاء',
+    ];
 
     private const MANIFEST_SHEET_NAME = '_manifest';
 
@@ -170,10 +181,7 @@ class ControlSheetService
             $sheet->mergeCells("D2:{$lastVisibleColLetter}2");
         }
 
-        $sheet->setCellValue('A3', 'رقم الشيت ( 1 )');
-        $sheet->mergeCells("A3:{$lastVisibleColLetter}3");
-
-        // Build multi-level headers (Rows 4..7)
+        // Build multi-level headers (Rows 3..6)
         $editableColumns = [];
         $hiddenCols = $plan['hidden_columns'];
 
@@ -182,18 +190,18 @@ class ControlSheetService
             $colLetter = Coordinate::stringFromColumnIndex($colNum);
 
             if ($col['kind'] === 'identity') {
-                $sheet->setCellValue("{$colLetter}4", $col['label']);
-                $sheet->mergeCells("{$colLetter}4:{$colLetter}7");
+                $sheet->setCellValue("{$colLetter}3", $col['label']);
+                $sheet->mergeCells("{$colLetter}3:{$colLetter}6");
                 $sheet->getColumnDimension($colLetter)->setWidth($col['width'] ?? 16);
             } elseif ($col['kind'] === 'grand_total') {
-                $sheet->setCellValue("{$colLetter}4", 'المجموع');
-                $sheet->mergeCells("{$colLetter}4:{$colLetter}6");
-                $sheet->setCellValue("{$colLetter}7", $col['max_marks']);
+                $sheet->setCellValue("{$colLetter}3", 'المجموع');
+                $sheet->mergeCells("{$colLetter}3:{$colLetter}5");
+                $sheet->setCellValue("{$colLetter}6", $col['max_marks']);
                 $sheet->getColumnDimension($colLetter)->setWidth(12);
             } else {
                 // Subject column (component, term_total, final_total, grade_label)
-                $sheet->setCellValue("{$colLetter}6", $col['label']);
-                $sheet->setCellValue("{$colLetter}7", $col['sub_label'] ?? '');
+                $sheet->setCellValue("{$colLetter}5", $col['label']);
+                $sheet->setCellValue("{$colLetter}6", $col['sub_label'] ?? '');
                 $sheet->getColumnDimension($colLetter)->setWidth($col['width'] ?? 11);
 
                 if ($col['kind'] === 'component') {
@@ -210,22 +218,22 @@ class ControlSheetService
             }
         }
 
-        // Merge Row 4 (Subjects) and Row 5 (Semesters)
+        // Merge Row 3 (Subjects) and Row 4 (Semesters)
         foreach ($plan['subject_spans'] as $span) {
             $startLetter = Coordinate::stringFromColumnIndex($span['start_col']);
             $endLetter = Coordinate::stringFromColumnIndex($span['end_col']);
-            $sheet->setCellValue("{$startLetter}4", $span['label']);
+            $sheet->setCellValue("{$startLetter}3", $span['label']);
             if ($span['end_col'] > $span['start_col']) {
-                $sheet->mergeCells("{$startLetter}4:{$endLetter}4");
+                $sheet->mergeCells("{$startLetter}3:{$endLetter}3");
             }
         }
 
         foreach ($plan['term_spans'] as $span) {
             $startLetter = Coordinate::stringFromColumnIndex($span['start_col']);
             $endLetter = Coordinate::stringFromColumnIndex($span['end_col']);
-            $sheet->setCellValue("{$startLetter}5", $span['label']);
+            $sheet->setCellValue("{$startLetter}4", $span['label']);
             if ($span['end_col'] > $span['start_col']) {
-                $sheet->mergeCells("{$startLetter}5:{$endLetter}5");
+                $sheet->mergeCells("{$startLetter}4:{$endLetter}4");
             }
         }
 
@@ -342,15 +350,23 @@ class ControlSheetService
             ];
         }
 
+        $hasStudents = $plan['students'] !== [];
         $dataEndRow = $dataStartRow + max(0, count($plan['students']) - 1);
+        $mainTableEndRow = $hasStudents ? $dataEndRow : ($dataStartRow - 1);
 
-        // Style headers, locked cells, and borders
-        $this->styleSheet($sheet, $plan['visible_columns'], $totalVisibleCols, $dataStartRow, $dataEndRow);
+        $footerStartRow = $mainTableEndRow + 1 + self::FOOTER_GAP_ROWS;
+        foreach (self::FOOTER_LABELS as $offset => $footerLabel) {
+            $sheet->setCellValue('B'.($footerStartRow + $offset), $footerLabel);
+        }
+        $footerEndRow = $footerStartRow + count(self::FOOTER_LABELS) - 1;
+
+        // Style headers, locked cells, footer rows, and borders
+        $this->styleSheet($sheet, $plan['visible_columns'], $totalVisibleCols, $dataStartRow, $mainTableEndRow, $footerStartRow, $footerEndRow, $hasStudents);
 
         // Lock worksheet and disallow selecting or modifying any locked cells, rows, columns, or formatting
         $this->applyWorksheetProtection($sheet, $lockPassword);
 
-        if ($editableColumns !== [] && $dataEndRow >= $dataStartRow) {
+        if ($editableColumns !== [] && $hasStudents) {
             $sheet->setSelectedCell($editableColumns[0]['col_letter'].$dataStartRow);
         }
 
@@ -1269,12 +1285,18 @@ class ControlSheetService
         return "=IF(COUNT({$allRefList})=0,\"\",SUM({$nonMonthlyList})+IF(COUNT({$monthlyList})=0,0,SUM({$monthlyList})/{$monthlyCount}))";
     }
 
-    private function styleSheet(Worksheet $sheet, array $visibleColumns, int $totalVisibleCols, int $dataStartRow, int $dataEndRow): void
-    {
+    private function styleSheet(
+        Worksheet $sheet,
+        array $visibleColumns,
+        int $totalVisibleCols,
+        int $dataStartRow,
+        int $mainTableEndRow,
+        int $footerStartRow,
+        int $footerEndRow,
+        bool $hasStudents
+    ): void {
         $lastColLetter = Coordinate::stringFromColumnIndex($totalVisibleCols);
-        $fullRange = "A1:{$lastColLetter}{$dataEndRow}";
-
-        $sheet->getStyle($fullRange)->applyFromArray([
+        $tableBorderStyle = [
             'alignment' => [
                 'horizontal' => Alignment::HORIZONTAL_CENTER,
                 'vertical' => Alignment::VERTICAL_CENTER,
@@ -1283,13 +1305,19 @@ class ControlSheetService
             'borders' => [
                 'allBorders' => [
                     'borderStyle' => Border::BORDER_THIN,
-                    'color' => ['argb' => 'FFCBD5E1'],
+                    'color' => ['argb' => 'FF000000'],
+                ],
+                'outline' => [
+                    'borderStyle' => Border::BORDER_MEDIUM,
+                    'color' => ['argb' => 'FF000000'],
                 ],
             ],
-        ]);
+        ];
+
+        $sheet->getStyle("A1:{$lastColLetter}{$mainTableEndRow}")->applyFromArray($tableBorderStyle);
 
         // Title rows
-        $sheet->getStyle("A1:{$lastColLetter}3")->applyFromArray([
+        $sheet->getStyle("A1:{$lastColLetter}2")->applyFromArray([
             'font' => ['bold' => true, 'size' => 11],
             'fill' => [
                 'fillType' => Fill::FILL_SOLID,
@@ -1297,47 +1325,48 @@ class ControlSheetService
             ],
         ]);
 
-        // Header rows 4..7
-        $sheet->getStyle("A4:{$lastColLetter}7")->applyFromArray([
+        // Header rows 3..6
+        $sheet->getStyle("A3:{$lastColLetter}6")->applyFromArray([
             'font' => ['bold' => true, 'size' => 10],
             'fill' => [
                 'fillType' => Fill::FILL_SOLID,
                 'startColor' => ['argb' => 'FFF1F5F9'],
             ],
-            'borders' => [
-                'allBorders' => [
-                    'borderStyle' => Border::BORDER_THIN,
-                    'color' => ['argb' => 'FF64748B'],
-                ],
-            ],
         ]);
 
         // Tint and explicitly protect locked data cells so unlocked editable cells stand out clearly
-        if ($dataEndRow >= $dataStartRow) {
+        if ($hasStudents && $mainTableEndRow >= $dataStartRow) {
             foreach ($visibleColumns as $idx => $col) {
                 if ($col['kind'] === 'component') {
                     continue;
                 }
                 $colLetter = Coordinate::stringFromColumnIndex($idx + 1);
-                $sheet->getStyle("{$colLetter}{$dataStartRow}:{$colLetter}{$dataEndRow}")->applyFromArray([
+                $sheet->getStyle("{$colLetter}{$dataStartRow}:{$colLetter}{$mainTableEndRow}")->applyFromArray([
                     'fill' => [
                         'fillType' => Fill::FILL_SOLID,
                         'startColor' => ['argb' => 'FFF8FAFC'],
                     ],
                 ]);
-                $sheet->getStyle("{$colLetter}{$dataStartRow}:{$colLetter}{$dataEndRow}")
+                $sheet->getStyle("{$colLetter}{$dataStartRow}:{$colLetter}{$mainTableEndRow}")
                     ->getProtection()
                     ->setLocked(Protection::PROTECTION_PROTECTED);
             }
         }
 
+        $sheet->getStyle("A{$footerStartRow}:{$lastColLetter}{$footerEndRow}")->applyFromArray($tableBorderStyle);
+        $sheet->getStyle("B{$footerStartRow}:B{$footerEndRow}")->applyFromArray([
+            'font' => ['bold' => true, 'size' => 10],
+        ]);
+
         $sheet->getRowDimension(1)->setRowHeight(24);
         $sheet->getRowDimension(2)->setRowHeight(24);
-        $sheet->getRowDimension(3)->setRowHeight(20);
-        $sheet->getRowDimension(4)->setRowHeight(24);
-        $sheet->getRowDimension(5)->setRowHeight(22);
-        $sheet->getRowDimension(6)->setRowHeight(24);
-        $sheet->getRowDimension(7)->setRowHeight(20);
+        $sheet->getRowDimension(3)->setRowHeight(24);
+        $sheet->getRowDimension(4)->setRowHeight(22);
+        $sheet->getRowDimension(5)->setRowHeight(24);
+        $sheet->getRowDimension(6)->setRowHeight(20);
+        for ($r = $footerStartRow; $r <= $footerEndRow; $r++) {
+            $sheet->getRowDimension($r)->setRowHeight(20);
+        }
     }
 
     private function writeManifestSheet(Spreadsheet $spreadsheet, array $manifest, string $lockPassword): void
@@ -1453,9 +1482,10 @@ class ControlSheetService
             'رقم القيد' => 'reg_number',
         ];
 
+        $headerRow = max(1, ((int) ($manifest['data_start_row'] ?? self::DATA_START_ROW)) - 4);
         for ($c = 1; $c < $firstHiddenCol; $c++) {
             $letter = Coordinate::stringFromColumnIndex($c);
-            $header = trim((string) $sheet->getCell("{$letter}4")->getValue());
+            $header = trim((string) $sheet->getCell("{$letter}{$headerRow}")->getValue());
             if (isset($labelToField[$header])) {
                 $fields[$labelToField[$header]] = $letter;
             }

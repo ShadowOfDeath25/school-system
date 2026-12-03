@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Cache;
 use Laravel\Sanctum\Sanctum;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Protection;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Spatie\Permission\Models\Permission;
@@ -175,7 +176,7 @@ it('exports only selected subjects when grade_subject_ids is provided for one or
     $headersSingle = [];
     for ($c = 1; $c <= 20; $c++) {
         $letter = Coordinate::stringFromColumnIndex($c);
-        $headersSingle[] = trim((string) $sheetSingle->getCell("{$letter}4")->getValue());
+        $headersSingle[] = trim((string) $sheetSingle->getCell("{$letter}3")->getValue());
     }
     expect($headersSingle)->toContain($this->religion->name)
         ->and($headersSingle)->not->toContain($this->arabic->name)
@@ -196,7 +197,7 @@ it('exports only selected subjects when grade_subject_ids is provided for one or
     $headersMulti = [];
     for ($c = 1; $c <= 30; $c++) {
         $letter = Coordinate::stringFromColumnIndex($c);
-        $headersMulti[] = trim((string) $sheetMulti->getCell("{$letter}4")->getValue());
+        $headersMulti[] = trim((string) $sheetMulti->getCell("{$letter}3")->getValue());
     }
     expect($headersMulti)->toContain($this->arabic->name, $this->religion->name, 'المجموع');
 });
@@ -246,29 +247,96 @@ it('exports a protected joint control sheet with dynamic subjects, formulas, hid
     expect($manifestSheet)->not->toBeNull();
     expect($manifestSheet->getSheetState())->toBe(Worksheet::SHEETSTATE_VERYHIDDEN);
 
+    // "رقم الشيت" row removed: headers start at row 3, students at row 7
+    expect((string) $sheet->getCell('A3')->getValue())->toBe('م');
+
     // Identity columns locked, student2 falls back to reg_number REG-102 for seat/secret
-    expect($sheet->getStyle('B8')->getProtection()->getLocked())->toBe(Protection::PROTECTION_PROTECTED);
-    expect((string) $sheet->getCell('D8')->getValue())->toBe('1001');
-    expect((string) $sheet->getCell('E8')->getValue())->toBe('5001');
-    expect((string) $sheet->getCell('D9')->getValue())->toBe('REG-102');
-    expect((string) $sheet->getCell('E9')->getValue())->toBe('REG-102');
+    expect($sheet->getStyle('B7')->getProtection()->getLocked())->toBe(Protection::PROTECTION_PROTECTED);
+    expect((string) $sheet->getCell('D7')->getValue())->toBe('1001');
+    expect((string) $sheet->getCell('E7')->getValue())->toBe('5001');
+    expect((string) $sheet->getCell('D8')->getValue())->toBe('REG-102');
+    expect((string) $sheet->getCell('E8')->getValue())->toBe('REG-102');
 
     // Editable component mark cells are unlocked and blank
-    expect($sheet->getCell('G8')->getValue())->toBeNull();
-    expect($sheet->getStyle('G8')->getProtection()->getLocked())->toBe(Protection::PROTECTION_UNPROTECTED);
-    expect($sheet->getCell('G8')->hasDataValidation())->toBeTrue();
+    expect($sheet->getCell('G7')->getValue())->toBeNull();
+    expect($sheet->getStyle('G7')->getProtection()->getLocked())->toBe(Protection::PROTECTION_UNPROTECTED);
+    expect($sheet->getCell('G7')->hasDataValidation())->toBeTrue();
 
     // Formula columns exist and are protected
     $foundGrandTotal = false;
+    $lastVisibleLetter = null;
+    $lastVisibleColIndex = null;
     for ($c = 1; $c <= 30; $c++) {
         $letter = Coordinate::stringFromColumnIndex($c);
-        if (trim((string) $sheet->getCell("{$letter}4")->getValue()) === 'المجموع') {
+        if (! $sheet->getColumnDimension($letter)->getVisible()) {
+            $lastVisibleColIndex = $c - 1;
+            $lastVisibleLetter = Coordinate::stringFromColumnIndex($lastVisibleColIndex);
+            break;
+        }
+        if (trim((string) $sheet->getCell("{$letter}3")->getValue()) === 'المجموع') {
             $foundGrandTotal = true;
-            expect(str_starts_with((string) $sheet->getCell("{$letter}8")->getValue(), '=IF('))->toBeTrue();
-            expect($sheet->getStyle("{$letter}8")->getProtection()->getLocked())->toBe(Protection::PROTECTION_PROTECTED);
+            expect(str_starts_with((string) $sheet->getCell("{$letter}7")->getValue(), '=IF('))->toBeTrue();
+            expect($sheet->getStyle("{$letter}7")->getProtection()->getLocked())->toBe(Protection::PROTECTION_PROTECTED);
         }
     }
     expect($foundGrandTotal)->toBeTrue();
+    expect($lastVisibleLetter)->not->toBeNull();
+
+    // Empty spacer rows between main table (rows 1..8) and footer rows (rows 12..17)
+    for ($gapRow = 9; $gapRow <= 11; $gapRow++) {
+        for ($c = 1; $c <= $lastVisibleColIndex; $c++) {
+            $colLetter = Coordinate::stringFromColumnIndex($c);
+            expect($sheet->getCell("{$colLetter}{$gapRow}")->getValue())->toBeNull();
+            expect($sheet->getStyle("{$colLetter}{$gapRow}")->getBorders()->getTop()->getBorderStyle())->toBe(Border::BORDER_NONE);
+            expect($sheet->getStyle("{$colLetter}{$gapRow}")->getBorders()->getBottom()->getBorderStyle())->toBe(Border::BORDER_NONE);
+        }
+    }
+
+    // Footer rows at the very end of the sheet (rows 12..17 after 2 students on rows 7..8 + 3 gap rows), left empty
+    $expectedFooterLabels = ['ناجح', 'راسب', 'أملاه', 'كتبه', 'راجع الكتابه', 'راجع الآملاء'];
+    foreach ($expectedFooterLabels as $idx => $label) {
+        $row = 12 + $idx;
+        expect((string) $sheet->getCell("B{$row}")->getValue())->toBe($label);
+        expect($sheet->getCell("A{$row}")->getValue())->toBeNull();
+        for ($c = 3; $c <= $lastVisibleColIndex; $c++) {
+            $colLetter = Coordinate::stringFromColumnIndex($c);
+            expect($sheet->getCell("{$colLetter}{$row}")->getValue())->toBeNull();
+        }
+    }
+
+    // Borders between cells (thin) and around main table (rows 1..8) & footer block (rows 12..17) (medium outline)
+    expect($sheet->getStyle('A1')->getBorders()->getTop()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+    expect($sheet->getStyle('A1')->getBorders()->getLeft()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+    expect($sheet->getStyle('A3')->getBorders()->getLeft()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+    expect($sheet->getStyle('A8')->getBorders()->getLeft()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+    expect($sheet->getStyle('A8')->getBorders()->getBottom()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+    expect($sheet->getStyle("{$lastVisibleLetter}1")->getBorders()->getTop()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+    expect($sheet->getStyle("{$lastVisibleLetter}1")->getBorders()->getRight()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+    expect($sheet->getStyle("{$lastVisibleLetter}3")->getBorders()->getRight()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+    expect($sheet->getStyle("{$lastVisibleLetter}8")->getBorders()->getRight()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+    expect($sheet->getStyle("{$lastVisibleLetter}8")->getBorders()->getBottom()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+
+    expect($sheet->getStyle('A12')->getBorders()->getTop()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+    expect($sheet->getStyle('A12')->getBorders()->getLeft()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+    expect($sheet->getStyle('A17')->getBorders()->getLeft()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+    expect($sheet->getStyle('A17')->getBorders()->getBottom()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+    expect($sheet->getStyle("{$lastVisibleLetter}12")->getBorders()->getTop()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+    expect($sheet->getStyle("{$lastVisibleLetter}12")->getBorders()->getRight()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+    expect($sheet->getStyle("{$lastVisibleLetter}17")->getBorders()->getRight()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+    expect($sheet->getStyle("{$lastVisibleLetter}17")->getBorders()->getBottom()->getBorderStyle())->toBe(Border::BORDER_MEDIUM);
+
+    // Interior cell borders (title, headers, data rows, and footer rows)
+    expect($sheet->getStyle('A1')->getBorders()->getBottom()->getBorderStyle())->toBe(Border::BORDER_THIN);
+    expect($sheet->getStyle('D1')->getBorders()->getLeft()->getBorderStyle())->toBe(Border::BORDER_THIN);
+    expect($sheet->getStyle('G5')->getBorders()->getTop()->getBorderStyle())->toBe(Border::BORDER_THIN);
+    expect($sheet->getStyle('G5')->getBorders()->getRight()->getBorderStyle())->toBe(Border::BORDER_THIN);
+    expect($sheet->getStyle('G7')->getBorders()->getBottom()->getBorderStyle())->toBe(Border::BORDER_THIN);
+    expect($sheet->getStyle('G7')->getBorders()->getLeft()->getBorderStyle())->toBe(Border::BORDER_THIN);
+    expect($sheet->getStyle('B7')->getBorders()->getRight()->getBorderStyle())->toBe(Border::BORDER_THIN);
+    expect($sheet->getStyle('B12')->getBorders()->getBottom()->getBorderStyle())->toBe(Border::BORDER_THIN);
+    expect($sheet->getStyle('B12')->getBorders()->getRight()->getBorderStyle())->toBe(Border::BORDER_THIN);
+    expect($sheet->getStyle('G7')->getBorders()->getBottom()->getColor()->getARGB())->toBe('FF000000');
+    expect($sheet->getStyle('A1')->getBorders()->getTop()->getColor()->getARGB())->toBe('FF000000');
 });
 
 it('uses reg_number instead of seat and secret numbers when exporting non-final component sheet', function () {
@@ -284,10 +352,10 @@ it('uses reg_number instead of seat and secret numbers when exporting non-final 
     $spreadsheet = IOFactory::load($res->getFile()->getPathname());
     $sheet = $spreadsheet->getSheet(0);
 
-    expect($sheet->getCell('D4')->getValue())->toBe('رقم القيد');
-    expect((string) $sheet->getCell('D8')->getValue())->toBe('REG-101');
-    expect((string) $sheet->getCell('D9')->getValue())->toBe('REG-102');
-    expect($sheet->getCell('E4')->getValue())->toBe($this->religion->name);
+    expect($sheet->getCell('D3')->getValue())->toBe('رقم القيد');
+    expect((string) $sheet->getCell('D7')->getValue())->toBe('REG-101');
+    expect((string) $sheet->getCell('D8')->getValue())->toBe('REG-102');
+    expect($sheet->getCell('E3')->getValue())->toBe($this->religion->name);
 });
 
 it('rejects sheet if a student row is missing or locked identity is tampered with', function () {
@@ -305,8 +373,8 @@ it('rejects sheet if a student row is missing or locked identity is tampered wit
 
     $spreadsheet = IOFactory::load($path);
     $sheet = $spreadsheet->getSheet(0);
-    // Tamper with locked name on row 8
-    $sheet->setCellValue('B8', 'اسم معدل');
+    // Tamper with locked name on row 7
+    $sheet->setCellValue('B7', 'اسم معدل');
     IOFactory::createWriter($spreadsheet, 'Xlsx')->save($path);
 
     $upload = new UploadedFile($path, 'tampered.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', null, true);
@@ -314,14 +382,14 @@ it('rejects sheet if a student row is missing or locked identity is tampered wit
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['tampered_rows']);
 
-    // Delete student_id on row 9 to simulate missing row
+    // Delete student_id on row 8 to simulate missing row
     $spreadsheet2 = IOFactory::load($res->getFile()->getPathname());
     $sheet2 = $spreadsheet2->getSheet(0);
     // Find hidden student_id column (first hidden col after visible cols)
     for ($c = 1; $c <= 20; $c++) {
         $letter = Coordinate::stringFromColumnIndex($c);
         if ($sheet2->getCell("{$letter}1")->getValue() === 'student_id') {
-            $sheet2->setCellValue("{$letter}9", null);
+            $sheet2->setCellValue("{$letter}8", null);
             break;
         }
     }
@@ -355,11 +423,11 @@ it('highlights issue rows, handles blank confirmation, resolves conflicts, and s
         'component_name' => 'شهري اكتوبر',
     ]))->assertSuccessful();
 
-    // Case 1: Enter invalid mark (> max 10) on row 9 and valid mark on row 8 -> only row 9 highlighted
+    // Case 1: Enter invalid mark (> max 10) on row 8 and valid mark on row 7 -> only row 8 highlighted
     $invalidPath = tempnam(sys_get_temp_dir(), 'cs_inv_').'.xlsx';
     $ssInv = IOFactory::load($res->getFile()->getPathname());
-    $ssInv->getSheet(0)->setCellValue('E8', 8);
-    $ssInv->getSheet(0)->setCellValue('E9', 15);
+    $ssInv->getSheet(0)->setCellValue('E7', 8);
+    $ssInv->getSheet(0)->setCellValue('E8', 15);
     IOFactory::createWriter($ssInv, 'Xlsx')->save($invalidPath);
 
     $previewInv = $this->postJson('/api/marks/control-sheet/preview', [
@@ -381,7 +449,7 @@ it('highlights issue rows, handles blank confirmation, resolves conflicts, and s
     // Case 2: Enter Arabic-Indic valid mark (٩٫٥) for student1 (conflict with 7.0) and leave student2 blank
     $validPath = tempnam(sys_get_temp_dir(), 'cs_ok_').'.xlsx';
     $ssOk = IOFactory::load($res->getFile()->getPathname());
-    $ssOk->getSheet(0)->setCellValue('E8', '٩٫٥');
+    $ssOk->getSheet(0)->setCellValue('E7', '٩٫٥');
     IOFactory::createWriter($ssOk, 'Xlsx')->save($validPath);
 
     $previewOk = $this->postJson('/api/marks/control-sheet/preview', [
