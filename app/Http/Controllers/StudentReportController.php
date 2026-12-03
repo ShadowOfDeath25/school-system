@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\PaymentType;
 use App\Exports\ArrearsExport;
 use App\Exports\ClassroomRosterExport;
+use App\Exports\CoordinationRosterExport;
 use Illuminate\Support\Collection;
 use App\Exports\ArrearsGroupedExport;
 use App\Exports\BehaviorRegisterExport;
@@ -16,6 +17,7 @@ use App\Exports\StudentStatsExport;
 use App\Http\Requests\Student\Reports\GenerateArrearsReportRequest;
 use App\Http\Requests\Student\Reports\GenerateBehaviorRegisterRequest;
 use App\Http\Requests\Student\Reports\GenerateClassroomRosterRequest;
+use App\Http\Requests\Student\Reports\GenerateCoordinationRosterRequest;
 use App\Http\Requests\Student\Reports\GenerateDailyPaymentsReportRequest;
 use App\Http\Requests\Student\Reports\GenerateDemographicsReportRequest;
 use App\Http\Requests\Student\Reports\GenerateIdCardsRequest;
@@ -24,6 +26,7 @@ use App\Http\Requests\Student\Reports\GenerateRosterReportRequest;
 use App\Http\Requests\Student\Reports\GenerateStudentStatsRequest;
 use App\Services\BehaviorRegisterService;
 use App\Services\ClassroomRosterService;
+use App\Services\CoordinationRosterService;
 use App\Models\Payment;
 use App\Models\Student;
 use App\Services\DemographicsService;
@@ -368,6 +371,7 @@ class StudentReportController extends Controller
         ClassroomRosterService $service
     ): JsonResponse|BinaryFileResponse {
         $validated = $request->validated();
+        $template = $validated['template'] ?? 'official';
 
         $classrooms = $service->getData(
             academicYear: $validated['academic_year'],
@@ -386,11 +390,20 @@ class StudentReportController extends Controller
             'classrooms' => $classrooms,
             'academic_year' => $validated['academic_year'],
             'show_notes' => (bool) ($validated['show_notes'] ?? true),
+            'template' => $template,
             'title' => 'قوائم الفصول',
         ];
 
         if ($request->query('export') === 'excel') {
-            return Excel::download(new ClassroomRosterExport($viewData), 'classroom_roster.xlsx');
+            $templateLabel = match ($template) {
+                'official_phone' => 'قوائم الفصول (بتليفون ولي الأمر)',
+                'split_gender' => 'قوائم الفصول (بنين وبنات)',
+                'two_column' => 'قوائم الفصول (المختصرة)',
+                'simple' => 'قوائم الفصول (البسيطة)',
+                default => 'قوائم الفصول (الأساسية)',
+            };
+
+            return Excel::download(new ClassroomRosterExport($viewData), $this->datedExcelFilename($templateLabel));
         }
 
         ['uuid' => $uuid, 'filePath' => $filePath] = generateReportUUID();
@@ -406,6 +419,55 @@ class StudentReportController extends Controller
             'uuid' => $uuid,
             'preview_url' => route('reports.preview', $uuid, true),
         ]);
+    }
+
+    public function coordinationRoster(
+        GenerateCoordinationRosterRequest $request,
+        CoordinationRosterService $service
+    ): JsonResponse|BinaryFileResponse {
+        $validated = $request->validated();
+
+        $gradeGroups = $service->getData(
+            academicYear: $validated['academic_year'],
+            language: $validated['language'] ?? null,
+            level: $validated['level'] ?? null,
+            grade: isset($validated['grade']) ? (int) $validated['grade'] : null,
+            classroomId: isset($validated['classroom']) ? (int) $validated['classroom'] : null,
+            status: $validated['status'] ?? null,
+            religion: $validated['religion'] ?? null,
+            gender: $validated['gender'] ?? null,
+            noteFilter: $request->input('note_filter'),
+            sorting: $validated['sorting'] ?? null,
+        );
+
+        $viewData = [
+            'gradeGroups' => $gradeGroups,
+            'academic_year' => $validated['academic_year'],
+            'title' => 'كشف تنسيق التلاميذ',
+        ];
+
+        if ($request->query('export') === 'excel') {
+            return Excel::download(new CoordinationRosterExport($viewData), $this->datedExcelFilename('كشف تنسيق التلاميذ'));
+        }
+
+        ['uuid' => $uuid, 'filePath' => $filePath] = generateReportUUID();
+
+        Pdf::view('reports.coordination_roster', $viewData)
+            ->format('a4')
+            ->orientation(Orientation::Landscape)
+            ->footerView('components.pdf-footer')
+            ->margins(10, 5, 10, 5)
+            ->save(storage_path("app/$filePath"));
+
+        return response()->json([
+            'uuid' => $uuid,
+            'preview_url' => route('reports.preview', $uuid, true),
+        ]);
+    }
+
+    private function datedExcelFilename(string $baseName): string
+    {
+        return $baseName.' - '.Carbon::now('Africa/Cairo')->format('d-m-Y').'.xlsx';
     }
 
     public function dailyPayments(GenerateDailyPaymentsReportRequest $request): JsonResponse|BinaryFileResponse

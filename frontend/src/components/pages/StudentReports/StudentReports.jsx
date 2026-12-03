@@ -11,6 +11,11 @@ import { useSnackbar } from "@contexts/SnackbarContext.jsx";
 import { useExport } from "@hooks/useExport.js";
 import { ClassroomHelper } from "@helpers/ClassroomHelper.js";
 import ReportSelector from "./ReportSelector.jsx";
+import {
+    CLASSROOM_ROSTER_TEMPLATES,
+    REPORT_ENDPOINTS,
+    normalizeStudentReportParams,
+} from "./studentReportHelpers.js";
 
 const MONTH_OPTIONS = [
     { value: "1", label: "يناير" },
@@ -40,6 +45,7 @@ export default function StudentReports() {
         month: "",
         sorting: "",
         layout: "grid",
+        template: "official",
     });
     const [reportData, setReportData] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -81,34 +87,9 @@ export default function StudentReports() {
         setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
     };
 
-    const normalizeData = () => {
-        const { language, sorting, ...rest } = formData;
-        const result = { ...rest };
-        if (language) result.language = language;
-        if (!result.academic_year) return null;
-        if (!result.note_filter) delete result.note_filter;
-        if (!result.month) delete result.month;
-        if (sorting) {
-            if (reportType === "roster") {
-                result.sort_by = "gender";
-                result.sort_dir = sorting === "maleFirst" ? "asc" : "desc";
-            } else {
-                result.sorting = sorting;
-            }
-        }
-        if (reportType === 'id_cards' && formData.layout) {
-            result.layout = formData.layout;
-        }
-        delete result.sorting;
-        return result;
-    };
+    const normalizeData = () => normalizeStudentReportParams(reportType, formData);
 
-    const legacyEndpoint = reportType === "roster" ? "/reports/students/roster" 
-        : reportType === "classroom_roster" ? "/reports/students/classroom-roster"
-        : reportType === "student_stats" ? "/reports/students/stats" 
-        : reportType === "behavior_register" ? "/reports/students/behavior-register" 
-        : reportType === "id_cards" ? "/reports/students/id-cards"
-        : "/reports/students/demographics";
+    const reportEndpoint = REPORT_ENDPOINTS[reportType] || "/reports/students/demographics";
 
     const gradeRequiredReports = ["student_stats", "behavior_register"];
 
@@ -125,7 +106,7 @@ export default function StudentReports() {
         if (!params) return;
         try {
             if (reportType === "roster") params.export = "pdf";
-            const response = await axiosClient.get(legacyEndpoint, { params });
+            const response = await axiosClient.get(reportEndpoint, { params });
             showPDFPreview({ url: response.data.preview_url });
         } catch (error) {
             showSnackbar(error?.response?.data?.message || "فشل تحميل التقرير", "error");
@@ -139,11 +120,25 @@ export default function StudentReports() {
         }
         const params = normalizeData();
         if (!params) return;
-        exportAsExcel(legacyEndpoint, params);
+        exportAsExcel(reportEndpoint, params);
     };
 
     const handleReset = () => {
-        setFormData({ note_filter: "", sorting: "" });
+        setFormData({
+            academic_year: "",
+            language: "",
+            level: "",
+            grade: "",
+            classroom: "",
+            note_filter: "",
+            month: "",
+            sorting: "",
+            layout: "grid",
+            template: "official",
+            status: "",
+            religion: "",
+            gender: "",
+        });
         setReportData(null);
     };
 
@@ -197,6 +192,17 @@ export default function StudentReports() {
                         handleChange={handleChange}
                     />
 
+                    {reportType === "classroom_roster" && (
+                        <SelectField
+                            label={"نموذج قائمة الفصل"}
+                            options={CLASSROOM_ROSTER_TEMPLATES}
+                            placeholder={"اختر النموذج"}
+                            value={formData.template}
+                            handleChange={handleChange}
+                            name={"template"}
+                        />
+                    )}
+
                     {reportType === "id_cards" && (
                         <SelectField
                             label={"تنسيق الطباعة"}
@@ -233,7 +239,7 @@ export default function StudentReports() {
                         />
                     )}
 
-                    {(reportType === "behavior_register" || reportType === "roster" || reportType === "classroom_roster") && (
+                    {(reportType === "behavior_register" || reportType === "roster" || reportType === "classroom_roster" || reportType === "coordination_roster") && (
                         <SelectField
                             label={"ترتيب / فرز"}
                             value={formData.sorting}
@@ -247,7 +253,7 @@ export default function StudentReports() {
                         />
                     )}
 
-                    {(reportType === "roster" || reportType === "classroom_roster") && (
+                    {(reportType === "roster" || reportType === "classroom_roster" || reportType === "coordination_roster") && (
                         <>
                             <SelectField
                                 label={"الحالة"}

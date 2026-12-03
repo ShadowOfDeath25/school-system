@@ -2,6 +2,7 @@ import axiosClient from "../axiosClient.js";
 import {useSnackbar} from "@contexts/SnackbarContext.jsx";
 import {Button} from "@mui/material";
 import {useCallback} from "react";
+import {extractDownloadFilename} from "@helpers/downloadHelper.js";
 
 export const useExport = () => {
     const {showSnackbar} = useSnackbar();
@@ -17,11 +18,8 @@ export const useExport = () => {
         if (response.status !== 200) {
             showSnackbar(response.data.message, "error");
         } else {
-            let filename = "تقرير" + new Date(Date.now()).toISOString() + ".xlsx";
-            if (response.headers["content-disposition"]) {
-                const match = response.headers["content-disposition"].match(/filename="?(.+?)"?$/);
-                if (match) filename = match[1];
-            }
+            const fallbackFilename = "تقرير" + new Date(Date.now()).toISOString() + ".xlsx";
+            const filename = extractDownloadFilename(response.headers["content-disposition"], fallbackFilename);
 
             const blob = new Blob([response.data]);
             const urlBlob = window.URL.createObjectURL(blob);

@@ -52,6 +52,11 @@ class ClassroomRosterExport implements FromView, ShouldAutoSize, WithEvents
                             ],
                         ],
                     ]);
+
+                if (($this->viewData['template'] ?? 'official') === 'official_phone') {
+                    $sheet->getStyle('F:F')->getNumberFormat()->setFormatCode('@');
+                    $sheet->getStyle('F:F')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                }
             },
         ];
     }

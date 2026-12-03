@@ -20,6 +20,7 @@ class GenerateClassroomRosterRequest extends FormRequest
     public function rules(): array
     {
         return array_merge($this->baseReportFilters(), [
+            'template' => ['nullable', 'string', Rule::in(['official', 'official_phone', 'split_gender', 'two_column', 'simple'])],
             'status' => ['nullable', 'string', Rule::in(['مستجد', 'مقيد'])],
             'religion' => ['nullable', 'string', Rule::in(['مسلم', 'مسيحي'])],
             'gender' => ['nullable', 'string', Rule::in(['male', 'female'])],

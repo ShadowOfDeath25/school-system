@@ -130,6 +130,23 @@ class Student extends Model
         return trim("{$this->name_in_arabic} {$fatherName}");
     }
 
+    public function parentPhonesDisplay(string $fallback = '—'): string
+    {
+        $parents = $this->relationLoaded('parents') ? $this->parents : $this->parents()->get();
+        $guardian = $this->relationLoaded('guardian') ? $this->guardian : $this->guardian()->first();
+
+        $phones = $parents
+            ->sortByDesc(fn (Guardian $parent) => $parent->gender === 'male')
+            ->pluck('phone_number')
+            ->push($guardian?->phone_number)
+            ->map(fn (?string $phone) => trim((string) $phone))
+            ->filter()
+            ->unique()
+            ->values();
+
+        return $phones->isEmpty() ? $fallback : $phones->implode(' / ');
+    }
+
     public function isActive(): bool
     {
         return ! $this->withdrawn

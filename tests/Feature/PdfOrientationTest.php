@@ -453,6 +453,17 @@ test('behavior register stays landscape and id cards preserve single CR80 and gr
             && $pdf->orientation === Orientation::Landscape->value;
     });
 
+    $this->getJson(route('reports.students.coordination-roster', [
+        'academic_year' => $this->academicYear->name,
+        'level' => 'ابتدائي',
+        'grade' => 3,
+    ]))->assertSuccessful();
+
+    Pdf::assertSaved(function (PdfBuilder $pdf) {
+        return $pdf->viewName === 'reports.coordination_roster'
+            && $pdf->orientation === Orientation::Landscape->value;
+    });
+
     $this->getJson(route('reports.students.id-cards', [
         'student_id' => $student->id,
         'layout' => 'single',

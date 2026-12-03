@@ -32,4 +32,16 @@ enum Grade: int
             self::ELEVENTH => 'الثالث الاعدادي',
         };
     }
+
+    public function ordinalLabel(): string
+    {
+        return match (getGradeNumber($this->value)) {
+            1 => 'الأولى',
+            2 => 'الثانية',
+            3 => 'الثالثة',
+            4 => 'الرابعة',
+            5 => 'الخامسة',
+            6 => 'السادسة',
+        };
+    }
 }

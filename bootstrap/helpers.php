@@ -209,3 +209,11 @@ if (! function_exists('formatPdfDateRtl')) {
         }
     }
 }
+if (! function_exists('academicYearStartYear')) {
+    function academicYearStartYear(string $academicYear): int
+    {
+        $parts = explode('-', str_replace(' ', '', $academicYear));
+
+        return (int) ($parts[0] ?: date('Y'));
+    }
+}
