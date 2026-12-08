@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Semester;
 use App\Models\Grade;
 use App\Models\GradeSubject;
 use App\Models\PromotionBatchStudent;
@@ -14,6 +15,24 @@ use Illuminate\Support\Facades\DB;
 
 class MarksReportService
 {
+
+    /**
+     * Seat assignments keyed by student_id, semester-aware: the exact semester's
+     * row wins, falling back to the year-long row. For "both" the year-long row
+     * wins, falling back to any per-semester row.
+     */
+    private function seatAssignmentsFor($studentIds, string $academicYear, string $semester): Collection
+    {
+        $target = $semester === 'both' ? Semester::YearLong : Semester::normalize($semester);
+
+        return StudentSeatAssignment::whereIn('student_id', $studentIds)
+            ->where('academic_year', $academicYear)
+            ->get()
+            ->sortBy(fn ($a) => ($a->semester === $target ? 0 : ($a->semester === Semester::YearLong ? 1 : 2)))
+            ->unique('student_id')
+            ->keyBy('student_id');
+    }
+
     public function getClassReportData(string $academicYear, int $grade, string $language, string $semester, ?int $classroomId, bool $detailed = false, ?string $scoreFilter = null, ?string $noteFilter = null, ?string $sorting = null): array
     {
         $gradeSubjects = GradeSubject::with(['subject'])
@@ -110,10 +129,7 @@ class MarksReportService
                     }));
         }
 
-        $seatNumbers = StudentSeatAssignment::whereIn('student_id', $studentIds)
-            ->where('academic_year', $academicYear)
-            ->get()
-            ->keyBy('student_id');
+        $seatNumbers = $this->seatAssignmentsFor($studentIds, $academicYear, $semester);
 
         $sorted = $students->sortBy(function (Student $s) use ($seatNumbers, $sorting) {
             $seat = $seatNumbers->get($s->id)?->assigned_number ?? PHP_INT_MAX;
@@ -354,10 +370,7 @@ class MarksReportService
             ->map(fn ($group) => $group->groupBy('grade_subject_id')
                 ->map(fn ($byGS) => $byGS->keyBy('component_id')->map(fn ($r) => (float) $r->total)));
 
-        $seatNumbers = StudentSeatAssignment::whereIn('student_id', $studentIds)
-            ->where('academic_year', $academicYear)
-            ->get()
-            ->keyBy('student_id');
+        $seatNumbers = $this->seatAssignmentsFor($studentIds, $academicYear, $semester);
 
         $sorted = $students->sortBy(function (Student $s) use ($seatNumbers, $sorting) {
             $seat = $seatNumbers->get($s->id)?->assigned_number ?? PHP_INT_MAX;
@@ -565,10 +578,7 @@ class MarksReportService
             ->map(fn ($group) => $group->groupBy('grade_subject_id')
                 ->map(fn ($byGS) => $byGS->keyBy('component_id')->map(fn ($r) => (float) $r->total)));
 
-        $seatNumbers = StudentSeatAssignment::whereIn('student_id', $studentIds)
-            ->where('academic_year', $academicYear)
-            ->get()
-            ->keyBy('student_id');
+        $seatNumbers = $this->seatAssignmentsFor($studentIds, $academicYear, $semester);
 
         $sorted = $students->sortBy(function (Student $s) use ($seatNumbers, $sorting) {
             $seat = $seatNumbers->get($s->id)?->assigned_number ?? PHP_INT_MAX;
@@ -951,10 +961,7 @@ class MarksReportService
                     });
             });
 
-        $seatNumbers = StudentSeatAssignment::whereIn('student_id', $studentIds)
-            ->where('academic_year', $academicYear)
-            ->get()
-            ->keyBy('student_id');
+        $seatNumbers = $this->seatAssignmentsFor($studentIds, $academicYear, $semester);
 
         $studentsByGrade = $students->groupBy('grade');
 

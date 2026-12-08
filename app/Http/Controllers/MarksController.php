@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Semester;
 use App\Http\Requests\Marks\StoreMarksRequest;
 use App\Http\Requests\Marks\UpdateMarksRequest;
 use App\Http\Resources\MarksResource;
@@ -53,6 +54,7 @@ class MarksController extends Controller
     {
         $round = $request->input('round', 'first');
         $academicYear = $request->input('academic_year', AcademicYear::activeCached()?->name);
+        $semester = Semester::normalize($request->input('semester'));
 
         $gradeSubjects = GradeSubject::with(['subject', 'grade'])
             ->whereHas('grade', fn ($q) => $q->where('grade', $student->grade))
@@ -91,6 +93,18 @@ class MarksController extends Controller
             });
         })->values();
 
+        // Get secret number for the requested semester (or year-long fallback)
+        $secretNumber = StudentSecretAssignment::forScope($academicYear, Semester::YearLong)
+            ->where('student_id', $student->id)
+            ->first();
+
+        // If not year-long, try specific semester
+        if (!$secretNumber && $semester !== Semester::YearLong) {
+            $secretNumber = StudentSecretAssignment::forScope($academicYear, $semester)
+                ->where('student_id', $student->id)
+                ->first();
+        }
+
         return response()->json([
             'student' => [
                 'id' => $student->id,
@@ -98,9 +112,7 @@ class MarksController extends Controller
                 'grade_name' => Grade::where('grade', $student->grade)->value('name'),
                 'level' => $student->level,
                 'language' => $student->language,
-                'secret_number' => StudentSecretAssignment::where('student_id', $student->id)
-                    ->where('academic_year', $academicYear)
-                    ->value('assigned_number'),
+                'secret_number' => $secretNumber?->assigned_number,
             ],
             'exams' => $components,
         ]);
@@ -116,6 +128,9 @@ class MarksController extends Controller
         if ($request->filled('search')) {
             $assignments->where('assigned_number', 'like', '%'.$request->input('search').'%');
         }
+        if ($request->filled('semester')) {
+            $assignments->where('semester', $request->input('semester'));
+        }
 
         $assignments = $assignments->orderBy('assigned_number')
             ->paginate($request->input('per_page', 30));
@@ -129,8 +144,14 @@ class MarksController extends Controller
             ->orderBy('academic_year')
             ->pluck('academic_year');
 
+        $semesters = StudentSecretAssignment::whereNotNull('semester')
+            ->distinct()
+            ->orderBy('semester')
+            ->pluck('semester');
+
         return response()->json([
             'academic_year' => $years,
+            'semester' => $semesters,
         ]);
     }
 
@@ -209,6 +230,7 @@ class MarksController extends Controller
         $grade = $request->input('grade');
         $language = $request->input('language');
         $academicYear = AcademicYear::activeCached()?->name;
+        $semester = $request->input('semester');
 
         $students = Student::query()
             ->active()
@@ -223,15 +245,26 @@ class MarksController extends Controller
 
         $gradeNames = Grade::pluck('name', 'grade');
 
-        $data = $students->map(fn ($student) => [
-            'id' => $student->id,
-            'name_in_arabic' => $student->full_name,
-            'grade' => $student->grade,
-            'grade_name' => $gradeNames->get($student->grade),
-            'level' => $student->level,
-            'language' => $student->language,
-            'secret_number' => $student->secretAssignments->first()?->assigned_number,
-        ]);
+        $data = $students->map(function ($student) use ($semester, $academicYear, $gradeNames) {
+            $secretNumber = $student->secretAssignments->first();
+
+            // If semester is provided, use the scoped lookup
+            if ($semester) {
+                $secretNumber = StudentSecretAssignment::forScope($academicYear, Semester::normalize($semester))
+                    ->where('student_id', $student->id)
+                    ->first();
+            }
+
+            return [
+                'id' => $student->id,
+                'name_in_arabic' => $student->full_name,
+                'grade' => $student->grade,
+                'grade_name' => $gradeNames->get($student->grade),
+                'level' => $student->level,
+                'language' => $student->language,
+                'secret_number' => $secretNumber?->assigned_number,
+            ];
+        });
 
         return response()->json([
             'data' => $data,

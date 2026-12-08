@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PaymentType;
+use App\Enums\Semester;
 use App\Observers\StudentObserver;
 use App\Traits\LogsActivityInArabic;
 use Carbon\Carbon;
@@ -275,10 +276,11 @@ class Student extends Model
         return $this->hasMany(StudentSeatAssignment::class);
     }
 
-    public function seatAssignmentForYear(string $academicYear): HasOne
+    public function seatAssignmentForScope(string $year, Semester $semester): HasOne
     {
         return $this->hasOne(StudentSeatAssignment::class)
-            ->where('academic_year', $academicYear);
+            ->where('academic_year', $year)
+            ->where('semester', $semester);
     }
 
     public function secretAssignments(): HasMany
@@ -286,11 +288,35 @@ class Student extends Model
         return $this->hasMany(StudentSecretAssignment::class);
     }
 
-    public function secretAssignmentForYear(string $academicYear, string $semester): HasOne
+    public function secretAssignmentForScope(string $year, Semester $semester): HasOne
     {
         return $this->hasOne(StudentSecretAssignment::class)
-            ->where('academic_year', $academicYear)
+            ->where('academic_year', $year)
             ->where('semester', $semester);
+    }
+
+    /**
+     * Get the seat number for a specific year and semester scope.
+     */
+    public function seatNumberFor(string $year, Semester $semester): ?int
+    {
+        $assignment = StudentSeatAssignment::forScope($year, $semester)
+            ->where('student_id', $this->id)
+            ->first();
+
+        return $assignment?->assigned_number;
+    }
+
+    /**
+     * Get the secret number for a specific year and semester scope.
+     */
+    public function secretNumberFor(string $year, Semester $semester): ?int
+    {
+        $assignment = StudentSecretAssignment::forScope($year, $semester)
+            ->where('student_id', $this->id)
+            ->first();
+
+        return $assignment?->assigned_number;
     }
 
     public function getRequiredExamsAttribute()

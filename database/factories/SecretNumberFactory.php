@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\Semester;
 use App\Models\SecretNumber;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -17,25 +18,22 @@ class SecretNumberFactory extends Factory
      */
     public function definition(): array
     {
-        $level = fake()->randomElement(['اعدادي', 'ابتدائي', 'رياض أطفال']);
+        $level = $this->faker->randomElement(['اعدادي', 'ابتدائي', 'رياض أطفال']);
         $grades = [
-            'رياض أطفال' => fake()->numberBetween(1, 2),
-            'ابتدائي' => fake()->numberBetween(1, 6),
-            'اعدادي' => fake()->numberBetween(1, 3),
+            'رياض أطفال' => $this->faker->numberBetween(1, 2),
+            'ابتدائي' => $this->faker->numberBetween(1, 6),
+            'اعدادي' => $this->faker->numberBetween(1, 3),
         ];
-        $starts_at = fake()->numberBetween(100000, 999900);
-        $capacity = fake()->numberBetween(50, 100);
+        $starts_at = $this->faker->numberBetween(100000, 999900);
+        $capacity = $this->faker->numberBetween(50, 100);
 
         return [
-            'grade' => $grades[$level],
-            'level' => $level,
-            'group_number' => fake()->randomNumber(),
-            'group_capacity' => $capacity,
-            'academic_year' => fake()->randomElement(['2025/2026', '2026/2025']),
-            'language' => fake()->randomElement(['عربي', 'لغات']),
-            'starts_at' => $starts_at,
-            'ends_at' => $starts_at + $capacity,
-            'semester' => fake()->randomElement(['الأول', 'الثاني', 'طوال العام']),
+            'academic_year' => $this->faker->randomElement(['2025/2026', '2026/2025']),
+            'semester' => $this->faker->randomElement([Semester::First->value, Semester::Second->value, Semester::YearLong->value]),
+            'seat_from' => null,
+            'seat_to' => null,
+            'secret_from' => $starts_at,
+            'secret_to' => $starts_at + $capacity,
         ];
     }
 }

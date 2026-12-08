@@ -7,6 +7,7 @@ use App\Models\AcademicYear;
 use App\Models\Grade;
 use App\Models\GradeSubject;
 use App\Models\Marks;
+use App\Enums\Semester;
 use App\Models\Student;
 use App\Models\StudentSeatAssignment;
 use App\Models\StudentSecretAssignment;
@@ -932,19 +933,30 @@ class ControlSheetService
         $seatNumbers = $includesFinalExam
             ? StudentSeatAssignment::whereIn('student_id', $studentIds)
                 ->where('academic_year', $academicYear)
+                ->when($semester !== 'both', fn ($q) => $q->where('semester', $semester))
                 ->pluck('assigned_number', 'student_id')
             : collect();
 
         $secretS1 = collect();
         $secretS2 = collect();
         if ($includesFinalExam) {
-            $secrets = StudentSecretAssignment::whereIn('student_id', $studentIds)
-                ->where('academic_year', $academicYear)
-                ->get();
+            if ($semester === 'both') {
+                // Fetch both semesters' secrets for students
+                $secrets = StudentSecretAssignment::whereIn('student_id', $studentIds)
+                    ->where('academic_year', $academicYear)
+                    ->whereIn('semester', [Semester::First->value, Semester::Second->value])
+                    ->get();
+            } else {
+                // Fetch only the specific semester's secret
+                $secrets = StudentSecretAssignment::whereIn('student_id', $studentIds)
+                    ->where('academic_year', $academicYear)
+                    ->where('semester', $semester)
+                    ->get();
+            }
 
-            $secretS1 = $secrets->filter(fn ($s) => GradingComponentService::normalizeSemester($s->semester) === 'الأول')
+            $secretS1 = $secrets->filter(fn ($s) => GradingComponentService::normalizeSemester($s->semester->value) === 'الأول')
                 ->pluck('assigned_number', 'student_id');
-            $secretS2 = $secrets->filter(fn ($s) => GradingComponentService::normalizeSemester($s->semester) === 'الثاني')
+            $secretS2 = $secrets->filter(fn ($s) => GradingComponentService::normalizeSemester($s->semester->value) === 'الثاني')
                 ->pluck('assigned_number', 'student_id');
         }
 

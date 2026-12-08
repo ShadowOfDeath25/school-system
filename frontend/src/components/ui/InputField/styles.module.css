@@ -118,6 +118,14 @@
     box-shadow: none !important;
 }
 
+/* Error text wraps on narrower screens, so let it take space instead of overlapping the next row */
+@media (max-width: 1440px) {
+    .inputWrapper span {
+        position: static;
+        bottom: auto;
+    }
+}
+
 @media (max-width: 768px) {
     .inputWrapper {
         width: 100%;

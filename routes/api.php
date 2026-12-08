@@ -154,11 +154,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::apiResource('buildings', BuildingController::class);
         Route::apiResource('floors', FloorController::class);
         Route::apiResource('exam-halls', ExamHallController::class)->withFilters();
-        Route::post('secret-numbers/assign', [SecretNumberController::class, 'assign'])->name('secret-numbers.assign')->middleware('authorization:create secret-numbers');
+        // Secret number assignment is now done via runs only
         Route::apiResource('secret-numbers', SecretNumberController::class)->withFilters();
         Route::apiResource('exams', ExamController::class)->withFilters();
         Route::post('seat-numbers/assign', [SeatNumberController::class, 'assign'])->name('seat-numbers.assign')->middleware('authorization:create seat-numbers');
         Route::get('seat-numbers/assignments', [SeatNumberController::class, 'getAssignments'])->name('seat-numbers.assignments');
+        Route::get('seat-numbers/student-count', [SeatNumberController::class, 'studentCount'])->name('seat-numbers.student-count')->middleware('authorization:create seat-numbers');
         Route::apiResource('seat-numbers', SeatNumberController::class)->withFilters();
         Route::apiResource('note-types', NoteTypeController::class);
         Route::apiResource('subject-types', SubjectTypeController::class);

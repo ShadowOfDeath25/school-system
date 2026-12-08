@@ -2,8 +2,6 @@ import Page from "@ui/Page/Page.jsx";
 import Table from "@ui/Table/Table.jsx";
 import {useState} from "react";
 import Filters from "@ui/Filters/Filters.jsx";
-import {ClassroomHelper} from "@helpers/ClassroomHelper.js";
-import {SeatNumberHelper} from "@helpers/SeatNumberHelper.js";
 
 export default function ViewSecretNumber() {
     const [filters, setFilters] = useState();
@@ -15,7 +13,6 @@ export default function ViewSecretNumber() {
                     onSubmit={(filters) => {
                         setFilters(filters)
                     }}
-                    additionalFields={[ClassroomHelper.FIELDS.LEVEL, ClassroomHelper.FIELDS.GRADE]}
                 />
                 <Table
                     resource={"secret-numbers"}
@@ -24,15 +21,13 @@ export default function ViewSecretNumber() {
 
                     fields={
                         [
+                            {name: "academic_year", label: 'العام الدراسي', editable: false},
+                            {name: "semester", label: 'الفصل الدراسي', editable: false},
                             {name: "group_number", label: 'رقم المجموعة', editable: false},
-                            {
-                                ...ClassroomHelper.FIELDS.MAX_CAPACITY,
-                                name: "group_capacity",
-                                label: 'طاقة المجموعة'
-
-                            },
-                            SeatNumberHelper.FIELDS.STARTS_AT,
-                            SeatNumberHelper.FIELDS.ENDS_AT,
+                            {name: "seat_from", label: 'رقم الجلوس من', editable: false},
+                            {name: "seat_to", label: 'رقم الجلوس إلى', editable: false},
+                            {name: "secret_from", label: 'الرقم السري من', editable: false},
+                            {name: "secret_to", label: 'الرقم السري إلى', editable: false},
                         ]
                     }
                 />
@@ -40,4 +35,3 @@ export default function ViewSecretNumber() {
         </>
     );
 }
-

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Semester;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -74,7 +75,10 @@ class GradingComponentService
             $monthly = collect($components)->where('is_monthly_exam', true);
             $nonMonthly = collect($components)->reject(fn ($c) => ($c['is_monthly_exam'] ?? false) === true);
 
-            if ($semester === 'طوال العام' || collect($components)->contains(fn ($c) => str_contains($c['id'] ?? '', 'first_semester'))) {
+            // Use Semester enum for normalization
+            $normalizedSemester = Semester::normalize($semester);
+
+            if ($normalizedSemester === Semester::YearLong || collect($components)->contains(fn ($c) => str_contains($c['id'] ?? '', 'first_semester'))) {
                 $s1Monthly = $monthly->filter(fn ($c) => self::isSemester1ComponentId($c['id'] ?? ''));
                 $s2Monthly = $monthly->filter(fn ($c) => self::isSemester2ComponentId($c['id'] ?? ''));
                 $otherMonthly = $monthly->reject(fn ($c) => $s1Monthly->contains($c) || $s2Monthly->contains($c));
@@ -118,12 +122,7 @@ class GradingComponentService
 
     public static function normalizeSemester(?string $semester): string
     {
-        return match (trim((string) $semester)) {
-            'الاول', 'الأول', 'Ø§Ù„Ø§ÙˆÙ„', 'Ø§Ù„Ø£ÙˆÙ„' => 'الأول',
-            'الثاني', 'Ø§Ù„Ø«Ø§Ù†ÙŠ' => 'الثاني',
-            'طوال العام', 'Ø·ÙˆØ§Ù„ Ø§Ù„Ø¹Ø§Ù…' => 'طوال العام',
-            default => trim((string) $semester),
-        };
+        return Semester::normalize($semester)->value;
     }
 
     /**
@@ -131,10 +130,12 @@ class GradingComponentService
      */
     public static function semesterQueryValues(string $semester): array
     {
-        return match (self::normalizeSemester($semester)) {
-            'الأول' => ['الأول', 'الاول'],
-            'الثاني' => ['الثاني'],
-            'طوال العام' => ['طوال العام'],
+        $normalized = Semester::normalize($semester);
+
+        return match ($normalized) {
+            Semester::First => ['الأول', 'الاول'],
+            Semester::Second => ['الثاني'],
+            Semester::YearLong => ['طوال العام'],
             default => [$semester],
         };
     }
@@ -143,7 +144,7 @@ class GradingComponentService
     {
         $normalized = self::normalizeSemester($subjectSemester);
 
-        if ($normalized === 'الأول' || $normalized === 'الثاني') {
+        if ($normalized === Semester::First->value || $normalized === Semester::Second->value) {
             return $normalized;
         }
 
@@ -151,13 +152,13 @@ class GradingComponentService
         $name = (string) ($component['name'] ?? '');
 
         if (self::isSemester1ComponentId($id) || str_ends_with($name, '- الأول') || str_ends_with($name, '- الاول')) {
-            return 'الأول';
+            return Semester::First->value;
         }
 
         if (self::isSemester2ComponentId($id) || str_ends_with($name, '- الثاني')) {
-            return 'الثاني';
+            return Semester::Second->value;
         }
 
-        return 'الأول';
+        return Semester::First->value;
     }
 }

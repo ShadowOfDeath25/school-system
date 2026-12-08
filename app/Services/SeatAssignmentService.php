@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Enums\Semester;
 use App\Models\SeatNumber;
 use App\Models\Student;
 use App\Models\StudentSeatAssignment;
+use Illuminate\Support\Facades\DB;
 
 class SeatAssignmentService
 {
@@ -36,6 +38,9 @@ class SeatAssignmentService
         ];
 
         foreach ($configs as $config) {
+            // Determine the semester for this config
+            $semester = $config->semester ?? Semester::YearLong;
+
             $students = Student::query()
                 ->with('parents')
                 ->where('level', $config->level)
@@ -49,10 +54,19 @@ class SeatAssignmentService
                 continue;
             }
 
-            $alreadyAssigned = StudentSeatAssignment::where('academic_year', $academicYear)
-                ->whereIn('student_id', $students->pluck('id'))
-                ->pluck('student_id')
-                ->toArray();
+            // Check for students who already have a seat in a conflicting scope
+            $alreadyAssignedQuery = StudentSeatAssignment::where('academic_year', $academicYear)
+                ->whereIn('student_id', $students->pluck('id'));
+
+            if ($semester === Semester::YearLong) {
+                // Year-long seats: only allow year-long, block per-semester
+                $alreadyAssignedQuery->where('semester', Semester::YearLong);
+            } else {
+                // Per-semester seats: block both same semester and year-long
+                $alreadyAssignedQuery->whereIn('semester', [$semester, Semester::YearLong]);
+            }
+
+            $alreadyAssigned = $alreadyAssignedQuery->pluck('student_id')->toArray();
 
             $results['skipped'] += count($alreadyAssigned);
 
@@ -78,6 +92,7 @@ class SeatAssignmentService
 
             $maxAssigned = StudentSeatAssignment::where('seat_number_id', $config->id)
                 ->where('academic_year', $academicYear)
+                ->where('semester', $semester)
                 ->max('assigned_number');
 
             if ($maxAssigned !== null) {
@@ -92,7 +107,7 @@ class SeatAssignmentService
 
             if ($needed > $availableSeats) {
                 $results['errors'][] = [
-                    'group' => "{$config->level}/G{$config->grade}/{$config->language}",
+                    'group' => "{$config->level}/G{$config->grade}/{$config->language}/{$semester->value}",
                     'message' => "تحتاج {$needed} مقاعد لكن المتاح {$availableSeats} فقط",
                 ];
 
@@ -108,6 +123,7 @@ class SeatAssignmentService
                     'seat_number_id' => $config->id,
                     'assigned_number' => $currentNumber,
                     'academic_year' => $academicYear,
+                    'semester' => $semester,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
@@ -117,12 +133,23 @@ class SeatAssignmentService
             StudentSeatAssignment::insert($assignments);
 
             $results['assigned'][$config->id] = [
-                'group' => "{$config->level}/G{$config->grade}/{$config->language}",
+                'group' => "{$config->level}/G{$config->grade}/{$config->language}/{$semester->value}",
                 'range' => "{$config->starts_at}-{$config->ends_at}",
                 'count' => count($assignments),
             ];
         }
 
         return $results;
+    }
+
+    /**
+     * Delete all seat assignments for a student in a given year.
+     * This removes both year-long and per-semester assignments.
+     */
+    public function deleteStudentSeatAssignments(int $studentId, string $academicYear): void
+    {
+        StudentSeatAssignment::where('student_id', $studentId)
+            ->where('academic_year', $academicYear)
+            ->delete();
     }
 }

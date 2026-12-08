@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\Semester;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,15 +17,16 @@ class SecretNumberResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'grade' => $this->grade,
-            'group_capacity' => $this->group_capacity,
-            'group_number' => $this->group_number,
             'academic_year' => $this->academic_year,
-            'language' => $this->language,
-            'level' => $this->level,
-            'starts_at' => $this->starts_at,
-            'ends_at' => $this->ends_at,
-            'semester' => $this->semester,
+            'semester' => $this->semester?->value ?? $this->semester,
+            'group_number' => $this->group_number,
+            'seat_from' => $this->seat_from,
+            'seat_to' => $this->seat_to,
+            'secret_from' => $this->secret_from,
+            'secret_to' => $this->secret_to,
+            'assigned_count' => $this->whenLoaded('assignments', fn () => $this->assignments()->count()),
+            'is_legacy' => $this->seat_from === null || $this->seat_to === null,
+            'created_at' => $this->created_at->toIso8601String(),
         ];
     }
 }

@@ -216,15 +216,12 @@ it('shows only active students in the active academic year on students-by-name',
 
 it('shows only active students on marks secret assignments', function () {
     $secretConfig = SecretNumber::create([
-        'grade' => '6',
-        'group_number' => '1',
-        'group_capacity' => '50',
+        'seat_from' => 100,
+        'seat_to' => 150,
+        'secret_from' => 100,
+        'secret_to' => 150,
         'academic_year' => $this->activeYear->name,
         'semester' => 'الأول',
-        'language' => 'عربي',
-        'level' => 'ابتدائي',
-        'starts_at' => '100',
-        'ends_at' => '150',
     ]);
 
     $activeStudent = Student::factory()->create([

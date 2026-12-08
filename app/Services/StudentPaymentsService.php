@@ -122,7 +122,7 @@ class StudentPaymentsService
 
         $result['remaining'] = [
             self::PAYMENT_TYPES['ADMINISTRATIVE'] => ($result['required'][self::PAYMENT_TYPES['ADMINISTRATIVE']] ?? 0) - ($result['paid'][self::PAYMENT_TYPES['ADMINISTRATIVE']] ?? 0),
-            self::PAYMENT_TYPES['TUITION'] => $result['required'][self::PAYMENT_TYPES['TUITION']] - ($result['exemptions']['exemptions'] ?? 0) - ($result['paid'][self::PAYMENT_TYPES['TUITION']] ?? 0),
+            self::PAYMENT_TYPES['TUITION'] => ($result['required'][self::PAYMENT_TYPES['TUITION']] ?? 0) - ($result['exemptions']['exemptions'] ?? 0) - ($result['paid'][self::PAYMENT_TYPES['TUITION']] ?? 0),
             self::PAYMENT_TYPES['BOOKS'] => ($result['required'][self::PAYMENT_TYPES['BOOKS']] ?? 0) - ($result['paid'][self::PAYMENT_TYPES['BOOKS']] ?? 0),
             self::PAYMENT_TYPES['UNIFORM'] => ($result['required'][self::PAYMENT_TYPES['UNIFORM']] ?? 0) - ($result['paid'][self::PAYMENT_TYPES['UNIFORM']] ?? 0),
             self::PAYMENT_TYPES['WITHDRAWAL'] => ($result['required'][self::PAYMENT_TYPES['WITHDRAWAL']] ?? 0) - ($result['paid'][self::PAYMENT_TYPES['WITHDRAWAL']] ?? 0),

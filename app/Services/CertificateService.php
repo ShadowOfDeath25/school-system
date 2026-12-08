@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Semester;
 use App\Models\Grade;
 use App\Models\GradeSubject;
 use App\Models\PromotionBatch;
@@ -92,8 +93,9 @@ class CertificateService
             });
         }
 
-        $seatAssignment = StudentSeatAssignment::where('student_id', $student->id)
-            ->where('academic_year', $academicYear)
+        $targetSemester = $semester === 'both' ? Semester::YearLong : Semester::normalize($semester);
+        $seatAssignment = StudentSeatAssignment::forScope($academicYear, $targetSemester)
+            ->where('student_id', $student->id)
             ->first();
 
         $gsIds = $gradeSubjects->pluck('id');

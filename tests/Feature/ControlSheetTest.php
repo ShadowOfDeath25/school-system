@@ -119,15 +119,12 @@ beforeEach(function () {
     ]);
 
     $secretS1Cfg = SecretNumber::create([
-        'level' => 'ابتدائي',
-        'grade' => 6,
-        'group_number' => '1',
-        'group_capacity' => '50',
-        'language' => 'عربي',
+        'seat_from' => 1000,
+        'seat_to' => 1999,
+        'secret_from' => 5000,
+        'secret_to' => 5999,
         'academic_year' => $this->year->name,
         'semester' => 'الأول',
-        'starts_at' => '5000',
-        'ends_at' => '5999',
     ]);
     StudentSecretAssignment::create([
         'student_id' => $this->student1->id,

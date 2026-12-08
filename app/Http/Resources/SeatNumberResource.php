@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Enums\Grade;
+use App\Enums\Semester;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -24,6 +25,7 @@ class SeatNumberResource extends JsonResource
             'academic_year' => $this->academic_year,
             'starts_at' => $this->starts_at,
             'ends_at' => $this->ends_at,
+            'semester' => $this->semester?->value ?? $this->semester,
         ];
     }
 }

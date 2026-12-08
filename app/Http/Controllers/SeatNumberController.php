@@ -12,6 +12,8 @@ use App\Http\Resources\SeatNumberResource;
 use App\Http\Resources\StudentSeatAssignmentResource;
 use App\Models\ExamHall;
 use App\Models\SeatNumber;
+use App\Enums\Semester;
+use App\Models\Student;
 use App\Models\StudentSeatAssignment;
 use App\Services\SeatAssignmentService;
 use App\Traits\HasCRUD;
@@ -27,7 +29,7 @@ class SeatNumberController extends Controller
     use HasCRUD, HasFilters;
 
     protected array $filterable = [
-        'academic_year', 'level', 'grade', 'language',
+        'academic_year', 'level', 'grade', 'language', 'semester',
     ];
 
     protected array $searchable = [
@@ -74,6 +76,41 @@ class SeatNumberController extends Controller
         }
 
         return new ($this->resource)($record);
+    }
+
+    /**
+     * Number of students still needing a seat for a level/grade/language,
+     * using the same rules as SeatAssignmentService::assign().
+     */
+    public function studentCount(Request $request): JsonResponse
+    {
+        $v = $request->validate([
+            'academic_year' => ['required', 'exists:academic_years,name'],
+            'level' => ['required', 'string'],
+            'grade' => ['required', 'integer'],
+            'language' => ['required', 'string'],
+            'semester' => ['nullable', 'string'],
+        ]);
+
+        $semester = Semester::normalize($v['semester'] ?? null);
+
+        $studentIds = Student::query()
+            ->where('level', $v['level'])
+            ->where('grade', (int) $v['grade'])
+            ->where('language', $v['language'])
+            ->where(fn ($q) => $q->whereNull('withdrawn')->orWhere('withdrawn', false))
+            ->whereNotNull('classroom_id')
+            ->pluck('id');
+
+        $scopes = $semester === Semester::YearLong ? [Semester::YearLong] : [$semester, Semester::YearLong];
+
+        $assigned = StudentSeatAssignment::where('academic_year', $v['academic_year'])
+            ->whereIn('student_id', $studentIds)
+            ->whereIn('semester', $scopes)
+            ->distinct()
+            ->count('student_id');
+
+        return response()->json(['count' => $studentIds->count() - $assigned]);
     }
 
     public function assign(
@@ -139,6 +176,9 @@ class SeatNumberController extends Controller
         if ($request->filled('language')) {
             $query->whereHas('seatNumberConfig', fn ($q) => $q->where('language', $request->input('language')));
         }
+        if ($request->filled('semester')) {
+            $query->where('semester', $request->input('semester'));
+        }
 
         $perPage = $request->input('per_page', 30);
 
@@ -151,16 +191,23 @@ class SeatNumberController extends Controller
     {
         $filters = $request->filters();
         $sorting = $filters['sorting'] ?? null;
+        $semester = $filters['semester'] ?? null;
 
         $examHalls = ExamHall::with('classroom:id,name')
             ->where('academic_year', $filters['academicYear'])
             ->orderBy('number')
             ->get();
 
-        $allAssignments = StudentSeatAssignment::query()
+        $query = StudentSeatAssignment::query()
             ->where('academic_year', $filters['academicYear'])
-            ->with('student.parents')
-            ->get()
+            ->with('student.parents');
+
+        // Apply semester filter if provided
+        if ($semester) {
+            $query->where('semester', $semester);
+        }
+
+        $allAssignments = $query->get()
             ->filter(fn ($a) => $a->student)
             ->filter(fn ($a) => !$filters['level'] || $a->student->level === $filters['level'])
             ->filter(fn ($a) => !$filters['grade'] || $a->student->grade === $filters['grade'])
@@ -170,6 +217,7 @@ class SeatNumberController extends Controller
                 ->sortBy([
                     fn ($a) => $sorting === 'maleFirst' ? ($a->student->gender === 'male' ? 0 : 1)
                         : ($sorting === 'femaleFirst' ? ($a->student->gender === 'female' ? 0 : 1) : 0),
+                    fn ($a) => $a->student->full_name,
                     fn ($a) => $a->assigned_number,
                 ])
             )
@@ -219,16 +267,23 @@ class SeatNumberController extends Controller
     public function candidatesSummary(GenerateExamCandidatesRequest $request): JsonResponse|\Symfony\Component\HttpFoundation\BinaryFileResponse
     {
         $filters = $request->filters();
+        $semester = $filters['semester'] ?? null;
 
         $examHalls = ExamHall::with('classroom:id,name')
             ->where('academic_year', $filters['academicYear'])
             ->orderBy('number')
             ->get();
 
-        $allAssignments = StudentSeatAssignment::query()
+        $query = StudentSeatAssignment::query()
             ->where('academic_year', $filters['academicYear'])
-            ->with('student')
-            ->get()
+            ->with('student');
+
+        // Apply semester filter if provided
+        if ($semester) {
+            $query->where('semester', $semester);
+        }
+
+        $allAssignments = $query->get()
             ->filter(fn ($a) => $a->student)
             ->filter(fn ($a) => !$filters['level'] || $a->student->level === $filters['level'])
             ->filter(fn ($a) => !$filters['grade'] || $a->student->grade === $filters['grade'])
