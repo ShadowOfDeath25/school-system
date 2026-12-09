@@ -1,85 +1,48 @@
 .inputWrapper {
     display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 5px;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
     width: 100%;
 }
 
-.inputWrapper>div {
+.selectContainer,
+.inputWrapper > div {
     position: relative;
     display: flex;
     flex-direction: column;
-    width: 60%;
-
-}
-
-.inputWrapper.noLabel>div {
     width: 100%;
 }
 
+.inputWrapper.noLabel > div {
+    width: 100%;
+}
 
 .inputWrapper label {
-    color: var(--primary-text-color);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: rgb(from var(--primary-text-color) r g b / 0.88);
+    margin: 0;
 }
 
 .selectField {
-    font-size: 16px !important;
-
+    font-size: 14.5px !important;
     width: 100%;
     box-sizing: border-box;
-    background-color: white !important;
     position: relative;
-
-    &:focus {
-        outline: 3px solid var(--color-focus)
-    }
 }
 
-:global(.Mui-focused) {
-    outline: 3px solid var(--color-focus) !important;
-}
-
-:global(.MuiSelect-select) {
-    padding: 10px 32px 10px 10px !important;
-
-}
-
-:global(.Mui-selected) {
-    background-color: var(--secondary-color) !important;
-}
-
-.inputWrapper select[dir="auto"]:dir(rtl) {
-    background-position: left 10px top 50%;
-    background-size: .65em auto;
-    padding-right: 10px;
-    padding-left: 30px;
-}
-
-.inputWrapper select[dir="auto"]:dir(ltr) {
-    background-position: right 10px top 50%;
-    background-size: .65em auto;
-    padding-left: 10px;
-    padding-right: 30px;
-}
-
-.inputWrapper span {
-    color: var(--color-danger);
-    font-size: 12px;
-    margin-top: 5px;
-    position: absolute;
-    bottom: -20px;
-}
-
-.inputWrapper select.error {
-    border-color: var(--color-danger);
+.selectContainer :global(.MuiFormHelperText-root.Mui-error) {
+    color: #ffb4ab;
+    font-size: 12.5px;
+    margin: 2px 0 0;
+    position: static;
 }
 
 .modalInputWrapper {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
+    align-items: stretch;
+    gap: 6px;
 }
 
 .modalInputWrapper > div {
@@ -88,28 +51,16 @@
 
 .modalInputWrapper label {
     width: 100%;
-    margin-bottom: 10px;
+    margin: 0;
     text-align: right;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 768px) {
     .inputWrapper {
-        flex-direction: column;
-        align-items: flex-start;
-        margin-bottom: 20px;
-    }
-
-    .inputWrapper>div {
-        width: 100%;
+        margin-bottom: 4px;
     }
 
     .selectField {
         font-size: 16px !important;
-    }
-}
-
-@media (max-width: 768px) {
-    .inputWrapper select {
-        width: 100%;
     }
 }

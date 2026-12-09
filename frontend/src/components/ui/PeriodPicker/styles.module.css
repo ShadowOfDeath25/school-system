@@ -1,32 +1,30 @@
 .container {
     background-color: var(--primary-color);
-    border-top: 5px solid var(--secondary-color);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-card);
     width: 100%;
     color: var(--primary-text-color);
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-    padding: 20px;
+    box-shadow: var(--container-box-shadow);
+    padding: 20px 24px;
     direction: rtl;
-
 }
 
 .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 32px;
-
-    padding-bottom: 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1)
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .title {
-    font-size: 1.25rem;
-    font-weight: bold;
-    color: var(--primary-text-color);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ternary-text-color);
     display: flex;
     align-items: center;
     gap: 10px;
-
 }
 
 .formGrid {
@@ -44,7 +42,9 @@
 
 .label {
     min-width: 100px;
-    font-weight: 500;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: rgb(from var(--primary-text-color) r g b / 0.88);
 }
 
 .radioGroup {
@@ -59,30 +59,54 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-right: 20px;
+    margin-inline-start: 16px;
+    padding: 6px 10px;
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+}
 
-    padding: 5px;
-    background-color: rgba(255, 255, 255, 0.05);
-    border-radius: 4px;
+.dateInput {
+    min-height: 40px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-input);
+    background-color: var(--surface-input);
+    color: var(--primary-text-color);
+    color-scheme: dark;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+        border-color: var(--secondary-color);
+    }
+
+    &:focus {
+        outline: none;
+        border-color: var(--secondary-color);
+        box-shadow: 0 0 0 3px rgb(from var(--secondary-color) r g b / 0.2);
+    }
 }
 
 .actions {
     display: flex;
-    gap: 30px;
-    margin-top: 20px;
-    justify-content: center;
-
+    gap: 14px;
+    margin-top: 8px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    justify-content: flex-end;
+    flex-wrap: wrap;
 }
 
-
 .button {
-    font-size: 16px;
-    border-radius: 10px;
-    width: clamp(100px, 10vw, 200px);
-    padding: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: var(--control-radius);
+    min-width: 140px;
+    min-height: 42px;
+    padding: 9px 22px;
     cursor: pointer;
-    font-weight: normal;
-    transition: all 0.2s;
+    transition: all 0.2s ease;
     border: 1px solid transparent;
 }
 
@@ -90,7 +114,7 @@
     background-color: var(--btn-primary-bg);
     color: var(--btn-primary-text);
 
-    &:hover {
+    &:hover:not(:disabled) {
         background-color: var(--btn-primary-hover-bg);
         color: var(--btn-primary-text);
     }
@@ -105,11 +129,11 @@
 .secondaryButton {
     background: transparent;
     border: 1px solid var(--btn-outline-border);
-    color: var(--btn-outline-text);
+    color: var(--ternary-text-color);
 
-    &:hover {
-        background: var(--btn-outline-hover-bg);
-        color: var(--btn-outline-hover-text);
+    &:hover:not(:disabled) {
+        background: rgba(191, 161, 92, 0.14);
+        color: var(--ternary-text-color);
     }
 
     &:disabled {
@@ -128,6 +152,10 @@
 }
 
 @media (max-width: 768px) {
+    .container {
+        padding: 16px;
+    }
+
     .row {
         flex-direction: column;
         align-items: flex-start;
@@ -152,7 +180,7 @@
     .dateInputs {
         width: 100%;
         flex-wrap: wrap;
-        margin-right: 0;
+        margin-inline-start: 0;
         margin-top: 5px;
     }
 

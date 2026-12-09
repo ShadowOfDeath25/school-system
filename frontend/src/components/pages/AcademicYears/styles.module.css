@@ -2,13 +2,14 @@
     background-color: var(--primary-color);
     min-height: 20vh;
     width: 100%;
-    border-top: var(--container-border);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-card);
     box-shadow: var(--container-box-shadow);
     color: var(--primary-text-color);
     display: flex;
     justify-content: flex-start;
     align-items: flex-start;
-    padding: 20px;
+    padding: 20px 24px;
     flex-direction: column;
 }
 
@@ -16,64 +17,97 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-
-    padding-bottom: 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border-subtle);
     width: 100%;
-    font-size: 1.25rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ternary-text-color);
 }
 
 .formInputs {
     width: 100%;
-    min-height: 100px;
+    min-height: 80px;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem 20%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 24px;
     box-sizing: border-box;
-    flex-wrap: wrap;
-    margin-bottom: 30px;
+    margin-bottom: 24px;
 }
 
 .inputGroup {
     display: flex;
     align-items: center;
     gap: 10px;
-
-
-    padding: 5px;
-    background-color: rgba(255, 255, 255, 0.05);
-    border-radius: 4px;
+    padding: 6px 10px;
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
 
     & input {
         width: 50%;
+        min-height: 42px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border-input);
+        background-color: var(--surface-input);
+        color: var(--primary-text-color);
+        text-align: center;
+        font-size: 15px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+        &:focus:not(:disabled) {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgb(from var(--secondary-color) r g b / 0.2);
+        }
+
+        &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background-color: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
     }
 }
 
 .inputWrapper {
     width: 100%;
     display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+}
+
+.inputWrapper label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: rgb(from var(--primary-text-color) r g b / 0.88);
 }
 
 .buttons {
     width: 100%;
     display: flex;
-    justify-content: center;
+    justify-content: flex-end;
     align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
 
     & button {
-        font-size: 16px;
-        border-radius: 10px;
-        width: clamp(100px, 10vw, 200px);
-        padding: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        border-radius: var(--control-radius);
+        min-width: 160px;
+        min-height: 42px;
+        padding: 9px 24px;
         background-color: var(--btn-primary-bg);
         border: 1px solid transparent;
         color: var(--btn-primary-text);
         cursor: pointer;
+        transition: background-color 0.2s ease;
 
-        &:hover {
+        &:hover:not(:disabled) {
             background-color: var(--btn-primary-hover-bg);
             color: var(--btn-primary-text);
         }
@@ -87,23 +121,23 @@
 }
 
 input:disabled {
-    color: rgba(255, 255, 255, .5);
+    color: rgba(255, 255, 255, 0.55);
 }
 
 @media (max-width: 768px) {
-    .inputWrapper {
-        width: 100%;
-        flex-direction: column;
-        align-items: flex-start;
-        margin-bottom: 20px;
+    .container {
+        padding: 16px;
+    }
+
+    .formInputs {
+        grid-template-columns: 1fr;
     }
 
     .inputGroup {
-        margin-top: 10px;
         width: 100%;
     }
 
-    .inputWrapper input {
+    .buttons button {
         width: 100%;
     }
 }

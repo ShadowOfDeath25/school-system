@@ -1,8 +1,9 @@
 .container {
     background: var(--primary-color);
-    border-top: var(--container-border);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-card);
     box-shadow: var(--container-box-shadow);
-    padding: 20px;
+    padding: 20px 24px;
     color: var(--primary-text-color);
 }
 
@@ -274,16 +275,19 @@
 
 .numberField input {
     width: 100%;
-    padding: 10px 12px;
-    border: 1px solid rgba(191, 161, 92, 0.5);
-    border-radius: 10px;
-    background: transparent;
+    min-height: 42px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-input);
+    border-radius: var(--control-radius);
+    background: var(--surface-input);
     color: var(--primary-text-color);
     font: inherit;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .numberField input:focus {
     border-color: var(--secondary-color);
+    box-shadow: 0 0 0 3px rgb(from var(--secondary-color) r g b / 0.2);
     outline: none;
 }
 
@@ -357,7 +361,8 @@
 .modal {
     background: var(--primary-color);
     border: 1px solid var(--secondary-color);
-    border-radius: 12px;
+    border-radius: 16px;
+    box-shadow: var(--container-box-shadow-hover);
     padding: 24px;
     min-width: 400px;
     max-width: 600px;

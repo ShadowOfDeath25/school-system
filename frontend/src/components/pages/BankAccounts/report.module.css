@@ -1,18 +1,23 @@
 .container {
     width: 100%;
     margin-bottom: 16px;
-    padding: 20px;
+    padding: 20px 24px;
     box-sizing: border-box;
     color: var(--primary-text-color);
     background: var(--primary-color);
-    border-top: var(--container-border);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-card);
     box-shadow: var(--container-box-shadow);
+    overflow: hidden;
 }
 
 .title {
     margin-top: 0;
-    padding-bottom: 8px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 12px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ternary-text-color);
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .filters {
@@ -30,13 +35,20 @@
 }
 
 .dateField input {
-    min-height: 48px;
-    padding: 0 12px;
+    min-height: 44px;
+    padding: 0 14px;
     color: var(--primary-text-color);
     color-scheme: dark;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 5px;
+    background: var(--surface-input);
+    border: 1px solid var(--border-input);
+    border-radius: var(--control-radius);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:focus {
+        outline: none;
+        border-color: var(--secondary-color);
+        box-shadow: 0 0 0 3px rgb(from var(--secondary-color) r g b / 0.2);
+    }
 }
 
 .actions {

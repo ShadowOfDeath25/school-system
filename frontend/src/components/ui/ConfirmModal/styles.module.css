@@ -1,67 +1,67 @@
-
 :global(.modalContent .MuiPaper-root) {
     background-color: var(--primary-color);
     color: var(--primary-text-color);
-    min-width: 30vw;
-    border-radius: 20px;
+    min-width: min(30vw, 440px);
+    border-radius: 16px;
+    border: 1px solid rgba(191, 161, 92, 0.32);
+    box-shadow: var(--container-box-shadow-hover);
 }
 
-.msg, .warning , .title {
+.msg, .warning, .title {
     font-weight: bold !important;
     color: var(--primary-text-color) !important;
 }
 
 .title {
-    font-size: 1.5rem !important;
+    font-size: 1.25rem !important;
 }
 
 .content {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 14px;
     align-items: center;
-
+    padding: 24px !important;
+    text-align: center;
 }
 
 .warningIcon {
     color: var(--color-danger) !important;
-    font-size: 160px !important;
+    font-size: 112px !important;
     align-self: center;
 }
 
 .msg {
-    font-size: 1.5rem !important;
+    font-size: 1.25rem !important;
 }
 
 .warning {
-    /*margin-top: 20px !important;*/
-    font-size: 1rem !important
-
+    font-size: 0.95rem !important;
+    color: rgb(from var(--primary-text-color) r g b / 0.78) !important;
 }
 
 .actions {
     display: flex;
-    gap: 20px;
-    padding: 20px !important;
+    gap: 14px;
+    padding: 16px 24px !important;
 
     & button {
-        font-size: 1.2rem !important;
-        font-weight: bold !important;
-
+        font-size: 0.95rem !important;
+        font-weight: 600 !important;
     }
 }
 
 @media (max-width: 768px) {
     :global(.modalContent .MuiPaper-root) {
-        width: 70vw;
+        width: 85vw;
     }
 
     .warningIcon {
-        font-size: 100px !important;
+        font-size: 84px !important;
     }
 
     .msg {
-        font-size: 1.2rem !important;
+        font-size: 1.1rem !important;
     }
 
     .actions {
@@ -69,6 +69,6 @@
     }
 
     .actions button {
-        font-size: .8rem !important;
+        font-size: 0.85rem !important;
     }
 }

@@ -59,6 +59,106 @@ const theme = createTheme({
                 },
             },
         },
+        MuiMenu: {
+            styleOverrides: {
+                paper: {
+                    backgroundColor: '#222943',
+                    color: '#fefffe',
+                    border: '1px solid rgba(191, 161, 92, 0.38)',
+                    borderRadius: '12px',
+                    boxShadow: '0 12px 28px rgba(0, 0, 0, 0.45)',
+                    marginTop: '4px',
+                    backgroundImage: 'none',
+                },
+            },
+        },
+        MuiMenuItem: {
+            styleOverrides: {
+                root: {
+                    fontSize: '14px',
+                    borderRadius: '8px',
+                    margin: '2px 6px',
+                    padding: '8px 12px',
+                    color: '#fefffe',
+                    '&:hover': {
+                        backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                    },
+                    '&.Mui-selected': {
+                        backgroundColor: 'rgba(191, 161, 92, 0.22)',
+                        color: '#cbab62',
+                        fontWeight: 600,
+                    },
+                    '&.Mui-selected:hover': {
+                        backgroundColor: 'rgba(191, 161, 92, 0.3)',
+                    },
+                    '&.Mui-disabled': {
+                        opacity: 0.5,
+                        color: 'rgba(254, 255, 254, 0.5)',
+                    },
+                },
+            },
+        },
+        MuiDialog: {
+            styleOverrides: {
+                paper: {
+                    backgroundColor: '#1b223c',
+                    color: '#fefffe',
+                    borderRadius: '16px',
+                    border: '1px solid rgba(191, 161, 92, 0.32)',
+                    boxShadow: '0 24px 56px -6px rgba(1, 4, 14, 0.92), 0 10px 22px -4px rgba(1, 4, 14, 0.72), 0 0 32px -4px rgba(191, 161, 92, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.09)',
+                    backgroundImage: 'none',
+                },
+            },
+        },
+        MuiDialogTitle: {
+            styleOverrides: {
+                root: {
+                    color: '#fefffe',
+                    fontWeight: 700,
+                    borderBottom: '1px solid rgba(254, 255, 254, 0.08)',
+                    padding: '16px 24px',
+                },
+            },
+        },
+        MuiDialogActions: {
+            styleOverrides: {
+                root: {
+                    borderTop: '1px solid rgba(254, 255, 254, 0.08)',
+                    padding: '14px 24px',
+                },
+            },
+        },
+        MuiRadio: {
+            styleOverrides: {
+                root: {
+                    color: 'rgba(191, 161, 92, 0.7)',
+                    '&.Mui-checked': {
+                        color: '#bfa15c',
+                    },
+                },
+            },
+        },
+        MuiCheckbox: {
+            styleOverrides: {
+                root: {
+                    color: 'rgba(191, 161, 92, 0.7)',
+                    '&.Mui-checked': {
+                        color: '#bfa15c',
+                    },
+                },
+            },
+        },
+        MuiTooltip: {
+            styleOverrides: {
+                tooltip: {
+                    backgroundColor: '#222943',
+                    color: '#fefffe',
+                    border: '1px solid rgba(191, 161, 92, 0.35)',
+                    borderRadius: '8px',
+                    fontSize: '12px',
+                },
+            },
+        },
     },
 });
 

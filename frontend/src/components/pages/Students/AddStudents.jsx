@@ -205,7 +205,15 @@ export default function AddStudents() {
                             <FormControlLabel
                                 key={mode.value}
                                 value={mode.value}
-                                control={<Radio/>}
+                                sx={{ color: 'var(--primary-text-color)' }}
+                                control={
+                                    <Radio
+                                        sx={{
+                                            color: 'var(--primary-text-color)',
+                                            '&.Mui-checked': { color: 'var(--secondary-color)' },
+                                        }}
+                                    />
+                                }
                                 label={mode.label}
                             />
                         ))}
@@ -213,7 +221,14 @@ export default function AddStudents() {
                 </div>
             )}
             {entryMode === 'mixed' && mixedParentData && (
-                <div style={{marginBottom: 16, padding: '8px 16px', backgroundColor: '#fff3cd', borderRadius: 4}}>
+                <div style={{
+                    marginBottom: 16,
+                    padding: '10px 16px',
+                    backgroundColor: 'rgba(191, 161, 92, 0.15)',
+                    border: '1px solid var(--secondary-color)',
+                    color: 'var(--primary-text-color)',
+                    borderRadius: 8,
+                }}>
                     {mixedParentData.missing.map(g => {
                         const role = g.gender === 'male' ? 'الأب' : 'الأم';
                         return <span key={g.gender}>الرجاء إدخال بيانات {role}</span>;

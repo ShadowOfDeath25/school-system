@@ -1,99 +1,98 @@
-
 .inputWrapper {
     width: 100%;
     display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: flex-start;
-
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
 }
 
 .helperText {
     color: var(--ternary-text-color) !important;
     width: 100%;
     display: flex;
-
-}
-
-.inputWrapper textarea {
-    padding: 10px;
-    border: 1px solid var(--secondary-color);
-    border-radius: 5px;
-    font-family: inherit;
-    resize: vertical;
-
-    margin-bottom: 5px;
-
-    &:focus {
-        outline: 3px solid var(--color-focus);
-        border-color: var(--color-focus);
-    }
-
-    width: 100%;
-
-
-}
-
-.error {
-    outline: 2px solid var(--color-danger) !important;
-    border-color: var(--color-danger) !important;
-}
-
-.error+span,
-.error+button+span {
-    font-size: 12px !important;
+    position: static !important;
+    font-size: 12.5px !important;
+    margin-top: 2px;
 }
 
 .inputWrapper label {
-    color: white;
-    margin-bottom: 10px;
-    margin-top: 10px;
-
-}
-
-.inputWrapper span {
-    color: var(--color-danger);
-    position: absolute;
-    font-size: 14px;
-    bottom: -17px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: rgb(from var(--primary-text-color) r g b / 0.88);
+    margin: 0;
 }
 
 .inputWrapper div {
     display: flex;
     flex-direction: column;
-    width: 60%;
+    width: 100%;
     position: relative;
 }
 
+.inputWrapper textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 10px 14px;
+    border-radius: var(--control-radius);
+    border: 1px solid var(--border-input);
+    background-color: var(--surface-input);
+    color: var(--primary-text-color);
+    font-family: inherit;
+    font-size: 14.5px;
+    resize: vertical;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+
+    &::placeholder {
+        color: rgb(from var(--primary-text-color) r g b / 0.48);
+    }
+
+    &:hover:not(:disabled):not([readonly]) {
+        border-color: var(--secondary-color);
+    }
+
+    &:focus {
+        outline: none;
+        border-color: var(--secondary-color);
+        background-color: #161f3d;
+        box-shadow: 0 0 0 3px rgb(from var(--secondary-color) r g b / 0.2);
+    }
+}
+
+.error {
+    border-color: var(--color-danger) !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgb(from var(--color-danger) r g b / 0.22);
+}
+
+.inputWrapper span {
+    color: #ffb4ab;
+    position: static;
+    font-size: 12.5px;
+    margin-top: 2px;
+}
+
+.error + span,
+.error + button + span {
+    font-size: 12.5px !important;
+}
 
 .modalInputWrapper {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
 
     & div {
         width: 100% !important;
     }
 }
 
-@media (max-width: 1024px) {
-    .inputWrapper {
-        flex-direction: column;
-        align-items: flex-start;
-        margin-bottom: 20px;
-    }
-
-    .inputWrapper div {
-        width: 100%;
-    }
-
-    .inputWrapper textarea {
-        width: 100%;
-        font-size: 16px;
-    }
-}
-
 @media (max-width: 768px) {
+    .inputWrapper {
+        margin-bottom: 4px;
+    }
+
     .inputWrapper textarea {
+        width: 100%;
         min-height: 100px;
+        font-size: 16px;
     }
 }

@@ -1,38 +1,52 @@
 .buttonWrapper {
-  margin-top: 10px;
-  grid-column: span 2;
+    margin-top: 10px;
+    grid-column: span 2;
 }
 
 .dialogTitle {
-  text-align: center;
+    text-align: center;
+    color: var(--ternary-text-color);
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
 }
 
 .siblingsList {
-  margin-bottom: 16px;
-  font-size: 14px;
+    margin: 12px 0 16px;
+    font-size: 14px;
+    color: rgb(from var(--primary-text-color) r g b / 0.85);
 }
 
 .label {
-  color: var(--ternary-text-color);
+    color: var(--ternary-text-color);
+    font-weight: 600;
 }
 
 :global(.parentPaymentsModal .MuiPaper-root) {
-  background-color: var(--primary-color);
-  color: var(--primary-text-color);
-  border-radius: 20px;
+    background-color: var(--primary-color);
+    color: var(--primary-text-color);
+    border-radius: 16px;
+    border: 1px solid rgba(191, 161, 92, 0.32);
+    box-shadow: var(--container-box-shadow-hover);
 }
 
 :global(.parentPaymentsModal .MuiTableCell-root) {
-  color: var(--primary-text-color);
-  border-bottom-color: rgba(255, 255, 255, 0.1);
-  text-align: center;
+    color: var(--primary-text-color);
+    border-bottom-color: rgba(254, 255, 254, 0.08);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+:global(.parentPaymentsModal .MuiTableHead-root .MuiTableCell-root) {
+    color: var(--ternary-text-color);
+    font-weight: 700;
+    border-bottom: 2px solid rgba(191, 161, 92, 0.45);
 }
 
 :global(.parentPaymentsModal .MuiTableCell-root:first-child) {
-  width: 1%;
-  white-space: nowrap;
+    width: 1%;
+    white-space: nowrap;
 }
 
 :global(.parentPaymentsModal .MuiDialogActions-root button) {
-  color: var(--secondary-color);
+    color: var(--secondary-color);
 }

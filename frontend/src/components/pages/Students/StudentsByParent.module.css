@@ -5,9 +5,10 @@
 .errorCard {
     background-color: var(--primary-color);
     color: var(--primary-text-color);
-    border-top: var(--container-border);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-card);
     box-shadow: var(--container-box-shadow);
-    padding: 20px;
+    padding: 20px 24px;
     width: 100%;
     box-sizing: border-box;
 }
@@ -46,23 +47,26 @@
 
 .searchInput {
     width: 100%;
-    padding: 12px 14px;
-    border-radius: 10px;
-    border: 2px solid var(--secondary-color);
-    background-color: rgba(255, 255, 255, 0.08);
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: var(--control-radius);
+    border: 1px solid var(--border-input);
+    background-color: var(--surface-input);
     color: var(--primary-text-color);
     box-sizing: border-box;
     letter-spacing: 0.06em;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .searchInput::placeholder {
-    color: rgba(255, 255, 255, 0.55);
+    color: rgb(from var(--primary-text-color) r g b / 0.48);
     letter-spacing: normal;
 }
 
 .searchInput:focus {
-    outline: var(--color-focus) solid 2px;
-    border-color: transparent;
+    outline: none;
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 0 3px rgb(from var(--secondary-color) r g b / 0.2);
 }
 
 .buttonGroup {
@@ -129,7 +133,7 @@
 }
 
 .errorCard {
-    border-top-color: var(--color-danger);
+    border-color: rgba(190, 67, 74, 0.55);
     display: flex;
     align-items: center;
     gap: 12px;

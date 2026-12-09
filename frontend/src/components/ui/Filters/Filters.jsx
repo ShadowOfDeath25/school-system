@@ -92,8 +92,8 @@ export default function Filters({onSubmit, resource, fields = [], additionalFiel
                 </div>
             }
             <div className={styles.actions}>
-                <button onClick={handleSubmit}>عرض</button>
-                <button onClick={handleReset}>إعادة تعيين</button>
+                <button type="button" onClick={handleSubmit}>عرض</button>
+                <button type="button" className={styles.resetButton} onClick={handleReset}>إعادة تعيين</button>
             </div>
         </div>
     );

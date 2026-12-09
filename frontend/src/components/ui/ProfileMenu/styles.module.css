@@ -1,80 +1,130 @@
-.profile {
-    display: flex;
+.profileWrapper {
+    position: relative;
+}
+
+.profileButton {
+    display: inline-flex;
     align-items: center;
     gap: 10px;
-    height: 100%;
-    padding: 10px;
+    padding: 5px 8px;
+    padding-inline-start: 14px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgb(from var(--secondary-color) r g b / 0.4);
+    color: var(--primary-text-color);
     cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
 
-    &:hover {
-        background-color: rgba(0, 0, 0, 0.2);
+.profileButton:hover {
+    background-color: #222943;
+    border-color: var(--secondary-color);
+}
 
-    }
+.profileButton:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
 
+.userName {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--primary-text-color);
+    max-width: 160px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 
-    position: relative;
+.avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: rgb(from var(--secondary-color) r g b / 0.15);
+    border: 1.5px solid var(--secondary-color);
+    color: var(--ternary-text-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.avatarIcon {
+    font-size: 20px !important;
+}
+
+.chevron {
+    font-size: 18px !important;
+    color: rgb(from var(--primary-text-color) r g b / 0.7);
+    transition: transform 0.2s ease;
+}
+
+.chevronOpen {
+    transform: rotate(180deg);
 }
 
 .dropdown {
     position: absolute;
-    display: flex;
-    left: -1px;
-    right: -1px;
-    top: 100%;
-    background-color: #161B30;
-    border-radius: 0 0 8px 8px;
-    min-height: 100px;
-    flex-direction: column;
-    transition: max-height .2s ease-in-out, min-height .2s ease-in-out, opacity .2s ease-in-out;
-    max-height: 500px;
-    opacity: 1;
-    overflow: hidden;
-    z-index: 100;
-    border: 2px solid var(--secondary-color);
-    border-top: none;
-}
-
-.dropdown.closed {
-    max-height: 0;
-    min-height: 0;
+    top: calc(100% + 8px);
+    inset-inline-end: 0;
+    min-width: 190px;
+    padding: 6px;
+    border-radius: 12px;
+    background-color: #222943;
+    border: 1px solid rgb(from var(--secondary-color) r g b / 0.4);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    z-index: 50;
     opacity: 0;
+    transform: translateY(-6px);
     pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
-.dropdown button {
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 10px;
-    text-align: right;
+.dropdownOpen {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.logoutBtn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     width: 100%;
-    color: var(--primary-text-color);
+    padding: 9px 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #ffb4ab;
     font-size: 14px;
-    max-height: 40px;
-    border-bottom: 1px solid var(--secondary-color);
-
-    &:hover {
-        background-color: rgba(255, 255, 255, 0.2);
-    }
-
-    &:last-of-type:not(:first-of-type) {
-        border: none;
-    }
+    font-weight: 500;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
 }
 
+.logoutBtn:hover {
+    background-color: rgb(from var(--color-danger) r g b / 0.22);
+    color: #ffdad6;
+}
 
-@media (max-width: 768px) {
-    .dropdown {
-        position: fixed;
-        top: 80px;
-        left: 0;
-        right: 0;
-        width: 100%;
-        max-height: 40vh;
-        min-height: 40vh;
-        border-radius: 0;
-        border-inline: none;
-        border-top: none;
-        border-bottom: 3px solid var(--secondary-color)
+.logoutBtn:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+}
+
+.logoutIcon {
+    font-size: 18px !important;
+}
+
+@media (max-width: 640px) {
+    .userName {
+        display: none;
+    }
+
+    .profileButton {
+        padding: 5px 8px;
+        gap: 6px;
     }
 }

@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+
+<html class="dark" dir="rtl" lang="ar"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>نظام إدارة مدرسة التربية الحديثة الخاصة - لوحة التحكم</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-tint": "#e3c37a",
+            "tertiary-fixed-dim": "#ffb3b2",
+            "error-container": "#93000a",
+            "on-error": "#690005",
+            "on-background": "#dce1ff",
+            "surface-variant": "#2d334e",
+            "primary-container": "#bfa15c",
+            "on-tertiary-fixed-variant": "#891b27",
+            "background": "#0a122b",
+            "surface-bright": "#313853",
+            "secondary": "#bbc5ee",
+            "tertiary": "#ffb3b2",
+            "surface-container": "#171e38",
+            "on-primary-container": "#4b3800",
+            "surface-container-high": "#222943",
+            "inverse-on-surface": "#282f4a",
+            "on-secondary": "#252f50",
+            "primary": "#e3c37a",
+            "on-secondary-container": "#aab4dc",
+            "on-secondary-fixed": "#0f1a3a",
+            "surface-dim": "#0a122b",
+            "surface": "#0a122b",
+            "secondary-fixed": "#dbe1ff",
+            "tertiary-fixed": "#ffdad9",
+            "on-surface-variant": "#d0c5b4",
+            "surface-container-lowest": "#050c26",
+            "primary-fixed-dim": "#e3c37a",
+            "on-primary-fixed-variant": "#594405",
+            "surface-container-low": "#131a34",
+            "inverse-primary": "#735b1d",
+            "on-tertiary-container": "#770c1c",
+            "primary-fixed": "#ffdf99",
+            "tertiary-container": "#ff7c7f",
+            "error": "#ffb4ab",
+            "surface-container-highest": "#2d334e",
+            "on-surface": "#dce1ff",
+            "on-primary": "#3f2e00",
+            "on-error-container": "#ffdad6",
+            "outline-variant": "#4d4639",
+            "on-primary-fixed": "#251a00",
+            "on-secondary-fixed-variant": "#3b4568",
+            "on-tertiary": "#680014",
+            "inverse-surface": "#dce1ff",
+            "secondary-fixed-dim": "#bbc5ee",
+            "secondary-container": "#3b4568",
+            "outline": "#999080",
+            "on-tertiary-fixed": "#410008"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "gutter": "1.25rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": ["Readex Pro"],
+            "body-lg": ["Readex Pro"],
+            "body-md": ["Readex Pro"],
+            "title-md": ["Readex Pro"],
+            "headline-lg": ["Readex Pro"],
+            "label-sm": ["Readex Pro"],
+            "label-md": ["Readex Pro"],
+            "headline-sm": ["Readex Pro"],
+            "body-sm": ["Readex Pro"],
+            "label-lg": ["Readex Pro"],
+            "headline-md": ["Readex Pro"],
+            "title-lg": ["Readex Pro"]
+          },
+          "fontSize": {
+            "headline-lg-mobile": ["28px", { "lineHeight": "38px", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "headline-lg": ["36px", { "lineHeight": "48px", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-sm": ["22px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-md": ["28px", { "lineHeight": "38px", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "28px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Readex Pro', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .card-elevated {
+      box-shadow: 0 0 6px 2px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- Mobile Sidebar Backdrop -->
+<div class="fixed inset-0 bg-surface-container-lowest/70 backdrop-blur-sm z-30 hidden lg:hidden" id="sidebar-backdrop" onclick="toggleSidebar()"></div>
+<!-- SideNavBar -->
+<aside class="bg-surface-container dark:bg-surface-container fixed right-0 top-0 h-full w-[260px] flex flex-col p-4 z-40 shadow-md dark:shadow-md border-l-4 border-primary-container dark:border-primary-container transform translate-x-full lg:translate-x-0 transition-transform duration-200" id="side-nav">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2 py-3 mb-6">
+<div class="w-11 h-11 rounded-xl bg-primary-container/20 border border-primary-container/40 flex items-center justify-center shrink-0 overflow-hidden">
+<img alt="شعار مدرسة التربية الحديثة الخاصة" class="w-full h-full object-cover" data-alt="A dignified, modern private school crest emblem in muted gold and deep navy blue, featuring an open book and geometric Islamic-inspired arch, clean vector institutional style on a dark navy background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkfpR8dVcnnv9W76NpdSZ1v0FZYGl8EON3dTlPnqVSSx3olbgHUVB9Thl1zx9eTXDB2P6y77rNiYXlaY8WH14VD6m6VB_4isNJjV_2x2aMIDARWjz8S4b4dvYrtEJAfk9K214XIMEOsC1XG7wC7Xghy10iDD_4YQlPhyG9sB_3QBJlKwXUz5AGq2z2kXt8J_MGWLmjCXFwDUwBZ-NdktL-0fWaKKERkLinNNXgkkQZs1vtrtrL0DhkufuFJjgLtCg"/>
+</div>
+<div class="flex flex-col">
+<span class="text-title-lg font-title-lg text-primary dark:text-primary leading-tight">التربية الحديثة</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant dark:text-on-surface-variant">نظام إدارة المدرسة</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="القائمة الجانبية" class="flex-1 flex flex-col gap-1.5">
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl bg-surface-container-high text-primary dark:text-primary font-bold text-label-lg font-label-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span>لوحة التحكم</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface text-label-lg font-label-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="school">school</span>
+<span>التلاميذ</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface text-label-lg font-label-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="class">class</span>
+<span>الفصول</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface text-label-lg font-label-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span>الحسابات</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface text-label-lg font-label-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="fact_check">fact_check</span>
+<span>الكنترول</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface text-label-lg font-label-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+<span>المستخدمين</span>
+</a>
+</nav>
+<!-- Academic Year Footer -->
+<div class="mt-auto pt-4">
+<div class="bg-surface-container-low rounded-xl p-3.5 border border-outline-variant/40">
+<div class="flex items-center justify-between mb-1">
+<span class="text-label-md font-label-md text-on-surface-variant">العام الدراسي</span>
+<span class="px-2 py-0.5 rounded-lg bg-primary-container/20 text-primary text-label-sm font-label-sm">نشط</span>
+</div>
+<p class="text-title-md font-title-md text-on-surface tabular-nums">٢٠٢٤ - ٢٠٢٥</p>
+</div>
+</div>
+</aside>
+<!-- Main Shell Wrapper -->
+<div class="lg:mr-[260px] flex flex-col min-h-screen">
+<!-- TopNavBar -->
+<header class="bg-surface-container dark:bg-surface-container shadow-md dark:shadow-md flex justify-between items-center w-full h-20 px-6 sticky top-0 z-20">
+<div class="flex items-center gap-3">
+<button aria-label="القائمة" class="lg:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" onclick="toggleSidebar()" type="button">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="text-title-lg font-title-lg text-primary dark:text-primary font-bold tracking-tight">
+          نظام إدارة مدرسة التربية الحديثة الخاصة
+        </h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-container text-on-primary-container hover:bg-primary transition-all duration-200 text-label-lg font-label-lg" onclick="openModal()" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="add_card">add_card</span>
+<span>إضافة دفعة جديدة</span>
+</button>
+<div class="flex items-center gap-3">
+<div class="hidden md:flex flex-col items-end">
+<span class="text-label-lg font-label-lg text-on-surface">أ. طارق المنصور</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">مدير النظام</span>
+</div>
+<img alt="صورة الملف الشخصي" class="w-10 h-10 rounded-full object-cover border-2 border-primary-container" data-alt="Portrait of a dignified Arab male school administrator in his 40s wearing a tailored dark navy suit, warm ambient studio lighting, deep navy background matching a corporate institutional dark-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9prSWPHK9w12c3nceBBtw72sAJXARc_HJ6XmX8ljCcro9QHD3ZA7l6wKzOvh4dWSWtl2fnSSW6bp7hWMWlMWWPoAXDh0CG4gw-pfk8EqB-O40o9A92jxBER6yA5z1Rx3Ba4thifRpdyVngE1CtGvyPm5gPhUb_GC0h4nZwl2HmBYmDs0kdMnvec96mw5GtMMWNcpAp61W0atD6mPakpv5auJIQe-QqNoDtA8zpZsrZpd7bHwAcWHuT3f5UIXCV78"/>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 p-6 space-y-6 max-w-[1440px] w-full mx-auto">
+<!-- Breadcrumb & Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<nav aria-label="مسار التنقل" class="flex items-center gap-2 text-body-sm font-body-sm mb-1">
+<span class="text-outline">الرئيسية</span>
+<span class="text-outline">/</span>
+<span class="text-on-surface">لوحة التحكم</span>
+</nav>
+<h2 class="text-headline-sm font-headline-sm text-on-surface">نظرة عامة على الأداء المدرسي</h2>
+</div>
+<button class="sm:hidden inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-container text-on-primary-container text-label-lg font-label-lg" onclick="openModal()" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="add_card">add_card</span>
+<span>إضافة دفعة جديدة</span>
+</button>
+</div>
+<!-- 1. Top Row: 4 KPI Stat Cards -->
+<section aria-label="المؤشرات الرئيسية" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+<!-- KPI 1: عدد الفصول -->
+<div class="bg-surface-container rounded-xl p-5 border-b-4 border-primary-container card-elevated flex items-center justify-between gap-4">
+<div class="space-y-1">
+<p class="text-label-lg font-label-lg text-on-surface-variant">عدد الفصول</p>
+<p class="text-headline-md font-headline-md text-on-surface tabular-nums">٤٢</p>
+<span class="inline-flex items-center gap-1 text-body-sm font-body-sm text-primary">
+<span class="material-symbols-outlined text-[16px]" data-icon="trending_up">trending_up</span>
+<span>٣ مراحل دراسية</span>
+</span>
+</div>
+<div class="w-14 h-14 rounded-full bg-primary-container/15 border border-primary-container/30 flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[28px]" data-icon="class">class</span>
+</div>
+</div>
+<!-- KPI 2: عدد التلاميذ -->
+<div class="bg-surface-container rounded-xl p-5 border-b-4 border-primary-container card-elevated flex items-center justify-between gap-4">
+<div class="space-y-1">
+<p class="text-label-lg font-label-lg text-on-surface-variant">عدد التلاميذ</p>
+<p class="text-headline-md font-headline-md text-on-surface tabular-nums">١,٢٨٥</p>
+<span class="inline-flex items-center gap-1 text-body-sm font-body-sm text-primary">
+<span class="material-symbols-outlined text-[16px]" data-icon="trending_up">trending_up</span>
+<span>+٤.٢٪ عن العام الماضي</span>
+</span>
+</div>
+<div class="w-14 h-14 rounded-full bg-primary-container/15 border border-primary-container/30 flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[28px]" data-icon="school">school</span>
+</div>
+</div>
+<!-- KPI 3: إجمالي المصروفات -->
+<div class="bg-surface-container rounded-xl p-5 border-b-4 border-primary-container card-elevated flex items-center justify-between gap-4">
+<div class="space-y-1">
+<p class="text-label-lg font-label-lg text-on-surface-variant">إجمالي المصروفات</p>
+<p class="text-headline-md font-headline-md text-on-surface tabular-nums">٦٤٢,٠٠٠ <span class="text-body-sm font-body-sm text-on-surface-variant">ج.م</span></p>
+<span class="inline-flex items-center gap-1 text-body-sm font-body-sm text-tertiary">
+<span class="material-symbols-outlined text-[16px]" data-icon="payments">payments</span>
+<span>تشمل الرواتب والتشغيل</span>
+</span>
+</div>
+<div class="w-14 h-14 rounded-full bg-primary-container/15 border border-primary-container/30 flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[28px]" data-icon="receipt_long">receipt_long</span>
+</div>
+</div>
+<!-- KPI 4: إجمالي الإيرادات -->
+<div class="bg-surface-container rounded-xl p-5 border-b-4 border-primary-container card-elevated flex items-center justify-between gap-4">
+<div class="space-y-1">
+<p class="text-label-lg font-label-lg text-on-surface-variant">إجمالي الإيرادات</p>
+<p class="text-headline-md font-headline-md text-on-surface tabular-nums">١,٨٥٠,٠٠٠ <span class="text-body-sm font-body-sm text-on-surface-variant">ج.م</span></p>
+<span class="inline-flex items-center gap-1 text-body-sm font-body-sm text-primary">
+<span class="material-symbols-outlined text-[16px]" data-icon="verified">verified</span>
+<span>نسبة التحصيل ٨٦٪</span>
+</span>
+</div>
+<div class="w-14 h-14 rounded-full bg-primary-container/15 border border-primary-container/30 flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[28px]" data-icon="account_balance_wallet">account_balance_wallet</span>
+</div>
+</div>
+</section>
+<!-- 2. Middle Row: Bar Chart & Doughnut Chart -->
+<section aria-label="الرسوم البيانية" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+<!-- Bar Chart Card (7 cols) -->
+<div class="lg:col-span-7 bg-surface-container rounded-xl p-6 border-b-4 border-primary-container card-elevated flex flex-col justify-between">
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+<div>
+<h3 class="text-title-lg font-title-lg text-on-surface">الإيرادات والمصروفات الشهرية</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">مقارنة مالية للنصف الأول من العام الدراسي</p>
+</div>
+<div class="flex items-center gap-4 text-label-md font-label-md">
+<span class="flex items-center gap-2 text-on-surface">
+<span class="w-3 h-3 rounded-sm bg-primary-container inline-block"></span>
+                الإيرادات
+              </span>
+<span class="flex items-center gap-2 text-on-surface-variant">
+<span class="w-3 h-3 rounded-sm bg-secondary-container inline-block"></span>
+                المصروفات
+              </span>
+</div>
+</div>
+<!-- Bar Chart Grid -->
+<div class="h-60 flex items-end justify-between gap-3 sm:gap-5 pt-4 pb-2 border-b border-outline-variant/40">
+<!-- Month 1 -->
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
+<div class="w-full flex items-end justify-center gap-1.5 h-full">
+<div class="w-4 sm:w-5 bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 82%;" title="الإيرادات: ٣٢٠,٠٠٠ ج.م"></div>
+<div class="w-4 sm:w-5 bg-secondary-container rounded-t-md transition-all duration-300" style="height: 38%;" title="المصروفات: ١١٠,٠٠٠ ج.م"></div>
+</div>
+<span class="text-label-md font-label-md text-on-surface-variant">سبتمبر</span>
+</div>
+<!-- Month 2 -->
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
+<div class="w-full flex items-end justify-center gap-1.5 h-full">
+<div class="w-4 sm:w-5 bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 68%;"></div>
+<div class="w-4 sm:w-5 bg-secondary-container rounded-t-md transition-all duration-300" style="height: 42%;"></div>
+</div>
+<span class="text-label-md font-label-md text-on-surface-variant">أكتوبر</span>
+</div>
+<!-- Month 3 -->
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
+<div class="w-full flex items-end justify-center gap-1.5 h-full">
+<div class="w-4 sm:w-5 bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 54%;"></div>
+<div class="w-4 sm:w-5 bg-secondary-container rounded-t-md transition-all duration-300" style="height: 36%;"></div>
+</div>
+<span class="text-label-md font-label-md text-on-surface-variant">نوفمبر</span>
+</div>
+<!-- Month 4 -->
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
+<div class="w-full flex items-end justify-center gap-1.5 h-full">
+<div class="w-4 sm:w-5 bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 75%;"></div>
+<div class="w-4 sm:w-5 bg-secondary-container rounded-t-md transition-all duration-300" style="height: 45%;"></div>
+</div>
+<span class="text-label-md font-label-md text-on-surface-variant">ديسمبر</span>
+</div>
+<!-- Month 5 -->
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
+<div class="w-full flex items-end justify-center gap-1.5 h-full">
+<div class="w-4 sm:w-5 bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 90%;"></div>
+<div class="w-4 sm:w-5 bg-secondary-container rounded-t-md transition-all duration-300" style="height: 40%;"></div>
+</div>
+<span class="text-label-md font-label-md text-on-surface-variant">يناير</span>
+</div>
+<!-- Month 6 -->
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
+<div class="w-full flex items-end justify-center gap-1.5 h-full">
+<div class="w-4 sm:w-5 bg-primary-container rounded-t-md transition-all duration-300 group-hover:bg-primary" style="height: 64%;"></div>
+<div class="w-4 sm:w-5 bg-secondary-container rounded-t-md transition-all duration-300" style="height: 35%;"></div>
+</div>
+<span class="text-label-md font-label-md text-on-surface-variant">فبراير</span>
+</div>
+</div>
+</div>
+<!-- Doughnut Chart Card (5 cols) -->
+<div class="lg:col-span-5 bg-surface-container rounded-xl p-6 border-b-4 border-primary-container card-elevated flex flex-col justify-between">
+<div class="mb-4">
+<h3 class="text-title-lg font-title-lg text-on-surface">توزيع التلاميذ على المراحل</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">إجمالي المقيدين: ١,٢٨٥ تلميذ</p>
+</div>
+<div class="flex flex-col sm:flex-row items-center justify-center gap-6 my-auto py-2">
+<!-- SVG Doughnut -->
+<div class="relative w-44 h-44 shrink-0">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 36 36">
+<circle class="stroke-surface-container-highest" cx="18" cy="18" fill="none" r="14" stroke-width="4.5"></circle>
+<!-- الابتدائي: 52% -->
+<circle class="stroke-primary-container" cx="18" cy="18" fill="none" r="14" stroke-dasharray="45.7 88" stroke-dashoffset="0" stroke-width="4.5"></circle>
+<!-- الإعدادي: 30% -->
+<circle class="stroke-secondary" cx="18" cy="18" fill="none" r="14" stroke-dasharray="26.4 88" stroke-dashoffset="-45.7" stroke-width="4.5"></circle>
+<!-- رياض الأطفال: 18% -->
+<circle class="stroke-secondary-container" cx="18" cy="18" fill="none" r="14" stroke-dasharray="15.9 88" stroke-dashoffset="-72.1" stroke-width="4.5"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="text-headline-sm font-headline-sm text-on-surface tabular-nums">١,٢٨٥</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">تلميذ</span>
+</div>
+</div>
+<!-- Legend -->
+<div class="flex flex-col gap-3 w-full sm:w-auto">
+<div class="flex items-center justify-between gap-6">
+<span class="flex items-center gap-2 text-body-md font-body-md text-on-surface">
+<span class="w-3 h-3 rounded-full bg-primary-container"></span>
+                  المرحلة الابتدائية
+                </span>
+<span class="text-label-lg font-label-lg text-primary tabular-nums">٥٢٪</span>
+</div>
+<div class="flex items-center justify-between gap-6">
+<span class="flex items-center gap-2 text-body-md font-body-md text-on-surface">
+<span class="w-3 h-3 rounded-full bg-secondary"></span>
+                  المرحلة الإعدادية
+                </span>
+<span class="text-label-lg font-label-lg text-secondary tabular-nums">٣٠٪</span>
+</div>
+<div class="flex items-center justify-between gap-6">
+<span class="flex items-center gap-2 text-body-md font-body-md text-on-surface">
+<span class="w-3 h-3 rounded-full bg-secondary-container"></span>
+                  رياض الأطفال
+                </span>
+<span class="text-label-lg font-label-lg text-on-surface-variant tabular-nums">١٨٪</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Bottom Row: Student Profile Card & Student Fees Summary Table -->
+<section aria-label="بيانات التلميذ والمدفوعات" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+<!-- 2-Column Student Profile Key-Value Card (5 cols) -->
+<div class="lg:col-span-5 bg-surface-container rounded-xl p-6 border-b-4 border-primary-container card-elevated">
+<div class="flex items-center justify-between mb-5">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="badge">badge</span>
+<h3 class="text-title-lg font-title-lg text-on-surface">بيانات التلميذ</h3>
+</div>
+<span class="px-3 py-1 rounded-lg bg-primary-container/20 text-primary text-label-md font-label-md">مقيد ومنتظم</span>
+</div>
+<div class="grid grid-cols-2 gap-4 bg-surface-container-low rounded-xl p-4 border border-outline-variant/30">
+<div>
+<p class="text-label-md font-label-md text-on-surface-variant mb-0.5">الاسم الكامل</p>
+<p class="text-body-md font-body-md text-on-surface font-medium">يوسف أحمد محمود</p>
+</div>
+<div>
+<p class="text-label-md font-label-md text-on-surface-variant mb-0.5">كود التلميذ</p>
+<p class="text-body-md font-body-md text-primary tabular-nums">STD-2024-0842</p>
+</div>
+<div>
+<p class="text-label-md font-label-md text-on-surface-variant mb-0.5">المرحلة / الصف</p>
+<p class="text-body-md font-body-md text-on-surface">السادس الابتدائي</p>
+</div>
+<div>
+<p class="text-label-md font-label-md text-on-surface-variant mb-0.5">الفصل</p>
+<p class="text-body-md font-body-md text-on-surface">٦ / ب</p>
+</div>
+<div>
+<p class="text-label-md font-label-md text-on-surface-variant mb-0.5">ولي الأمر</p>
+<p class="text-body-md font-body-md text-on-surface">أحمد محمود علي</p>
+</div>
+<div>
+<p class="text-label-md font-label-md text-on-surface-variant mb-0.5">رقم الهاتف</p>
+<p class="text-body-md font-body-md text-on-surface tabular-nums" dir="ltr">+20 100 452 8910</p>
+</div>
+</div>
+</div>
+<!-- Student Fees Summary Table Card (7 cols) -->
+<div class="lg:col-span-7 bg-surface-container rounded-xl p-6 border-b-4 border-primary-container card-elevated flex flex-col">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="receipt">receipt</span>
+<h3 class="text-title-lg font-title-lg text-on-surface">مدفوعات التلميذ</h3>
+</div>
+<button class="px-3.5 py-1.5 rounded-lg border border-primary-container text-primary hover:bg-primary-container/15 transition-all duration-200 text-label-md font-label-md" onclick="openModal()" type="button">
+              + تسجيل قسط
+            </button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-right border-collapse">
+<thead>
+<tr class="border-b border-outline-variant/40 text-label-md font-label-md text-on-surface-variant">
+<th class="py-3 px-3">رقم الإيصال</th>
+<th class="py-3 px-3">البند</th>
+<th class="py-3 px-3">التاريخ</th>
+<th class="py-3 px-3">المبلغ</th>
+<th class="py-3 px-3">الحالة</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/20 text-body-md font-body-md">
+<tr class="hover:bg-surface-container-high/60 transition-colors">
+<td class="py-3 px-3 text-primary tabular-nums">#INV-1042</td>
+<td class="py-3 px-3 text-on-surface">القسط الدراسي الأول</td>
+<td class="py-3 px-3 text-on-surface-variant tabular-nums">٢٠٢٤/٠٩/١٥</td>
+<td class="py-3 px-3 text-on-surface tabular-nums">٨,٥٠٠ ج.م</td>
+<td class="py-3 px-3">
+<span class="px-2.5 py-1 rounded-lg bg-primary-container/20 text-primary text-label-sm font-label-sm">مسدد</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high/60 transition-colors">
+<td class="py-3 px-3 text-primary tabular-nums">#INV-1198</td>
+<td class="py-3 px-3 text-on-surface">رسوم الكتب والأنشطة</td>
+<td class="py-3 px-3 text-on-surface-variant tabular-nums">٢٠٢٤/١٠/٠٢</td>
+<td class="py-3 px-3 text-on-surface tabular-nums">٢,٢٠٠ ج.م</td>
+<td class="py-3 px-3">
+<span class="px-2.5 py-1 rounded-lg bg-primary-container/20 text-primary text-label-sm font-label-sm">مسدد</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high/60 transition-colors">
+<td class="py-3 px-3 text-primary tabular-nums">#INV-1405</td>
+<td class="py-3 px-3 text-on-surface">القسط الدراسي الثاني</td>
+<td class="py-3 px-3 text-on-surface-variant tabular-nums">٢٠٢٥/٠٢/٠١</td>
+<td class="py-3 px-3 text-on-surface tabular-nums">٨,٥٠٠ ج.م</td>
+<td class="py-3 px-3">
+<span class="px-2.5 py-1 rounded-lg bg-error-container/50 text-error text-label-sm font-label-sm">مستحق</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- 4. Dark Navy Modal Dialog Preview -->
+<div aria-labelledby="modal-title" aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-surface-container-lowest/75 backdrop-blur-sm" id="payment-modal" role="dialog">
+<div class="bg-surface-container w-full max-w-lg rounded-xl border-b-4 border-primary-container card-elevated overflow-hidden">
+<!-- Modal Header -->
+<div class="flex items-center justify-between px-6 py-4 bg-surface-container-high/50 border-b border-outline-variant/30">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary" data-icon="add_card">add_card</span>
+<h3 class="text-title-lg font-title-lg text-on-surface" id="modal-title">إضافة دفعة جديدة</h3>
+</div>
+<button aria-label="إغلاق" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" onclick="closeModal()" type="button">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+<!-- Modal Body -->
+<form class="p-6 space-y-4" onsubmit="event.preventDefault(); closeModal();">
+<div>
+<label class="block text-label-lg font-label-lg text-on-surface-variant mb-1.5">اسم التلميذ</label>
+<input class="w-full rounded-xl bg-surface-container-low border border-outline-variant/50 text-on-surface px-4 py-2.5 text-body-md font-body-md focus:border-primary-container focus:ring-0" readonly="" type="text" value="يوسف أحمد محمود (٦ / ب)"/>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block text-label-lg font-label-lg text-on-surface-variant mb-1.5">البند المالي</label>
+<select class="w-full rounded-xl bg-surface-container-low border border-outline-variant/50 text-on-surface px-4 py-2.5 text-body-md font-body-md focus:border-primary-container focus:ring-0">
+<option>القسط الدراسي الثاني</option>
+<option>رسوم الباص المدرسي</option>
+<option>رسوم الأنشطة</option>
+</select>
+</div>
+<div>
+<label class="block text-label-lg font-label-lg text-on-surface-variant mb-1.5">المبلغ (ج.م)</label>
+<input class="w-full rounded-xl bg-surface-container-low border border-outline-variant/50 text-on-surface px-4 py-2.5 text-body-md font-body-md tabular-nums focus:border-primary-container focus:ring-0" placeholder="٨٥٠٠" type="number" value="8500"/>
+</div>
+</div>
+<div>
+<label class="block text-label-lg font-label-lg text-on-surface-variant mb-1.5">طريقة الدفع</label>
+<div class="grid grid-cols-2 gap-3">
+<label class="flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-low border border-primary-container cursor-pointer">
+<input checked="" class="text-primary-container focus:ring-0 bg-surface-container border-primary-container" name="payment_method" type="radio"/>
+<span class="text-body-md font-body-md text-on-surface">نقدي (الخزينة)</span>
+</label>
+<label class="flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-low border border-outline-variant/50 cursor-pointer hover:border-primary-container/60">
+<input class="text-primary-container focus:ring-0 bg-surface-container border-primary-container" name="payment_method" type="radio"/>
+<span class="text-body-md font-body-md text-on-surface">تحويل بنكي</span>
+</label>
+</div>
+</div>
+<!-- Modal Footer Actions -->
+<div class="flex items-center justify-end gap-3 pt-4 border-t border-outline-variant/30">
+<button class="px-5 py-2.5 rounded-xl border border-primary-container text-primary hover:bg-primary-container/15 transition-all duration-200 text-label-lg font-label-lg" onclick="closeModal()" type="button">
+            إلغاء
+          </button>
+<button class="px-6 py-2.5 rounded-xl bg-primary-container text-on-primary-container hover:bg-primary transition-all duration-200 text-label-lg font-label-lg" type="submit">
+            حفظ الدفعة
+          </button>
+</div>
+</form>
+</div>
+</div>
+<script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('side-nav');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.toggle('translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function openModal() {
+      document.getElementById('payment-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('payment-modal').classList.add('hidden');
+    }
+  </script>
+</body></html>

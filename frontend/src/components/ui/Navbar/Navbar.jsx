@@ -1,19 +1,25 @@
-import styles from './styles.module.css'
-import {IconButton} from "@mui/material";
+import styles from './styles.module.css';
 import MenuIcon from '@mui/icons-material/Menu';
 import ProfileMenu from "@ui/ProfileMenu/ProfileMenu.jsx";
-import AccountCircleIcon from "@mui/icons-material/AccountCircle";
-import {useOutletContext} from "react-router";
+import {Link} from "react-router-dom";
 
 export default function Navbar({handleMenuClick}) {
-
-
     return (
         <header className={styles.navbar}>
-            <IconButton sx={{"&:hover":{backgroundColor:"rgba(0,0,0,0.2)"}}} onClick={handleMenuClick}><MenuIcon className={styles.menuIcon}/></IconButton>
-            <img src="/logo.svg" alt="logo"/>
+            <button
+                type="button"
+                className={styles.menuButton}
+                onClick={handleMenuClick}
+                aria-label="تبديل القائمة الجانبية"
+            >
+                <MenuIcon className={styles.menuIcon}/>
+            </button>
+
+            <Link to="/" className={styles.logoFrame} aria-label="الصفحة الرئيسية">
+                <img src="/logo.svg" alt="شعار مدرسة التربية الحديثة الخاصة"/>
+            </Link>
+
             <ProfileMenu/>
         </header>
     );
 }
-

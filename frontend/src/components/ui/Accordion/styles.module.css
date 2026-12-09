@@ -1,53 +1,133 @@
+/* Default variant (e.g. PermissionSelector) */
 .customAccordion {
-    background-color: transparent !important;
+    background-color: rgba(255, 255, 255, 0.03) !important;
     color: var(--primary-text-color) !important;
-    border-bottom: 2px solid var(--secondary-color);
-    border-radius: 0 !important;
-    transition: transform .3s ease-in-out;
+    border: 1px solid rgb(from var(--secondary-color) r g b / 0.3);
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    overflow: hidden;
+}
+
+.accordionSummary {
+    font-weight: 600;
+    font-size: 15px;
+    min-height: 46px !important;
+    padding-inline: 14px !important;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .accordionSummary:hover {
-    background-color: rgba(255, 255, 255, .2)
+    background-color: rgba(255, 255, 255, 0.07);
 }
-.accordionSummary{
-    font-weight: bold;
-    font-size: 16px;
+
+.accordionSummary :global(.MuiAccordionSummary-content) {
+    margin: 10px 0 !important;
+    min-width: 0;
 }
+
+.headerLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.headerIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: inherit;
+}
+
+.headerIcon :global(.MuiSvgIcon-root) {
+    font-size: 20px !important;
+}
+
+.headerText {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.expandIcon {
+    color: rgb(from var(--primary-text-color) r g b / 0.65);
+    font-size: 20px !important;
+    transition: color 0.2s ease;
+}
+
 .accordionContent {
     display: flex;
     flex-direction: column;
-    background-color: rgba(0,0,0,.4);
+    background-color: rgba(0, 0, 0, 0.18);
 }
 
-.nestedAccordion {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+/* Sidebar variant (Stitch navigation items) */
+.sidebarAccordion {
+    background-color: transparent !important;
+    border: none !important;
+    border-radius: 10px !important;
+    overflow: visible;
 }
 
-.nestedAccordion:last-child {
-    border-bottom: none;
+.sidebarAccordion > .accordionSummary {
+    min-height: 42px !important;
+    padding: 0 12px !important;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: rgb(from var(--primary-text-color) r g b / 0.78);
 }
 
-.nestedSummary {
-    padding-right: 26px !important;
-    font-size: 15px;
+.sidebarAccordion > .accordionSummary:hover {
+    background-color: #222943;
+    color: var(--primary-text-color);
 }
 
-.nestedContent a {
-    padding-right: 44px;
+.sidebarAccordion > .accordionSummary:hover .expandIcon {
+    color: var(--primary-text-color);
 }
 
-@media (max-width: 768px) {
-    .accordionSummary {
-        font-size: 14px;
-    }
+.sidebarAccordion.activeAccordion > .accordionSummary,
+.sidebarAccordion > :global(.MuiAccordionSummary-root.Mui-expanded) {
+    background-color: #222943;
+    color: var(--ternary-text-color);
+    font-weight: 600;
+}
 
-    .nestedSummary {
-        font-size: 13px;
-        padding-right: 16px !important;
-    }
+.sidebarAccordion.activeAccordion > .accordionSummary .expandIcon,
+.sidebarAccordion > :global(.MuiAccordionSummary-root.Mui-expanded) .expandIcon {
+    color: var(--ternary-text-color);
+}
 
-    .nestedContent a {
-        padding-right: 32px;
-        font-size: 14px;
-    }
+.sidebarAccordion > :global(.MuiCollapse-root) .accordionContent {
+    background-color: transparent;
+    gap: 2px;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    margin-inline-start: 21px;
+    padding-inline-start: 14px;
+    padding-inline-end: 4px;
+    padding-block: 2px;
+    border-inline-start: 1.5px solid rgb(from var(--secondary-color) r g b / 0.28);
+}
+
+/* Nested sidebar accordions (e.g. الكونترول sub-panels) */
+.sidebarAccordion.nestedAccordion > .nestedSummary {
+    min-height: 38px !important;
+    padding: 0 10px !important;
+    font-size: 13.5px;
+}
+
+.sidebarAccordion.nestedAccordion .headerLabel {
+    gap: 10px;
+}
+
+.sidebarAccordion.nestedAccordion .headerIcon :global(.MuiSvgIcon-root) {
+    font-size: 18px !important;
+}
+
+.sidebarAccordion.nestedAccordion > :global(.MuiCollapse-root) .nestedContent {
+    margin-inline-start: 18px;
+    padding-inline-start: 12px;
 }

@@ -37,17 +37,18 @@ export default function TableToolbar({
             onChange={handlePerPageChange}
             disabled={disabled}
             sx={{
-                color: 'white',
+                color: 'var(--primary-text-color)',
+                height: '42px',
                 borderRadius: '10px',
-                '.MuiOutlinedInput-notchedOutline': {borderColor: 'var(--secondary-color)', borderWidth: "2px"},
+                backgroundColor: 'var(--surface-input)',
+                '.MuiOutlinedInput-notchedOutline': { borderColor: 'var(--border-input)', borderWidth: '1px' },
+                '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'var(--secondary-color)' },
                 '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    borderColor: 'white',
+                    borderColor: 'var(--secondary-color)',
+                    borderWidth: '1px',
                 },
-                '&:hover .MuiOutlinedInput-notchedOutline': {borderColor: 'white'},
-                '.MuiSvgIcon-root': {color: 'white'},
-                '.MuiSelect-select': {padding: '8.5px 14px'},
-
-                backgroundColor: 'rgba(255,255,255,0.1)'
+                '.MuiSvgIcon-root': { color: 'var(--ternary-text-color)' },
+                '.MuiSelect-select': { padding: '8.5px 14px', fontSize: '14px' },
             }}
         >
             {PER_PAGE_OPTIONS.map((option) => (
