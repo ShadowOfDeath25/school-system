@@ -696,7 +696,7 @@ export default function SubjectPicker({grade, title, config = {}, language}) {
                                 {userCanEdit && (
                                     <td className={styles.cell}>
                                         <IconButton onClick={() => setEditor({mode: 'edit', subject})}>
-                                            <EditIcon sx={{color: 'var(--color-focus)'}}/>
+                                            <EditIcon sx={{color: 'var(--ternary-text-color)'}}/>
                                         </IconButton>
                                     </td>
                                 )}

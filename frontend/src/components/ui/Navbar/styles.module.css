@@ -1,34 +1,95 @@
 .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     background-color: var(--primary-color);
+    height: 80px;
     min-height: 80px;
     width: 100%;
-    border-bottom: 3px solid var(--secondary-color);
+    border-bottom: 4px solid var(--secondary-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
     display: flex;
     justify-content: space-between;
     align-items: center;
     color: var(--primary-text-color);
-    padding-inline: 1vw;
-    position: relative;
+    padding-inline: 24px;
 }
-.navbar :global(img){
-    height: 64px;
-    width: 64px;
+
+.menuButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    border: 1px solid rgb(from var(--secondary-color) r g b / 0.3);
+    background-color: rgba(255, 255, 255, 0.05);
+    color: var(--ternary-text-color);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.menuButton:hover {
+    background-color: #222943;
+    border-color: var(--secondary-color);
+}
+
+.menuButton:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+.menuIcon {
+    color: inherit;
+    font-size: 24px !important;
+}
+
+.logoFrame {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 0;
+    text-decoration: none;
+    transition: transform 0.2s ease, filter 0.2s ease;
 }
-.menuIcon{
-    color: var(--primary-text-color);
 
+.logoFrame:hover {
+    transform: translateX(-50%) scale(1.04);
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+}
+
+.logoFrame:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+.logoFrame img {
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+    display: block;
+}
+
+@media (max-width: 768px) {
+    .navbar {
+        padding-inline: 16px;
+    }
 }
 
 @media (max-width: 480px) {
     .navbar {
+        height: 64px;
         min-height: 64px;
     }
 
-    .navbar :global(img) {
-        height: 48px;
-        width: 48px;
+    .logoFrame img {
+        width: 46px;
+        height: 46px;
     }
 }

@@ -30,6 +30,12 @@ export default function CustomBarChart({ data = [], loading = false }) {
         return getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
     };
 
+    const elevatedSurface = getCssVariable('--surface-elevated') || '#222943';
+    const secondaryColor = getCssVariable('--secondary-color') || '#bfa15c';
+    const goldAccent = getCssVariable('--ternary-text-color') || '#cbab62';
+    const dangerColor = getCssVariable('--color-danger') || '#be434a';
+    const textColor = getCssVariable('--primary-text-color') || '#fefffe';
+
     const formatYAxis = (value) => {
         let formatted = value;
         if (value >= 1000000) formatted = `${(value / 1000000).toFixed(1)}M`;
@@ -43,16 +49,22 @@ export default function CustomBarChart({ data = [], loading = false }) {
             {
                 label: 'ايرادات',
                 data: data.map(item => item.incomes),
-                backgroundColor: '#4caf50',
-                borderColor: '#4caf50',
-                borderWidth: 1
+                backgroundColor: secondaryColor,
+                hoverBackgroundColor: '#e3c37a',
+                borderColor: goldAccent,
+                borderWidth: 1,
+                borderRadius: 6,
+                maxBarThickness: 28
             },
             {
                 label: 'مصروفات',
                 data: data.map(item => item.expenses),
-                backgroundColor: '#f44336',
-                borderColor: '#f44336',
-                borderWidth: 1
+                backgroundColor: dangerColor,
+                hoverBackgroundColor: '#d45a61',
+                borderColor: '#d45a61',
+                borderWidth: 1,
+                borderRadius: 6,
+                maxBarThickness: 28
             }
         ]
     };
@@ -64,8 +76,9 @@ export default function CustomBarChart({ data = [], loading = false }) {
         scales: {
             x: {
                 ticks: {
-                    color: getCssVariable('--primary-text-color'),
+                    color: 'rgba(254, 255, 254, 0.78)',
                     font: {
+                        family: "'readex-pro', sans-serif",
                         size: 13
                     }
                 },
@@ -73,24 +86,25 @@ export default function CustomBarChart({ data = [], loading = false }) {
                     color: "rgba(0,0,0,0)"
                 },
                 border: {
-                    color: getCssVariable('--primary-text-color')
+                    color: 'rgba(254, 255, 254, 0.14)'
                 },
             },
             y: {
                 ticks: {
-                    color: getCssVariable('--primary-text-color'),
+                    color: 'rgba(254, 255, 254, 0.78)',
                     callback: function (value) {
                         return formatYAxis(value);
                     },
                     font: {
+                        family: "'readex-pro', sans-serif",
                         size: 13
                     }
                 },
                 grid: {
-                    color: "rgba(255,255,255,0.1)"
+                    color: 'rgba(254, 255, 254, 0.08)'
                 },
                 border: {
-                    color: getCssVariable('--primary-text-color')
+                    color: 'rgba(254, 255, 254, 0.14)'
                 }
             }
         },
@@ -99,22 +113,32 @@ export default function CustomBarChart({ data = [], loading = false }) {
                 position: 'top',
                 rtl: true,
                 labels: {
-                    color: getCssVariable('--primary-text-color'),
+                    color: textColor,
                     font: {
-                        size: 14
+                        family: "'readex-pro', sans-serif",
+                        size: 13
                     },
-                    padding: 15,
+                    padding: 16,
                     usePointStyle: true,
-                    pointStyle: 'rect'
+                    pointStyle: 'rectRounded'
                 }
             },
             tooltip: {
                 rtl: true,
-                backgroundColor: getCssVariable('--primary-color'),
-                borderColor: 'var(--secondary-color)',
+                backgroundColor: elevatedSurface,
+                borderColor: secondaryColor,
                 borderWidth: 1,
-                titleColor: getCssVariable('--primary-text-color'),
-                bodyColor: getCssVariable('--primary-text-color'),
+                cornerRadius: 10,
+                titleColor: goldAccent,
+                bodyColor: textColor,
+                titleFont: {
+                    family: "'readex-pro', sans-serif",
+                    size: 13
+                },
+                bodyFont: {
+                    family: "'readex-pro', sans-serif",
+                    size: 13
+                },
                 padding: 12,
                 displayColors: true,
                 callbacks: {

@@ -92,7 +92,7 @@ export default function TablePresenter({
                                     e.stopPropagation();
                                     onEditClick(row);
                                 }}>
-                                    <EditIcon sx={{color: "var(--color-focus)"}}/>
+                                    <EditIcon sx={{color: "var(--ternary-text-color)"}}/>
                                 </IconButton>
                             </td>
                         }

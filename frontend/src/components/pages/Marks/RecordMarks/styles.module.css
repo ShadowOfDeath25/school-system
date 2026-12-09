@@ -2,9 +2,10 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 20px;
+    padding: 20px 24px;
     background-color: var(--primary-color);
-    border-top: var(--container-border);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-card);
     box-shadow: var(--container-box-shadow);
     color: var(--primary-text-color);
 }
@@ -32,17 +33,18 @@
 }
 
 .semesterTitle {
-
     padding: 12px 0;
-
     margin-bottom: 0;
+    color: var(--primary-text-color);
 }
 
 .marksTable {
-    border-top: var(--container-border);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-card);
     width: 100%;
     table-layout: fixed;
     border-collapse: collapse;
+    overflow: hidden;
     background-color: var(--primary-color);
     color: var(--primary-text-color);
     box-shadow: var(--container-box-shadow);
@@ -51,15 +53,16 @@
 .marksTable thead {
     position: sticky;
     top: 0;
-    background-color: var(--primary-color);
+    background-color: #161d35;
     z-index: 1;
 }
 
 .marksTable th {
     text-align: center;
     padding: 12px 10px;
-    border-bottom: 2px solid var(--secondary-color);
-    font-weight: 600;
+    color: var(--ternary-text-color);
+    border-bottom: 2px solid rgba(191, 161, 92, 0.45);
+    font-weight: 700;
 }
 
 .marksTable tbody tr {
@@ -160,20 +163,21 @@
     width: 100px;
     padding: 8px 12px;
     border: 2px solid var(--secondary-color);
-    border-radius: 6px;
-    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: var(--control-radius);
+    background-color: var(--surface-input);
     color: var(--primary-text-color);
     font-size: 1rem;
     font-weight: 600;
     direction: ltr;
     text-align: center;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .marksInput:focus {
     outline: none;
-    border-color: var(--color-focus);
-    background-color: rgba(255, 255, 255, 0.15);
+    border-color: var(--secondary-color);
+    background-color: #161f3d;
+    box-shadow: 0 0 0 3px rgb(from var(--secondary-color) r g b / 0.2);
 }
 
 .marksInput::placeholder {
@@ -251,7 +255,8 @@
     justify-content: center;
     height: 200px;
     background-color: var(--primary-color);
-    border-top: var(--container-border);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-card);
     box-shadow: var(--container-box-shadow);
     color: var(--primary-text-color);
 }

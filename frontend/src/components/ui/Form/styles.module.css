@@ -2,35 +2,101 @@
     width: 100%;
     min-height: 100px;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem 5%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
     box-sizing: border-box;
-    flex-wrap: wrap;
-    margin-bottom: 30px;
-
+    margin-bottom: 24px;
 }
-.formSection{
+
+.formSection {
     width: 100%;
     color: var(--primary-text-color);
     padding-bottom: 20px;
 }
-.formSection:not(:first-of-type){
-    border-top: 2px solid var(--secondary-color);
-    & .sectionTitle{
-        margin-top: 20px;
-    }
-}
-.formTitle {
-    color: var(--primary-text-color);
-    align-self: flex-start;
-    font-size: 1.5rem;
-    margin-bottom: 20px;
-}
-.sectionTitle{
-    font-size: 1.5rem;
-    margin-bottom: 20px;
+
+.formSection:not(:first-of-type) {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 22px;
+    margin-top: 4px;
 }
 
+.formTitle,
+.sectionTitle {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ternary-text-color);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.formTitle {
+    align-self: flex-start;
+    padding-bottom: 12px;
+    width: 100%;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.formTitle::before,
+.sectionTitle::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--secondary-color);
+}
+
+.fileField {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.fileLabel {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: rgb(from var(--primary-text-color) r g b / 0.88);
+}
+
+.fileInput {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: var(--control-radius);
+    border: 1px dashed var(--border-input);
+    background-color: var(--surface-input);
+    color: var(--primary-text-color);
+    font-size: 13.5px;
+    cursor: pointer;
+
+    &::file-selector-button {
+        margin-inline-end: 12px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--secondary-color);
+        background-color: rgb(from var(--secondary-color) r g b / 0.16);
+        color: var(--ternary-text-color);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+    &::file-selector-button:hover {
+        background-color: rgb(from var(--secondary-color) r g b / 0.28);
+    }
+}
+
+.filePreview {
+    width: 70px;
+    height: 89px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--secondary-color);
+    margin-top: 4px;
+}
 
 .modalForm {
     display: flex;
@@ -43,8 +109,7 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    gap: 30px;
-
+    gap: 18px;
 }
 
 .modalForm .inputWrapper {
@@ -54,27 +119,34 @@
 .form {
     box-shadow: var(--container-box-shadow);
     display: flex;
-    padding: 20px;
+    padding: 24px;
     background-color: var(--primary-color);
-    border-top: var(--container-border);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-card);
     flex-direction: column;
     align-items: center;
 }
 
-
 .form button[type=submit] {
-    font-size: 16px;
-    border-radius: 10px;
-    width: clamp(100px, 10vw, 200px);
-    padding: 10px;
+    font-size: 15.5px;
+    font-weight: 600;
+    border-radius: var(--control-radius);
+    min-width: 180px;
+    min-height: 44px;
+    padding: 10px 28px;
     background-color: var(--btn-primary-bg);
     border: 1px solid transparent;
     color: var(--btn-primary-text);
     cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.15s ease;
 
-    &:hover {
+    &:hover:not(:disabled) {
         background-color: var(--btn-primary-hover-bg);
         color: var(--btn-primary-text);
+    }
+
+    &:active:not(:disabled) {
+        transform: scale(0.985);
     }
 
     &:disabled {
@@ -86,18 +158,18 @@
 
 @media (max-width: 1024px) {
     .formInputs {
-        gap: 1.5rem 3%;
+        gap: 16px 20px;
     }
 }
 
 @media (max-width: 768px) {
     .formInputs {
         grid-template-columns: minmax(0, 1fr);
-        gap: 1.25rem;
+        gap: 14px;
     }
 
     .form {
-        padding: 12px;
+        padding: 16px;
     }
 
     .form button[type=submit] {
@@ -107,10 +179,10 @@
 
     .formTitle,
     .sectionTitle {
-        font-size: 1.25rem;
+        font-size: 1.05rem;
     }
 
     .modalInputs {
-        gap: 10px;
+        gap: 14px;
     }
 }

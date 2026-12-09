@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+
+<html class="dark" dir="rtl" lang="ar"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>قائمة التلاميذ - نظام إدارة مدرسة التربية الحديثة الخاصة</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#ff7c7f",
+            "error-container": "#93000a",
+            "on-tertiary-fixed-variant": "#891b27",
+            "on-secondary-fixed": "#0f1a3a",
+            "surface-bright": "#313853",
+            "on-primary-container": "#4b3800",
+            "on-tertiary-fixed": "#410008",
+            "surface-container-highest": "#2d334e",
+            "on-secondary-container": "#aab4dc",
+            "primary-fixed-dim": "#e3c37a",
+            "secondary-fixed-dim": "#bbc5ee",
+            "on-primary-fixed": "#251a00",
+            "surface-variant": "#2d334e",
+            "surface-container-low": "#131a34",
+            "tertiary-fixed-dim": "#ffb3b2",
+            "primary-fixed": "#ffdf99",
+            "surface": "#0a122b",
+            "on-secondary": "#252f50",
+            "tertiary": "#ffb3b2",
+            "error": "#ffb4ab",
+            "tertiary-fixed": "#ffdad9",
+            "on-surface-variant": "#d0c5b4",
+            "on-error-container": "#ffdad6",
+            "on-tertiary": "#680014",
+            "inverse-primary": "#735b1d",
+            "background": "#0a122b",
+            "on-error": "#690005",
+            "primary": "#e3c37a",
+            "outline-variant": "#4d4639",
+            "surface-tint": "#e3c37a",
+            "outline": "#999080",
+            "surface-container-lowest": "#050c26",
+            "on-surface": "#dce1ff",
+            "surface-dim": "#0a122b",
+            "secondary-fixed": "#dbe1ff",
+            "on-primary-fixed-variant": "#594405",
+            "surface-container-high": "#222943",
+            "inverse-surface": "#dce1ff",
+            "secondary-container": "#3b4568",
+            "on-background": "#dce1ff",
+            "on-primary": "#3f2e00",
+            "on-secondary-fixed-variant": "#3b4568",
+            "inverse-on-surface": "#282f4a",
+            "secondary": "#bbc5ee",
+            "primary-container": "#bfa15c",
+            "surface-container": "#171e38",
+            "on-tertiary-container": "#770c1c"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.25rem",
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "label-md": ["Readex Pro"],
+            "title-lg": ["Readex Pro"],
+            "headline-sm": ["Readex Pro"],
+            "headline-lg": ["Readex Pro"],
+            "label-lg": ["Readex Pro"],
+            "body-sm": ["Readex Pro"],
+            "body-lg": ["Readex Pro"],
+            "headline-lg-mobile": ["Readex Pro"],
+            "headline-md": ["Readex Pro"],
+            "title-md": ["Readex Pro"],
+            "body-md": ["Readex Pro"],
+            "label-sm": ["Readex Pro"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-sm": ["22px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "headline-lg": ["36px", { "lineHeight": "48px", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "38px", "fontWeight": "700" }],
+            "headline-md": ["28px", { "lineHeight": "38px", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Readex Pro', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen antialiased selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- Mobile Sidebar Backdrop -->
+<div class="fixed inset-0 bg-surface-container-lowest/70 backdrop-blur-sm z-30 hidden lg:hidden" id="sidebar-backdrop" onclick="toggleSidebar()"></div>
+<!-- SideNavBar (RTL Right-Docked) -->
+<aside class="fixed right-0 top-0 h-full w-[260px] flex flex-col p-4 z-40 bg-surface-container dark:bg-surface-container border-l-4 border-primary-container dark:border-primary-container shadow-md dark:shadow-md transition-transform duration-300 translate-x-full lg:translate-x-0" id="side-nav">
+<!-- School Brand Header -->
+<div class="flex items-center gap-3 px-2 py-4 mb-6 border-b border-outline-variant/30">
+<div class="w-11 h-11 rounded-full overflow-hidden border-2 border-primary-container shrink-0 bg-surface-container-low">
+<img alt="شعار مدرسة التربية الحديثة الخاصة" class="w-full h-full object-cover" data-alt="A dignified, institutional circular emblem for a modern private academy, featuring an intricate gold crest with an open book and laurel wreath set against a deep navy blue background. The lighting is soft and refined, highlighting the metallic gold finish on the dark navy surface for a prestigious dark-mode UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCX7HDejRryyZuN7CCB2bgaaj9b_KPnXwHephymqMfI1XafvJ53Su4xlUdrHzyBHUzjqnQBjdWG6T-nzICMa1GVLMWwQ-OjWnmfZ3dLDDqr6SV99xXQswsPUdGDM8owtSX_-z0R_HrPBAAsYTjAHfTw2TDRKcwV43jiW4RFvj8ZBV2wH0Y57AvonRNtTqeaMXJLgwtmiAoZ1wwSPJ_9INevdqUQoG_7GE2l3R7T2WQr4Y0VNrqClKgfdUJqUUsJ1tg"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-lg text-title-lg text-primary dark:text-primary truncate">التربية الحديثة</span>
+<span class="font-label-md text-label-md text-on-surface-variant truncate">نظام إدارة المدرسة</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="flex-1 flex flex-col gap-1.5 overflow-y-auto">
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-200 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="dashboard">dashboard</span>
+<span>لوحة التحكم</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg bg-surface-container-high text-primary dark:text-primary font-bold border-r-4 border-primary-container transition-all duration-200 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="school" data-weight="fill" style="font-variation-settings: 'FILL' 1;">school</span>
+<span>التلاميذ</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-200 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="class">class</span>
+<span>الفصول</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-200 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span>الحسابات</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-200 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="fact_check">fact_check</span>
+<span>الكنترول</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-3 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-200 font-label-lg text-label-lg" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="group">group</span>
+<span>المستخدمين</span>
+</a>
+</nav>
+<!-- Sidebar Footer -->
+<div class="pt-4 mt-4 border-t border-outline-variant/30">
+<div class="px-3 py-2 rounded-lg bg-surface-container-low flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant">العام الدراسي</span>
+<span class="font-label-md text-label-md text-primary">2024 - 2025</span>
+</div>
+</div>
+</aside>
+<!-- Main Layout Wrapper -->
+<div class="lg:pr-[260px] flex flex-col min-h-screen transition-all duration-300">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-20 bg-surface-container dark:bg-surface-container border-b-4 border-primary-container dark:border-primary-container shadow-md dark:shadow-md flex justify-between items-center w-full h-20 px-6">
+<!-- Right: Sidebar Toggle -->
+<div class="flex items-center gap-3">
+<button aria-label="تبديل القائمة الجانبية" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all duration-200" onclick="toggleSidebar()" type="button">
+<span class="material-symbols-outlined text-[24px]" data-icon="menu">menu</span>
+</button>
+</div>
+<!-- Center: Circular School Logo Only -->
+<div class="flex items-center justify-center">
+<div class="w-12 h-12 rounded-full overflow-hidden border-2 border-primary-container shadow-md bg-surface-container-low">
+<img alt="شعار مدرسة التربية الحديثة الخاصة" class="w-full h-full object-cover" data-alt="A dignified, institutional circular emblem for a modern private academy, featuring an intricate gold crest with an open book and laurel wreath set against a deep navy blue background. The lighting is soft and refined, highlighting the metallic gold finish on the dark navy surface for a prestigious dark-mode UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7S4XsCOmwSxAwOJAR48v0t7ioeyzZ62FJigH_4n08WVAW71msz3mpo3Q8r7FIwV6RWPP8yAjNbgf1G0FoZXMEMGdaNyfHphtdoT52Psc-uwR6tM--4YQ_JNER4-KNoUmq2_Z64h1Nuu4RRZpg2mpMf0sqGZH6nV7ZXPU1fGfFfLkMvL-Hc4mUfDnIw0KRORaGXoNRBVlHtDe_SJ8849PqDTBfOABmFzKawD2uLiHtcLiI4f4rqhTL_ic-Evd06DY"/>
+</div>
+</div>
+<!-- Left: User Profile -->
+<div class="flex items-center gap-3">
+<div class="hidden sm:flex flex-col items-end">
+<span class="font-label-lg text-label-lg text-on-surface">أ. محمد المنصور</span>
+<span class="font-label-sm text-label-sm text-primary">مدير النظام</span>
+</div>
+<button class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary-container/80 hover:border-primary transition-all duration-200" type="button">
+<img alt="صورة الملف الشخصي" class="w-full h-full object-cover" data-alt="A professional studio portrait of a Middle Eastern male school administrator in his forties wearing a tailored dark navy suit and subtle gold tie. The lighting is warm and balanced against a dark navy studio backdrop, conveying authority, dignity, and institutional trust." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAI4RUkDm-65C_HEeVHmwhJ1bfDywQqm0HYyX8T94n_oXlPapjhPt230o7lmkQk-M9w5yHksOV2RbdyBfhwMjJgCGzIcJ5A89rQckFgS9K3DJgLDLs5BYRCP0rOnhbVn9lsufOFj7w5ZvHKsaLdCKjkuHSiaqanNhCrzOEMkFbx7OfPyAKBz7TnzOumWoL0XOe2k-JK6xqzYFCAh5f25VPR0RMm48BJoYvJI2PNDs9p6NOss5awpg6QKnPeg7Vl36U"/>
+</button>
+</div>
+</header>
+<!-- Workspace Content -->
+<main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-6">
+<!-- 1. Page Header & Breadcrumbs -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<span class="w-1.5 h-8 rounded-full bg-primary-container inline-block"></span>
+<h1 class="font-headline-md text-headline-md text-on-surface">التلاميذ</h1>
+</div>
+<nav aria-label="مسار التنقل" class="flex items-center gap-2 font-label-md text-label-md">
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">لوحة التحكم</a>
+<span class="text-outline">/</span>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">التلاميذ</a>
+<span class="text-outline">/</span>
+<span class="text-on-surface">قائمة التلاميذ</span>
+</nav>
+</div>
+<!-- 2. Filter Card: خيارات العرض -->
+<section class="bg-surface-container rounded-xl shadow-md border-b-4 border-primary-container p-5 sm:p-6">
+<div class="flex items-center gap-2 mb-5">
+<span class="material-symbols-outlined text-primary text-[20px]" data-icon="tune">tune</span>
+<h2 class="font-title-lg text-title-lg text-on-surface">خيارات العرض</h2>
+</div>
+<form class="grid grid-cols-1 md:grid-cols-3 gap-4" id="filter-form">
+<!-- العام الدراسي -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant" for="academic-year">العام الدراسي</label>
+<select class="w-full bg-surface-container-low text-on-surface border border-outline-variant rounded-lg px-3.5 py-2.5 font-body-md text-body-md focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-colors" id="academic-year">
+<option value="2024-2025">2024 - 2025</option>
+<option value="2023-2024">2023 - 2024</option>
+<option value="2022-2023">2022 - 2023</option>
+</select>
+</div>
+<!-- المرحلة -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant" for="stage-select">المرحلة</label>
+<select class="w-full bg-surface-container-low text-on-surface border border-outline-variant rounded-lg px-3.5 py-2.5 font-body-md text-body-md focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-colors" id="stage-select">
+<option value="">جميع المراحل</option>
+<option value="الابتدائية">المرحلة الابتدائية</option>
+<option value="الإعدادية">المرحلة الإعدادية</option>
+<option value="الثانوية">المرحلة الثانوية</option>
+</select>
+</div>
+<!-- الصف -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant" for="grade-select">الصف</label>
+<select class="w-full bg-surface-container-low text-on-surface border border-outline-variant rounded-lg px-3.5 py-2.5 font-body-md text-body-md focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-colors" id="grade-select">
+<option value="">جميع الصفوف</option>
+<option value="الأول">الصف الأول</option>
+<option value="الثاني">الصف الثاني</option>
+<option value="الثالث">الصف الثالث</option>
+<option value="الرابع">الصف الرابع</option>
+<option value="الخامس">الصف الخامس</option>
+<option value="السادس">الصف السادس</option>
+</select>
+</div>
+<!-- الفصل -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant" for="class-select">الفصل</label>
+<select class="w-full bg-surface-container-low text-on-surface border border-outline-variant rounded-lg px-3.5 py-2.5 font-body-md text-body-md focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-colors" id="class-select">
+<option value="">جميع الفصول</option>
+<option value="أ">فصل أ</option>
+<option value="ب">فصل ب</option>
+<option value="ج">فصل ج</option>
+</select>
+</div>
+<!-- Action Buttons -->
+<div class="md:col-span-2 flex flex-wrap items-end justify-end gap-3 pt-2">
+<button class="px-5 py-2.5 rounded-lg border border-primary-container text-primary hover:bg-primary-container/15 transition-all duration-200 font-label-lg text-label-lg flex items-center gap-2" onclick="resetFilters()" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="restart_alt">restart_alt</span>
+<span>إعادة تعيين</span>
+</button>
+<button class="px-6 py-2.5 rounded-lg bg-primary-container text-on-primary-fixed hover:bg-primary transition-all duration-200 font-label-lg text-label-lg flex items-center gap-2 shadow-sm" onclick="applyFilters()" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="filter_list">filter_list</span>
+<span>عرض</span>
+</button>
+</div>
+</form>
+</section>
+<!-- 3. Data Table Card -->
+<section class="bg-surface-container rounded-xl shadow-md border-b-4 border-primary-container overflow-hidden flex flex-col">
+<!-- Top Toolbar -->
+<div class="p-5 sm:p-6 border-b border-outline-variant/30 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+<!-- Right: Search Input -->
+<div class="relative w-full sm:w-80">
+<span class="material-symbols-outlined absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px] pointer-events-none" data-icon="search">search</span>
+<input class="w-full bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/60 border border-outline-variant rounded-lg pr-11 pl-4 py-2.5 font-body-md text-body-md focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-colors" id="student-search" oninput="applyFilters()" placeholder="بحث عن تلميذ..." type="text"/>
+</div>
+<!-- Left: Per-page Dropdown -->
+<div class="flex items-center gap-2 self-end sm:self-auto">
+<select class="bg-surface-container-low text-on-surface border border-outline-variant rounded-lg px-3.5 py-2.5 font-label-md text-label-md focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none transition-colors" id="per-page">
+<option selected="" value="10">عرض 10 صفوف</option>
+<option value="25">عرض 25 صف</option>
+<option value="50">عرض 50 صف</option>
+</select>
+</div>
+</div>
+<!-- Responsive Table Container -->
+<div class="overflow-x-auto max-h-[540px]">
+<table class="w-full text-right border-collapse">
+<thead class="sticky top-0 z-10 bg-surface-container-low border-b border-outline-variant/40">
+<tr>
+<th class="py-4 px-5 font-label-lg text-label-lg text-primary-container whitespace-nowrap">الرقم التعريفي</th>
+<th class="py-4 px-5 font-label-lg text-label-lg text-primary-container whitespace-nowrap">اسم التلميذ</th>
+<th class="py-4 px-5 font-label-lg text-label-lg text-primary-container whitespace-nowrap">المرحلة</th>
+<th class="py-4 px-5 font-label-lg text-label-lg text-primary-container whitespace-nowrap">الصف</th>
+<th class="py-4 px-5 font-label-lg text-label-lg text-primary-container whitespace-nowrap">الفصل</th>
+<th class="py-4 px-5 font-label-lg text-label-lg text-primary-container whitespace-nowrap">ولي الأمر</th>
+<th class="py-4 px-5 font-label-lg text-label-lg text-primary-container whitespace-nowrap">رقم الهاتف</th>
+<th class="py-4 px-5 font-label-lg text-label-lg text-primary-container text-center whitespace-nowrap">الإجراءات</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/20 font-body-md text-body-md" id="students-tbody">
+<tr class="hover:bg-surface-container-high transition-colors duration-150" data-class="أ" data-grade="السادس" data-stage="الابتدائية">
+<td class="py-4 px-5 text-primary font-label-lg">STU-2025-0101</td>
+<td class="py-4 px-5 text-on-surface font-medium whitespace-nowrap">يوسف أحمد عبد الرحمن</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap">الابتدائية</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap">السادس</td>
+<td class="py-4 px-5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg bg-primary-container/15 text-primary font-label-md text-label-md">أ</span></td>
+<td class="py-4 px-5 text-on-surface whitespace-nowrap">أحمد عبد الرحمن السيد</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap" dir="ltr">01024589312</td>
+<td class="py-4 px-5 whitespace-nowrap">
+<div class="flex items-center justify-center gap-2">
+<button class="p-1.5 rounded-lg text-primary hover:bg-primary-container/15 transition-colors" title="تعديل" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="edit">edit</span>
+</button>
+<button class="p-1.5 rounded-lg text-error hover:bg-error-container/30 transition-colors" title="حذف" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150" data-class="ب" data-grade="الثاني" data-stage="الإعدادية">
+<td class="py-4 px-5 text-primary font-label-lg">STU-2025-0102</td>
+<td class="py-4 px-5 text-on-surface font-medium whitespace-nowrap">مريم خالد مصطفى</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap">الإعدادية</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap">الثاني</td>
+<td class="py-4 px-5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg bg-primary-container/15 text-primary font-label-md text-label-md">ب</span></td>
+<td class="py-4 px-5 text-on-surface whitespace-nowrap">خالد مصطفى إبراهيم</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap" dir="ltr">01148920341</td>
+<td class="py-4 px-5 whitespace-nowrap">
+<div class="flex items-center justify-center gap-2">
+<button class="p-1.5 rounded-lg text-primary hover:bg-primary-container/15 transition-colors" title="تعديل" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="edit">edit</span>
+</button>
+<button class="p-1.5 rounded-lg text-error hover:bg-error-container/30 transition-colors" title="حذف" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150" data-class="أ" data-grade="الأول" data-stage="الثانوية">
+<td class="py-4 px-5 text-primary font-label-lg">STU-2025-0103</td>
+<td class="py-4 px-5 text-on-surface font-medium whitespace-nowrap">عمر طارق حسن</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap">الثانوية</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap">الأول</td>
+<td class="py-4 px-5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg bg-primary-container/15 text-primary font-label-md text-label-md">أ</span></td>
+<td class="py-4 px-5 text-on-surface whitespace-nowrap">طارق حسن محمود</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap" dir="ltr">01273645109</td>
+<td class="py-4 px-5 whitespace-nowrap">
+<div class="flex items-center justify-center gap-2">
+<button class="p-1.5 rounded-lg text-primary hover:bg-primary-container/15 transition-colors" title="تعديل" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="edit">edit</span>
+</button>
+<button class="p-1.5 rounded-lg text-error hover:bg-error-container/30 transition-colors" title="حذف" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150" data-class="ج" data-grade="الرابع" data-stage="الابتدائية">
+<td class="py-4 px-5 text-primary font-label-lg">STU-2025-0104</td>
+<td class="py-4 px-5 text-on-surface font-medium whitespace-nowrap">سارة محمود علي</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap">الابتدائية</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap">الرابع</td>
+<td class="py-4 px-5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg bg-primary-container/15 text-primary font-label-md text-label-md">ج</span></td>
+<td class="py-4 px-5 text-on-surface whitespace-nowrap">محمود علي سليمان</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap" dir="ltr">01098234156</td>
+<td class="py-4 px-5 whitespace-nowrap">
+<div class="flex items-center justify-center gap-2">
+<button class="p-1.5 rounded-lg text-primary hover:bg-primary-container/15 transition-colors" title="تعديل" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="edit">edit</span>
+</button>
+<button class="p-1.5 rounded-lg text-error hover:bg-error-container/30 transition-colors" title="حذف" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150" data-class="أ" data-grade="الثالث" data-stage="الإعدادية">
+<td class="py-4 px-5 text-primary font-label-lg">STU-2025-0105</td>
+<td class="py-4 px-5 text-on-surface font-medium whitespace-nowrap">حمزة ياسر فؤاد</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap">الإعدادية</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap">الثالث</td>
+<td class="py-4 px-5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg bg-primary-container/15 text-primary font-label-md text-label-md">أ</span></td>
+<td class="py-4 px-5 text-on-surface whitespace-nowrap">ياسر فؤاد عبد الله</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap" dir="ltr">01552349871</td>
+<td class="py-4 px-5 whitespace-nowrap">
+<div class="flex items-center justify-center gap-2">
+<button class="p-1.5 rounded-lg text-primary hover:bg-primary-container/15 transition-colors" title="تعديل" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="edit">edit</span>
+</button>
+<button class="p-1.5 rounded-lg text-error hover:bg-error-container/30 transition-colors" title="حذف" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150" data-class="ب" data-grade="الثاني" data-stage="الثانوية">
+<td class="py-4 px-5 text-primary font-label-lg">STU-2025-0106</td>
+<td class="py-4 px-5 text-on-surface font-medium whitespace-nowrap">نور الهدى سامي</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap">الثانوية</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap">الثاني</td>
+<td class="py-4 px-5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg bg-primary-container/15 text-primary font-label-md text-label-md">ب</span></td>
+<td class="py-4 px-5 text-on-surface whitespace-nowrap">سامي عبد الحميد</td>
+<td class="py-4 px-5 text-on-surface-variant whitespace-nowrap" dir="ltr">01067123984</td>
+<td class="py-4 px-5 whitespace-nowrap">
+<div class="flex items-center justify-center gap-2">
+<button class="p-1.5 rounded-lg text-primary hover:bg-primary-container/15 transition-colors" title="تعديل" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="edit">edit</span>
+</button>
+<button class="p-1.5 rounded-lg text-error hover:bg-error-container/30 transition-colors" title="حذف" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="delete">delete</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="p-4 sm:p-5 border-t border-outline-variant/30 flex flex-col sm:flex-row items-center justify-between gap-4 bg-surface-container-low/50">
+<span class="font-label-md text-label-md text-on-surface-variant">عرض 1 إلى 6 من أصل 120 تلميذ</span>
+<div class="flex items-center gap-1.5">
+<button aria-label="الصفحة السابقة" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="chevron_right">chevron_right</span>
+</button>
+<button class="w-9 h-9 rounded-full bg-primary-container text-on-primary-fixed font-label-lg text-label-lg flex items-center justify-center shadow-sm" type="button">1</button>
+<button class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-lg text-label-lg flex items-center justify-center transition-colors" type="button">2</button>
+<button class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-lg text-label-lg flex items-center justify-center transition-colors" type="button">3</button>
+<span class="px-1 text-on-surface-variant">...</span>
+<button class="w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label-lg text-label-lg flex items-center justify-center transition-colors" type="button">12</button>
+<button aria-label="الصفحة التالية" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="chevron_left">chevron_left</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+</div>
+<script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('side-nav');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.toggle('translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function applyFilters() {
+      const search = document.getElementById('student-search').value.trim().toLowerCase();
+      const stage = document.getElementById('stage-select').value;
+      const grade = document.getElementById('grade-select').value;
+      const cls = document.getElementById('class-select').value;
+      const rows = document.querySelectorAll('#students-tbody tr');
+
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const matchSearch = !search || text.includes(search);
+        const matchStage = !stage || row.dataset.stage === stage;
+        const matchGrade = !grade || row.dataset.grade === grade;
+        const matchClass = !cls || row.dataset.class === cls;
+
+        row.style.display = (matchSearch && matchStage && matchGrade && matchClass) ? '' : 'none';
+      });
+    }
+
+    function resetFilters() {
+      document.getElementById('filter-form').reset();
+      document.getElementById('student-search').value = '';
+      applyFilters();
+    }
+  </script>
+</body></html>

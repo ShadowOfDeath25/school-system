@@ -158,14 +158,14 @@ export default function PeriodPicker({onSubmit, onPrint, onExport}) {
                                         type="date"
                                         value={startDate}
                                         onChange={(e) => setStartDate(e.target.value)}
-                                        style={{padding: '5px', borderRadius: '4px', border: '1px solid #ccc'}}
+                                        className={styles.dateInput}
                                     />
                                     <span style={{margin: '0 5px'}}>الى</span>
                                     <input
                                         type="date"
                                         value={endDate}
                                         onChange={(e) => setEndDate(e.target.value)}
-                                        style={{padding: '5px', borderRadius: '4px', border: '1px solid #ccc'}}
+                                        className={styles.dateInput}
                                     />
                                 </div>
                             )}
@@ -186,7 +186,7 @@ export default function PeriodPicker({onSubmit, onPrint, onExport}) {
                                         type="date"
                                         value={startDate}
                                         onChange={(e) => setStartDate(e.target.value)}
-                                        style={{padding: '5px', borderRadius: '4px', border: '1px solid #ccc'}}
+                                        className={styles.dateInput}
                                     />
                                 </div>
                             )}

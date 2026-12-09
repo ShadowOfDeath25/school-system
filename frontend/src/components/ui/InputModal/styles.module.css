@@ -2,27 +2,29 @@
     background-color: var(--primary-color);
     color: var(--primary-text-color);
     width: fit-content;
-    min-width: min(30vw, 100%);
+    min-width: min(36vw, 100%);
     max-width: calc(100vw - 32px);
     box-sizing: border-box;
-    border-radius: 20px;
+    border-radius: 16px;
+    border: 1px solid rgba(191, 161, 92, 0.32);
+    box-shadow: var(--container-box-shadow-hover);
 }
 
 .editModalContent {
     scrollbar-width: none;
-    max-height: 60vh;
-    max-height: 60dvh;
+    max-height: 68vh;
+    max-height: 68dvh;
+    padding: 24px !important;
 }
 
 .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 20px;
-    padding: 20px !important;
+    gap: 14px;
+    padding: 16px 24px !important;
 
     & button {
-        font-size: .9rem !important;
-        font-weight: bold !important;
-
+        font-size: 0.95rem !important;
+        font-weight: 600 !important;
     }
 }

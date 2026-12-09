@@ -186,7 +186,7 @@ export default function PaymentsTable({ student, type, types, academicYear, btnT
                                     </td>}
                                     <td key={`payment-${payment.id}-edit`} className={styles.cell}>
                                         <IconButton onClick={() => handleEdit(payment)}>
-                                            <EditIcon sx={{ color: 'var(--color-focus)' }} />
+                                            <EditIcon sx={{ color: 'var(--ternary-text-color)' }} />
                                         </IconButton>
                                     </td>
                                     <td key={`payment-invoice-${payment.id}`} className={styles.cell}>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+
+<html class="dark" dir="rtl" lang="ar"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>إضافة تلميذ جديد - نظام إدارة مدرسة التربية الحديثة الخاصة</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-bright": "#313853",
+            "on-tertiary-container": "#770c1c",
+            "on-secondary-fixed": "#0f1a3a",
+            "secondary-fixed": "#dbe1ff",
+            "on-primary-container": "#4b3800",
+            "error-container": "#93000a",
+            "primary-fixed-dim": "#e3c37a",
+            "secondary-fixed-dim": "#bbc5ee",
+            "on-primary": "#3f2e00",
+            "surface": "#0a122b",
+            "on-secondary": "#252f50",
+            "inverse-on-surface": "#282f4a",
+            "outline-variant": "#4d4639",
+            "on-background": "#dce1ff",
+            "inverse-surface": "#dce1ff",
+            "surface-container": "#171e38",
+            "on-error": "#690005",
+            "on-secondary-container": "#aab4dc",
+            "secondary-container": "#3b4568",
+            "on-surface": "#dce1ff",
+            "surface-container-low": "#131a34",
+            "primary-container": "#bfa15c",
+            "tertiary": "#ffb3b2",
+            "on-primary-fixed": "#251a00",
+            "on-tertiary-fixed": "#410008",
+            "tertiary-container": "#ff7c7f",
+            "tertiary-fixed": "#ffdad9",
+            "outline": "#999080",
+            "tertiary-fixed-dim": "#ffb3b2",
+            "surface-container-lowest": "#050c26",
+            "on-secondary-fixed-variant": "#3b4568",
+            "surface-container-high": "#222943",
+            "on-tertiary": "#680014",
+            "on-primary-fixed-variant": "#594405",
+            "background": "#0a122b",
+            "on-tertiary-fixed-variant": "#891b27",
+            "on-surface-variant": "#d0c5b4",
+            "surface-dim": "#0a122b",
+            "error": "#ffb4ab",
+            "surface-container-highest": "#2d334e",
+            "primary-fixed": "#ffdf99",
+            "inverse-primary": "#735b1d",
+            "on-error-container": "#ffdad6",
+            "surface-variant": "#2d334e",
+            "primary": "#e3c37a",
+            "secondary": "#bbc5ee",
+            "surface-tint": "#e3c37a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "gutter": "1.25rem",
+            "margin": "1.5rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Readex Pro"],
+            "headline-lg": ["Readex Pro"],
+            "title-lg": ["Readex Pro"],
+            "headline-md": ["Readex Pro"],
+            "title-md": ["Readex Pro"],
+            "label-md": ["Readex Pro"],
+            "label-lg": ["Readex Pro"],
+            "body-sm": ["Readex Pro"],
+            "label-sm": ["Readex Pro"],
+            "headline-lg-mobile": ["Readex Pro"],
+            "headline-sm": ["Readex Pro"],
+            "body-md": ["Readex Pro"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "headline-lg": ["36px", { "lineHeight": "48px", "fontWeight": "700" }],
+            "title-lg": ["18px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "headline-md": ["28px", { "lineHeight": "38px", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "38px", "fontWeight": "700" }],
+            "headline-sm": ["22px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Readex Pro', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Custom scrollbar for dark navy theme */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a122b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2d334e;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #bfa15c;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col">
+<!-- SideNavBar (Desktop Fixed Right) -->
+<aside class="bg-surface-container dark:bg-surface-container border-l-4 border-primary-container dark:border-primary-container shadow-md dark:shadow-md fixed right-0 top-0 h-full w-[260px] flex flex-col p-4 z-40 transition-transform duration-300 translate-x-full lg:translate-x-0" id="sidebar">
+<!-- School Brand Header -->
+<div class="flex items-center gap-3 pb-6 mb-4 border-b border-outline-variant/40">
+<div class="w-12 h-12 rounded-xl overflow-hidden bg-surface-container-high flex-shrink-0 border border-primary-container/50">
+<img alt="شعار مدرسة التربية الحديثة الخاصة" class="w-full h-full object-cover" data-alt="A dignified, institutional private school crest emblem featuring a stylized golden book and torch inside a shield, rendered in muted metallic gold on a deep midnight navy background. The design is crisp, modern, and authoritative, reflecting a prestigious Arabic private academy aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCI_zs26VgEdrxbQlwsEOXqLd37iOe-bQ6vpC8CsY3aQNqdzcsYGKunvbGiPnL31nreVtyRICtSD1liKZAGanL_2OIsUwQ40yXPKOra6Ka4CPkmA0FEfC_PctRn8I3e6BQXdjtAYgzWfw87-oZ2W0eQIIlzPDwT62nuI5-Zc4TPxCTc3HQhM4NRicdqXq0jPoglim0CT6RuWUXbUN2wP8GuhCZeZizV0ZuHUEmnKz7z858m37WXsRO0bUCO7qkGf7g"/>
+</div>
+<div class="flex flex-col">
+<span class="text-title-lg font-title-lg text-primary dark:text-primary leading-tight">التربية الحديثة</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">نظام إدارة المدرسة</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="flex-1 flex flex-col gap-1.5 overflow-y-auto">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="dashboard">dashboard</span>
+<span class="text-label-lg font-label-lg">لوحة التحكم</span>
+</a>
+<!-- Active Tab: التلاميذ -->
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-surface-container-high text-primary dark:text-primary font-bold border-r-4 border-primary-container transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="school" style="font-variation-settings: 'FILL' 1;">school</span>
+<span class="text-label-lg font-label-lg">التلاميذ</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="class">class</span>
+<span class="text-label-lg font-label-lg">الفصول</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span class="text-label-lg font-label-lg">الحسابات</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="fact_check">fact_check</span>
+<span class="text-label-lg font-label-lg">الكنترول</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="group">group</span>
+<span class="text-label-lg font-label-lg">المستخدمين</span>
+</a>
+</nav>
+<!-- Sidebar Footer -->
+<div class="pt-4 mt-4 border-t border-outline-variant/40 text-center">
+<span class="text-label-sm font-label-sm text-on-surface-variant/70">الإصدار 2.4.0 • العام الدراسي 2025/2026</span>
+</div>
+</aside>
+<!-- Mobile Sidebar Backdrop -->
+<div class="fixed inset-0 bg-surface-container-lowest/80 z-30 hidden lg:hidden" id="sidebar-backdrop" onclick="toggleSidebar()"></div>
+<!-- Main Content Wrapper -->
+<div class="lg:pr-[260px] flex-1 flex flex-col min-h-screen">
+<!-- TopNavBar -->
+<header class="bg-surface-container dark:bg-surface-container border-b-4 border-primary-container dark:border-primary-container shadow-md dark:shadow-md flex justify-between items-center w-full h-20 px-6 sticky top-0 z-20">
+<div class="flex items-center gap-4">
+<button aria-label="القائمة" class="lg:hidden p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" onclick="toggleSidebar()" type="button">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="text-title-lg font-title-lg text-primary dark:text-primary font-bold tracking-tight">نظام إدارة مدرسة التربية الحديثة الخاصة</h1>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden sm:flex flex-col items-end">
+<span class="text-label-lg font-label-lg text-on-surface">أ. أحمد محمود</span>
+<span class="text-label-sm font-label-sm text-primary">مدير شؤون الطلاب</span>
+</div>
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary-container bg-surface-container-high">
+<img alt="صورة الملف الشخصي" class="w-full h-full object-cover" data-alt="A professional corporate headshot of a distinguished Middle Eastern school administrator in his 40s wearing a tailored dark navy suit and subtle gold-rimmed glasses. The lighting is soft and studio-lit against a dark slate-blue background, matching a dignified, modern dark-mode UI palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAaTMiet1nGVmPpcgJsAsGwRvj70I8VsXJfQqEG5W7NITQhPDU5Ll0gjogqYaC6dKzuayQfvpkR24UAqa6SAtNlXu2kmld41fWf7R-0z7ixta1r4RdVxMTjYrXeRCukQBRONW6sOjouwqcpMMzfVrBUVgG_A-gKv9t5xmT_a4dOL3fwGOtq3vtUuwk9MkgoTbMP6lUwxWvHZFrRrg7286cejI23DMkQv4jf49bRCxQKB4O3kGnvyHMG4-jZX1-ZFG0"/>
+</div>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 p-6 lg:p-8 max-w-6xl w-full mx-auto">
+<!-- Page Header & Breadcrumbs -->
+<div class="mb-8">
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm font-body-sm mb-2">
+<a class="text-outline hover:text-primary transition-colors" href="#">لوحة التحكم</a>
+<span class="text-outline">/</span>
+<a class="text-outline hover:text-primary transition-colors" href="#">التلاميذ</a>
+<span class="text-outline">/</span>
+<span class="text-on-surface font-medium">إضافة تلميذ جديد</span>
+</nav>
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<h2 class="text-headline-md font-headline-md text-on-surface">إضافة تلميذ جديد</h2>
+<a class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-primary-container text-primary hover:bg-primary-container/10 text-label-lg font-label-lg transition-all duration-200 self-start sm:self-auto" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="arrow_forward">arrow_forward</span>
+<span>العودة لقائمة التلاميذ</span>
+</a>
+</div>
+</div>
+<!-- Main Form Card -->
+<form action="#" class="bg-surface-container rounded-xl border-b-4 border-primary-container shadow-lg p-6 md:p-8 space-y-10" method="POST" novalidate="">
+<!-- Section 1: بيانات التلميذ -->
+<section>
+<div class="flex items-center gap-2.5 pb-3 mb-6 border-b border-outline-variant/40">
+<span class="material-symbols-outlined text-primary-container" data-icon="person">person</span>
+<h3 class="text-title-lg font-title-lg text-primary-container">بيانات التلميذ</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- اسم التلميذ رباعي -->
+<div class="flex flex-col gap-2">
+<label class="text-label-lg font-label-lg text-on-surface" for="student_name">اسم التلميذ رباعي <span class="text-error">*</span></label>
+<input class="h-[44px] px-4 rounded-lg bg-surface-container-low border border-outline-variant/60 text-on-surface placeholder:text-on-surface-variant/50 text-body-md font-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" id="student_name" name="student_name" placeholder="أدخل الاسم رباعي كما في شهادة الميلاد" type="text"/>
+</div>
+<!-- الرقم القومي (مع حالة خطأ للتحقق) -->
+<div class="flex flex-col gap-2">
+<label class="text-label-lg font-label-lg text-on-surface" for="national_id">الرقم القومي <span class="text-error">*</span></label>
+<input class="h-[44px] px-4 rounded-lg bg-surface-container-low border-2 border-error text-on-surface placeholder:text-on-surface-variant/50 text-body-md font-body-md focus:outline-none focus:border-error focus:ring-1 focus:ring-error transition-all" id="national_id" name="national_id" placeholder="أدخل الرقم القومي المكون من 14 رقم" type="text" value="3150412010"/>
+<p class="text-body-sm font-body-sm text-error flex items-center gap-1.5 mt-0.5">
+<span class="material-symbols-outlined text-[16px]" data-icon="error">error</span>
+<span>الرقم القومي يجب أن يتكون من 14 رقماً صحيحاً.</span>
+</p>
+</div>
+<!-- تاريخ الميلاد -->
+<div class="flex flex-col gap-2">
+<label class="text-label-lg font-label-lg text-on-surface" for="birth_date">تاريخ الميلاد <span class="text-error">*</span></label>
+<input class="h-[44px] px-4 rounded-lg bg-surface-container-low border border-outline-variant/60 text-on-surface text-body-md font-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" id="birth_date" name="birth_date" type="date"/>
+</div>
+<!-- العمر (سنة / شهر) -->
+<div class="flex flex-col gap-2">
+<label class="text-label-lg font-label-lg text-on-surface">العمر في أول أكتوبر</label>
+<div class="grid grid-cols-2 gap-3">
+<div class="relative">
+<input class="w-full h-[44px] px-4 rounded-lg bg-surface-container-low border border-outline-variant/60 text-on-surface placeholder:text-on-surface-variant/50 text-body-md font-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" id="age_years" max="18" min="3" name="age_years" placeholder="سنة" type="number"/>
+<span class="absolute left-3 top-1/2 -translate-y-1/2 text-label-md font-label-md text-on-surface-variant">سنة</span>
+</div>
+<div class="relative">
+<input class="w-full h-[44px] px-4 rounded-lg bg-surface-container-low border border-outline-variant/60 text-on-surface placeholder:text-on-surface-variant/50 text-body-md font-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" id="age_months" max="11" min="0" name="age_months" placeholder="شهر" type="number"/>
+<span class="absolute left-3 top-1/2 -translate-y-1/2 text-label-md font-label-md text-on-surface-variant">شهر</span>
+</div>
+</div>
+</div>
+<!-- النوع (أزرار اختيار ذهبية) -->
+<div class="flex flex-col gap-2">
+<span class="text-label-lg font-label-lg text-on-surface">النوع <span class="text-error">*</span></span>
+<div class="flex items-center gap-6 h-[44px] px-4 rounded-lg bg-surface-container-low border border-outline-variant/60">
+<label class="inline-flex items-center gap-2.5 cursor-pointer">
+<input checked="" class="w-4 h-4 text-primary-container bg-surface-container-low border-primary-container focus:ring-primary-container focus:ring-offset-surface-container-low" name="gender" type="radio" value="male"/>
+<span class="text-body-md font-body-md text-on-surface">ذكر</span>
+</label>
+<label class="inline-flex items-center gap-2.5 cursor-pointer">
+<input class="w-4 h-4 text-primary-container bg-surface-container-low border-primary-container focus:ring-primary-container focus:ring-offset-surface-container-low" name="gender" type="radio" value="female"/>
+<span class="text-body-md font-body-md text-on-surface">أنثى</span>
+</label>
+</div>
+</div>
+<!-- الديانة -->
+<div class="flex flex-col gap-2">
+<label class="text-label-lg font-label-lg text-on-surface" for="religion">الديانة</label>
+<select class="h-[44px] px-4 rounded-lg bg-surface-container-low border border-outline-variant/60 text-on-surface text-body-md font-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" id="religion" name="religion">
+<option value="muslim">مسلم</option>
+<option value="christian">مسيحي</option>
+</select>
+</div>
+</div>
+</section>
+<!-- Section 2: بيانات ولي الأمر -->
+<section>
+<div class="flex items-center gap-2.5 pb-3 mb-6 border-b border-outline-variant/40">
+<span class="material-symbols-outlined text-primary-container" data-icon="family_restroom">family_restroom</span>
+<h3 class="text-title-lg font-title-lg text-primary-container">بيانات ولي الأمر</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- اسم ولي الأمر -->
+<div class="flex flex-col gap-2">
+<label class="text-label-lg font-label-lg text-on-surface" for="guardian_name">اسم ولي الأمر <span class="text-error">*</span></label>
+<input class="h-[44px] px-4 rounded-lg bg-surface-container-low border border-outline-variant/60 text-on-surface placeholder:text-on-surface-variant/50 text-body-md font-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" id="guardian_name" name="guardian_name" placeholder="أدخل اسم ولي الأمر بالكامل" type="text"/>
+</div>
+<!-- صلة القرابة -->
+<div class="flex flex-col gap-2">
+<label class="text-label-lg font-label-lg text-on-surface" for="relationship">صلة القرابة <span class="text-error">*</span></label>
+<select class="h-[44px] px-4 rounded-lg bg-surface-container-low border border-outline-variant/60 text-on-surface text-body-md font-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" id="relationship" name="relationship">
+<option disabled="" selected="" value="">اختر صلة القرابة</option>
+<option value="father">الأب</option>
+<option value="mother">الأم</option>
+<option value="brother">الأخ</option>
+<option value="uncle">العم / الخال</option>
+<option value="other">ولي أمر قانوني</option>
+</select>
+</div>
+<!-- رقم الهاتف -->
+<div class="flex flex-col gap-2">
+<label class="text-label-lg font-label-lg text-on-surface" for="guardian_phone">رقم الهاتف <span class="text-error">*</span></label>
+<input class="h-[44px] px-4 text-right rounded-lg bg-surface-container-low border border-outline-variant/60 text-on-surface placeholder:text-on-surface-variant/50 text-body-md font-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" dir="ltr" id="guardian_phone" name="guardian_phone" placeholder="01xxxxxxxxx" type="tel"/>
+</div>
+<!-- العنوان -->
+<div class="flex flex-col gap-2">
+<label class="text-label-lg font-label-lg text-on-surface" for="address">عنوان السكن</label>
+<input class="h-[44px] px-4 rounded-lg bg-surface-container-low border border-outline-variant/60 text-on-surface placeholder:text-on-surface-variant/50 text-body-md font-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" id="address" name="address" placeholder="الشارع، الحي، المدينة" type="text"/>
+</div>
+</div>
+</section>
+<!-- Section 3: إلحاق بفصل -->
+<section>
+<div class="flex items-center gap-2.5 pb-3 mb-6 border-b border-outline-variant/40">
+<span class="material-symbols-outlined text-primary-container" data-icon="class">class</span>
+<h3 class="text-title-lg font-title-lg text-primary-container">إلحاق بفصل</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- العام الدراسي -->
+<div class="flex flex-col gap-2">
+<label class="text-label-lg font-label-lg text-on-surface" for="academic_year">العام الدراسي <span class="text-error">*</span></label>
+<select class="h-[44px] px-4 rounded-lg bg-surface-container-low border border-outline-variant/60 text-on-surface text-body-md font-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" id="academic_year" name="academic_year">
+<option selected="" value="2025-2026">2025 - 2026</option>
+<option value="2026-2027">2026 - 2027</option>
+</select>
+</div>
+<!-- المرحلة -->
+<div class="flex flex-col gap-2">
+<label class="text-label-lg font-label-lg text-on-surface" for="stage">المرحلة <span class="text-error">*</span></label>
+<select class="h-[44px] px-4 rounded-lg bg-surface-container-low border border-outline-variant/60 text-on-surface text-body-md font-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" id="stage" name="stage">
+<option disabled="" selected="" value="">اختر المرحلة الدراسية</option>
+<option value="kg">رياض الأطفال</option>
+<option value="primary">المرحلة الابتدائية</option>
+<option value="prep">المرحلة الإعدادية</option>
+<option value="sec">المرحلة الثانوية</option>
+</select>
+</div>
+<!-- الصف -->
+<div class="flex flex-col gap-2">
+<label class="text-label-lg font-label-lg text-on-surface" for="grade">الصف <span class="text-error">*</span></label>
+<select class="h-[44px] px-4 rounded-lg bg-surface-container-low border border-outline-variant/60 text-on-surface text-body-md font-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" id="grade" name="grade">
+<option disabled="" selected="" value="">اختر الصف الدراسي</option>
+<option value="1">الصف الأول</option>
+<option value="2">الصف الثاني</option>
+<option value="3">الصف الثالث</option>
+<option value="4">الصف الرابع</option>
+<option value="5">الصف الخامس</option>
+<option value="6">الصف السادس</option>
+</select>
+</div>
+<!-- الفصل -->
+<div class="flex flex-col gap-2">
+<label class="text-label-lg font-label-lg text-on-surface" for="classroom">الفصل <span class="text-error">*</span></label>
+<select class="h-[44px] px-4 rounded-lg bg-surface-container-low border border-outline-variant/60 text-on-surface text-body-md font-body-md focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" id="classroom" name="classroom">
+<option disabled="" selected="" value="">اختر الفصل</option>
+<option value="1a">1 / أ</option>
+<option value="1b">1 / ب</option>
+<option value="1c">1 / ج</option>
+</select>
+</div>
+</div>
+</section>
+<!-- Footer Action -->
+<div class="pt-6 border-t border-outline-variant/40 flex justify-center">
+<button class="min-w-[200px] h-[46px] px-8 rounded-lg bg-primary-container hover:bg-primary text-on-primary-container font-title-md text-title-md shadow-md transition-all duration-200 flex items-center justify-center gap-2" type="submit">
+<span class="material-symbols-outlined text-[20px]" data-icon="person_add">person_add</span>
+<span>إضافة</span>
+</button>
+</div>
+</form>
+</main>
+</div>
+<script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.toggle('translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+  </script>
+</body></html>

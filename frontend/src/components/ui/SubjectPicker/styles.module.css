@@ -2,31 +2,33 @@
     display: flex;
     flex-direction: column;
     background-color: var(--primary-color);
-    border-top: var(--container-border);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-card);
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
     box-shadow: var(--container-box-shadow);
-    padding: 10px;
+    padding: 16px 20px;
     height: min(500px, 70dvh);
     overflow-x: auto;
     overflow-y: auto;
-
     scrollbar-width: none;
 }
 
 .title {
-    color: var(--primary-text-color);
-    margin: 0;
-    padding-bottom: 15px;
-    font-size: 1.25rem;
-    border-bottom: 2px solid rgba(255,255,255,.1)
+    color: var(--ternary-text-color);
+    margin: 0 0 8px;
+    padding-bottom: 12px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .container table th {
     color: var(--ternary-text-color);
-    font-weight: normal;
-    padding: 10px;
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 12px 14px;
 }
 .container tbody{
     overflow-x:auto;
@@ -36,7 +38,7 @@
 .container thead {
     position: sticky;
     top: -.3px;
-    background-color: var(--primary-color);
+    background-color: #161d35;
 
     z-index: 1;
 
@@ -47,7 +49,7 @@
         left: 0;
         width: 100%;
         height: 2px;
-        background-color: var(--secondary-color);
+        background-color: rgba(191, 161, 92, 0.45);
     }
 }
 
@@ -68,7 +70,7 @@
     overflow-x: auto;
     position: relative;
 
-    border-bottom: 2px solid var(--secondary-color);
+    border-bottom: 1px solid var(--border-subtle);
     min-height: 200px;
 }
 
@@ -78,22 +80,27 @@
 
 .container td {
     color: var(--primary-text-color);
-    padding: 10px;
+    padding: 12px 14px;
     text-align: center;
 }
 
 .table tbody tr:not(.noData) {
-    border-bottom: 2px solid rgba(191, 161, 92, 0.24);
+    border-bottom: 1px solid rgba(254, 255, 254, 0.08);
+    transition: background-color 0.15s ease;
+}
+
+.table tbody tr:not(.noData):hover {
+    background-color: var(--surface-elevated);
 }
 
 .toolbar {
     width: 100%;
-    padding: 10px;
+    padding: 14px 4px 4px;
 }
 
 .cell {
-    padding: 10px;
-    height: 62px;
+    padding: 12px 14px;
+    height: 54px;
 }
 
 .noData {
@@ -101,10 +108,9 @@
     top: 60%;
     left: 50%;
     transform: translate(-50%, -50%);
-    color: var(--primary-text-color);
-    font-size: 26px;
-    font-weight: bold;
-
+    color: rgb(from var(--primary-text-color) r g b / 0.7);
+    font-size: 1.15rem;
+    font-weight: 600;
 }
 
 .componentsList {

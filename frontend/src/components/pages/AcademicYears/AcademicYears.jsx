@@ -57,7 +57,6 @@ export default function AcademicYears() {
                                 value={toArabicNumerals(startYear)}
                                 type="text"
                                 inputMode="numeric"
-                                style={{padding: '5px', borderRadius: '4px', border: '1px solid #ccc'}}
                             />
                             <span style={{margin: '0 5px'}}>/</span>
                             <input
@@ -65,7 +64,6 @@ export default function AcademicYears() {
                                 type="text"
                                 value={toArabicNumerals(startYear + 1)}
                                 disabled={true}
-                                style={{padding: '5px', borderRadius: '4px', border: '1px solid #ccc'}}
                             />
                         </div>
                     </div>

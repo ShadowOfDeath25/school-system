@@ -1,12 +1,28 @@
-.instructions{
+.instructions {
     margin-top: 20px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 14px;
+    padding: 20px 24px;
+    background-color: var(--primary-color);
+    color: var(--primary-text-color);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-card);
+    box-shadow: var(--container-box-shadow);
 }
-.instructions ul li{
+
+.instructions h3 {
+    color: var(--ternary-text-color);
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.instructions ul li {
     margin-bottom: 10px;
 }
-.instructions span{
+
+.instructions span {
     font-weight: bold;
 }

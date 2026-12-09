@@ -14,15 +14,31 @@ export default function CustomPieChart({ data, loading = false }) {
         return getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
     };
 
+    const primaryColor = getCssVariable('--primary-color') || '#1b223c';
+    const elevatedSurface = getCssVariable('--surface-elevated') || '#222943';
+    const secondaryColor = getCssVariable('--secondary-color') || '#bfa15c';
+    const goldAccent = getCssVariable('--ternary-text-color') || '#cbab62';
+    const textColor = getCssVariable('--primary-text-color') || '#fefffe';
+
     const COLORS = [
-        '#4caf50',
-        '#f44336',
-        '#2196f3',
-        '#ff9800',
-        '#9c27b0',
-        '#00bcd4',
-        '#ffeb3b',
-        '#795548'
+        '#bfa15c',
+        '#5b7bb2',
+        '#3d9982',
+        '#e3c37a',
+        '#be434a',
+        '#8468a8',
+        '#5aa3b5',
+        '#8f7a56'
+    ];
+    const HOVER_COLORS = [
+        '#d1b46e',
+        '#6d8dc4',
+        '#4dad95',
+        '#edd08d',
+        '#d45a61',
+        '#967ab9',
+        '#6cb5c7',
+        '#a38d67'
     ];
 
     const chartData = Array.isArray(data)
@@ -39,9 +55,11 @@ export default function CustomPieChart({ data, loading = false }) {
         datasets: [
             {
                 data: values,
-                backgroundColor: COLORS.slice(0, values.length),
-                borderColor: getCssVariable('--primary-text-color'),
-                borderWidth: 2,
+                backgroundColor: values.map((_, idx) => COLORS[idx % COLORS.length]),
+                hoverBackgroundColor: values.map((_, idx) => HOVER_COLORS[idx % HOVER_COLORS.length]),
+                borderColor: primaryColor,
+                borderWidth: 3,
+                hoverOffset: 6
             }
         ]
     };
@@ -50,6 +68,7 @@ export default function CustomPieChart({ data, loading = false }) {
         responsive: true,
         maintainAspectRatio: false,
         animation: false,
+        cutout: '62%',
         layout: {
             padding: 20
         },
@@ -58,13 +77,14 @@ export default function CustomPieChart({ data, loading = false }) {
                 position: 'bottom',
                 rtl: true,
                 labels: {
-                    color: getCssVariable('--primary-text-color'),
+                    color: textColor,
                     font: {
-                        size: 14
+                        family: "'readex-pro', sans-serif",
+                        size: 13
                     },
-                    padding: 15,
+                    padding: 16,
                     usePointStyle: true,
-                    pointStyle: 'rect',
+                    pointStyle: 'rectRounded',
                     generateLabels: (chart) => {
                         const data = chart.data;
                         if (data.labels.length && data.datasets.length) {
@@ -79,8 +99,8 @@ export default function CustomPieChart({ data, loading = false }) {
                                     lineWidth: 0,
                                     hidden: !chart.getDataVisibility(i),
                                     index: i,
-                                    fontColor: getCssVariable('--primary-text-color'),
-                                    pointStyle: 'rect'
+                                    fontColor: textColor,
+                                    pointStyle: 'rectRounded'
                                 };
                             });
                         }
@@ -90,11 +110,20 @@ export default function CustomPieChart({ data, loading = false }) {
             },
             tooltip: {
                 rtl: true,
-                backgroundColor: getCssVariable('--primary-color'),
-                borderColor: 'var(--secondary-color)',
+                backgroundColor: elevatedSurface,
+                borderColor: secondaryColor,
                 borderWidth: 1,
-                titleColor: getCssVariable('--primary-text-color'),
-                bodyColor: getCssVariable('--primary-text-color'),
+                cornerRadius: 10,
+                titleColor: goldAccent,
+                bodyColor: textColor,
+                titleFont: {
+                    family: "'readex-pro', sans-serif",
+                    size: 13
+                },
+                bodyFont: {
+                    family: "'readex-pro', sans-serif",
+                    size: 13
+                },
                 padding: 12,
                 displayColors: true,
                 callbacks: {
@@ -102,7 +131,7 @@ export default function CustomPieChart({ data, loading = false }) {
                         const label = context.label || '';
                         const value = context.parsed || 0;
                         const total = context.dataset.data.reduce((acc, val) => acc + val, 0);
-                        const percentage = ((value / total) * 100).toFixed(1);
+                        const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : '0.0';
                         return `${toArabicNumerals(label)}: ${new Intl.NumberFormat('ar-EG').format(value)} (${toArabicNumerals(percentage)}%)`;
                     }
                 }

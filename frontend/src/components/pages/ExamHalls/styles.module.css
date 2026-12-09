@@ -6,26 +6,30 @@
     min-height: fit-content;
     background-color: var(--primary-color);
     color: var(--primary-text-color);
-    padding: 20px;
-    border-top: var(--container-border);
+    padding: 20px 24px;
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-card);
     box-shadow: var(--container-box-shadow);
     box-sizing: border-box;
     max-height: unset;
 }
 
 .title {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding-bottom: 5px;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 12px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ternary-text-color);
 }
 
 .body {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    row-gap: 3vh;
-    column-gap: 3rem;
+    row-gap: 1.5rem;
+    column-gap: 24px;
     padding-block: 20px;
     grid-auto-rows: auto;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .body > div {

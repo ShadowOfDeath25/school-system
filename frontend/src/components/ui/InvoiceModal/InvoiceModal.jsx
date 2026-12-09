@@ -26,7 +26,7 @@ export default function InvoiceModal({ open, onClose, children, title = "معا�
         >
             <DialogContent style={{ height: '70vh', padding: '20px', overflow: 'auto', backgroundColor: '#525659' }}>
                 <div style={{ display: 'flex', justifyContent: 'center' }}>
-                    <div className="print-container" style={{ backgroundColor: 'white', boxShadow: '0 0 10px rgba(0,0,0,0.5)', width: 'fit-content' }}>
+                    <div className="print-container" style={{ backgroundColor: 'white', color: '#000', boxShadow: '0 0 10px rgba(0,0,0,0.5)', width: 'fit-content' }}>
                         {React.isValidElement(children) ?
                             React.cloneElement(children, {
                                 ref: contentRef,
