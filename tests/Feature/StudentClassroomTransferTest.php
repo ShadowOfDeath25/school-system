@@ -7,11 +7,14 @@ use App\Models\Classroom;
 use App\Models\Student;
 use App\Models\StudentEnrollment;
 use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class StudentClassroomTransferTest extends TestCase
 {
+    use DatabaseTransactions;
+
     private User $user;
     private AcademicYear $academicYear;
     private Classroom $sourceClassroom;
