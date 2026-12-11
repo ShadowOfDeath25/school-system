@@ -115,18 +115,18 @@ class MarksReportService
             ->pluck('student_id')
             ->toArray();
 
+        $componentMarksByStudent = $firstRound->groupBy('student_id')
+            ->map(fn ($group) => $group->groupBy('grade_subject_id')
+                ->map(fn ($byGS) => $byGS->keyBy('component_id')->map(fn ($r) => (float) $r->total)));
+
         if ($detailed) {
-            $firstRoundByStudent = $firstRound->groupBy('student_id')
-                ->map(fn ($group) => $group->groupBy('grade_subject_id')
-                    ->map(fn ($byGS) => $byGS->keyBy('component_id')->map(fn ($r) => (float) $r->total)));
+            $firstRoundByStudent = $componentMarksByStudent;
         } else {
-            $firstRoundByStudent = $firstRound->groupBy('student_id')
-                ->map(fn ($group) => $group->groupBy('grade_subject_id')
-                    ->map(function ($byGS, $gsId) use ($gradeSubjects) {
-                        $gs = $gradeSubjects->firstWhere('id', $gsId);
-                        $componentMarks = $byGS->keyBy('component_id')->map(fn ($r) => (float) $r->total);
-                        return $gs ? $gs->calculateStudentSubjectTotal($componentMarks) : (float) $componentMarks->sum();
-                    }));
+            $firstRoundByStudent = $componentMarksByStudent
+                ->map(fn ($byStudent) => $byStudent->map(function ($componentMarks, $gsId) use ($gradeSubjects) {
+                    $gs = $gradeSubjects->firstWhere('id', $gsId);
+                    return $gs ? $gs->calculateStudentSubjectTotal($componentMarks) : (float) $componentMarks->sum();
+                }));
         }
 
         $seatNumbers = $this->seatAssignmentsFor($studentIds, $academicYear, $semester);
@@ -142,40 +142,57 @@ class MarksReportService
             return [$genderWeight, $seat];
         })->values();
 
-        $studentRows = $sorted->map(function (Student $s) use ($subjectList, $firstRoundByStudent, $secondRound, $passedSecondRound, $gradeSubjects, $seatNumbers, $detailed) {
+        $studentRows = $sorted->map(function (Student $s) use ($subjectList, $firstRoundByStudent, $componentMarksByStudent, $secondRound, $passedSecondRound, $gradeSubjects, $seatNumbers, $detailed) {
             $studentMarks = $firstRoundByStudent->get($s->id, collect());
+            $studentComponentMarks = $componentMarksByStudent->get($s->id, collect());
             $secondRoundGS = $secondRound->get($s->id, collect());
             $passedSecond = in_array($s->id, $passedSecondRound);
 
             if (!$detailed) {
-                $marks = $subjectList->map(function ($subj) use ($studentMarks, $secondRoundGS, $passedSecond, $gradeSubjects) {
+                $marks = $subjectList->map(function ($subj) use ($studentMarks, $studentComponentMarks, $secondRoundGS, $passedSecond, $gradeSubjects) {
                     $firstTotalEntry = $studentMarks->get($subj['id']);
                     $hasAnyMark = $firstTotalEntry !== null;
                     $firstTotal = $hasAnyMark ? (float) $firstTotalEntry : 0;
                     $gs = $gradeSubjects->firstWhere('id', $subj['id']);
-                    $minMarks = $gs?->min_marks ?? 0;
-                    $maxMarks = $subj['max'];
+                    $minMarks = (float) ($gs?->min_marks ?? 0);
+                    $maxMarks = (float) $subj['max'];
 
                     $hasSecond = $secondRoundGS->contains($subj['id']);
 
                     if (!$hasAnyMark && !$hasSecond) {
                         $display = '—';
                         $effective = null;
+                        $totalPassed = false;
+                        $finalPassed = true;
+                        $passed = false;
                     } else {
                         $effective = $firstTotal;
                         if ($passedSecond && $hasSecond && $firstTotal < $minMarks) {
                             $effective = $minMarks;
                         }
                         $display = $effective;
+
+                        $minThreshold = $maxMarks > 0 ? min($minMarks, $maxMarks) : $minMarks;
+                        $totalPassed = $effective >= $minThreshold;
+                        $compMarks = $studentComponentMarks->get($subj['id'], collect())->all();
+                        $finalScore = $gs ? $gs->getFinalExamScore($compMarks) : 0.0;
+                        $finalPassed = ($passedSecond && $hasSecond) || ($gs ? $gs->passedFinalGate($finalScore) : true);
+                        $passed = $totalPassed && $finalPassed;
                     }
 
-                    $color = $this->markColor($maxMarks > 0 && $effective !== null ? ($effective / $maxMarks) * 100 : null);
+                    $pct = $maxMarks > 0 && $effective !== null ? ($effective / $maxMarks) * 100 : null;
+                    $color = $this->markColor($pct);
+                    $gradeLabel = ($totalPassed && ! $finalPassed)
+                        ? 'راسب في الامتحان النهائي'
+                        : $this->gradeLabelFromPct($pct);
 
                     return [
                         'value' => $effective,
                         'display' => $display,
                         'color' => $color,
                         'color_name' => $this->markColorName($color),
+                        'passed' => $passed,
+                        'grade_label' => $gradeLabel,
                     ];
                 });
             } else {
@@ -798,24 +815,27 @@ class MarksReportService
             ->pluck('student_id')
             ->toArray();
 
-        $firstRoundByStudent = $firstRound->groupBy('student_id')
+        $componentMarksByStudent = $firstRound->groupBy('student_id')
             ->map(fn ($group) => $group->groupBy('grade_subject_id')
-                ->map(function ($byGS, $gsId) use ($gradeSubjects) {
-                    $gs = $gradeSubjects->firstWhere('id', $gsId);
-                    $componentMarks = $byGS->keyBy('component_id')->map(fn ($r) => (float) $r->total);
-                    return $gs ? $gs->calculateStudentSubjectTotal($componentMarks) : (float) $componentMarks->sum();
-                }));
+                ->map(fn ($byGS) => $byGS->keyBy('component_id')->map(fn ($r) => (float) $r->total)));
+
+        $firstRoundByStudent = $componentMarksByStudent
+            ->map(fn ($byStudent) => $byStudent->map(function ($componentMarks, $gsId) use ($gradeSubjects) {
+                $gs = $gradeSubjects->firstWhere('id', $gsId);
+                return $gs ? $gs->calculateStudentSubjectTotal($componentMarks) : (float) $componentMarks->sum();
+            }));
 
         $studentsByClassroom = $students->groupBy('classroom_id');
 
-        $classroomRows = $classrooms->map(function (Classroom $classroom) use ($studentsByClassroom, $subjectList, $firstRoundByStudent, $secondRound, $passedSecondRound) {
+        $classroomRows = $classrooms->map(function (Classroom $classroom) use ($studentsByClassroom, $subjectList, $gradeSubjects, $firstRoundByStudent, $componentMarksByStudent, $secondRound, $passedSecondRound) {
             $classroomStudents = $studentsByClassroom->get($classroom->id, collect());
             $totalStudents = $classroomStudents->count();
 
-            $subjectStats = $subjectList->map(function ($subj) use ($classroomStudents, $firstRoundByStudent, $secondRound, $passedSecondRound) {
+            $subjectStats = $subjectList->map(function ($subj) use ($classroomStudents, $gradeSubjects, $firstRoundByStudent, $componentMarksByStudent, $secondRound, $passedSecondRound) {
                 $attempted = 0;
                 $succeeded = 0;
                 $minMarks = $subj['min_marks'];
+                $gs = $gradeSubjects->firstWhere('id', $subj['id']);
 
                 foreach ($classroomStudents as $student) {
                     $studentTotal = $firstRoundByStudent->get($student->id)?->get($subj['id']);
@@ -828,11 +848,16 @@ class MarksReportService
 
                     $attempted++;
                     $effective = $hasAnyMark ? $studentTotal : 0;
-                    if (in_array($student->id, $passedSecondRound) && $hasSecond && $effective < $minMarks) {
+                    $passedSecond = in_array($student->id, $passedSecondRound);
+                    if ($passedSecond && $hasSecond && $effective < $minMarks) {
                         $effective = $minMarks;
                     }
 
-                    if ($effective >= $minMarks) {
+                    $compMarks = $componentMarksByStudent->get($student->id)?->get($subj['id'], collect())->all() ?? [];
+                    $finalScore = $gs ? $gs->getFinalExamScore($compMarks) : 0.0;
+                    $finalPassed = ($passedSecond && $hasSecond) || ($gs ? $gs->passedFinalGate($finalScore) : true);
+
+                    if ($effective >= $minMarks && $finalPassed) {
                         $succeeded++;
                     }
                 }
@@ -1116,6 +1141,17 @@ class MarksReportService
             '#f39c12' => 'أصفر',
             '#e74c3c' => 'أحمر',
             default => 'رمادي',
+        };
+    }
+
+    private function gradeLabelFromPct(?float $pct): string
+    {
+        return match (true) {
+            $pct === null => '—',
+            $pct >= 85 => 'ممتاز',
+            $pct >= 65 => 'جيد جداً',
+            $pct >= 50 => 'مقبول',
+            default => 'ضعيف',
         };
     }
 
