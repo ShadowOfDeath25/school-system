@@ -190,8 +190,14 @@ class MarksController extends Controller
             ->firstOrFail();
 
         $engine->resolveSecondRound($batchStudent->batch, $student);
+        $batchStudent->refresh();
 
-        return response()->json(['message' => 'تم تسجيل نتيجة الدور الثاني بنجاح']);
+        return response()->json([
+            'message' => $batchStudent->second_round_passed
+                ? 'تم تسجيل نجاح الطالب في الدور الثاني بنجاح'
+                : 'تم تسجيل رسوب الطالب في الدور الثاني',
+            'second_round_passed' => (bool) $batchStudent->second_round_passed,
+        ]);
     }
 
     public function studentsByNameFilters(): JsonResponse

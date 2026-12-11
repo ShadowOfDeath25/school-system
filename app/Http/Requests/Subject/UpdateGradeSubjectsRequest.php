@@ -48,12 +48,17 @@ class UpdateGradeSubjectsRequest extends FormRequest
     {
         $validator->after(function ($validator) {
             $components = $this->input('components', []);
+            if (! is_array($components)) {
+                return;
+            }
+
+            $validComponents = array_values(array_filter($components, 'is_array'));
             $grade = $this->route('grade');
             $existingPivot = $grade instanceof Grade && $this->filled('subject_id')
                 ? $grade->subjects()->where('subject_id', $this->input('subject_id'))->first()?->pivot
                 : null;
 
-            $effectiveComponents = $this->has('components') ? $components : ($existingPivot?->components ?? []);
+            $effectiveComponents = $this->has('components') ? $validComponents : ($existingPivot?->components ?? []);
             $effectiveSemester = $this->input('semester') ?? $existingPivot?->semester;
             $effectiveFinalMin = $this->has('final_min_marks')
                 ? $this->input('final_min_marks')
@@ -67,12 +72,12 @@ class UpdateGradeSubjectsRequest extends FormRequest
                 $effectiveFinalMin,
             );
 
-            if (! $this->filled('min_marks') || empty($components)) {
+            if (! $this->filled('min_marks') || empty($validComponents)) {
                 return;
             }
 
             $useMedian = filter_var($this->input('use_monthly_median', false), FILTER_VALIDATE_BOOLEAN);
-            $totalMarks = app(GradingComponentService::class)->totalMarks($components, $useMedian, $effectiveSemester);
+            $totalMarks = app(GradingComponentService::class)->totalMarks($validComponents, $useMedian, $effectiveSemester);
 
             if ((float) $this->min_marks > $totalMarks) {
                 $validator->errors()->add(

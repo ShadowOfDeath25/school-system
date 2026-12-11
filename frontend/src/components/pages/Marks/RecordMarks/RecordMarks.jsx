@@ -111,11 +111,16 @@ export default function RecordMarks() {
     const handlePromote = async () => {
         setPromoting(true);
         try {
-            await axiosClient.post(`marks/second-round/${studentId}/promote`);
-            showSnackbar("تم ترقية الطالب بنجاح");
+            const res = await axiosClient.post(`marks/second-round/${studentId}/promote`);
+            const passed = res.data?.second_round_passed;
+            if (passed === false) {
+                showSnackbar("تم تسجيل رسوب الطالب في الدور الثاني", "warning");
+            } else {
+                showSnackbar("تم تسجيل نجاح الطالب في الدور الثاني");
+            }
             navigate("/marks/second-round");
         } catch (error) {
-            showSnackbar("حدث خطأ أثناء ترقية الطالب", "error");
+            showSnackbar("حدث خطأ أثناء اعتماد نتيجة الدور الثاني", "error");
             setPromoting(false);
         }
     };
@@ -290,10 +295,11 @@ export default function RecordMarks() {
                 {round === 'second' && (
                     <button
                         onClick={handlePromote}
-                        disabled={promoting}
+                        disabled={promoting || saving || dirtyCount > 0}
                         className={localStyles.promoteButton}
+                        title={dirtyCount > 0 ? "يرجى حفظ التغييرات أولاً" : undefined}
                     >
-                        {promoting ? "جاري الترقية..." : "ترقية الطالب"}
+                        {promoting ? "جاري الاعتماد..." : "اعتماد نتيجة الدور الثاني"}
                     </button>
                 )}
             </div>

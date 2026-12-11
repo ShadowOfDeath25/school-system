@@ -94,7 +94,9 @@ it('checks passedFinalGate for null, zero, positive thresholds, and subjects wit
         'final_min_marks' => 25,
         'components' => [['id' => 'final', 'marks' => 60, 'is_final_exam' => true]],
     ]);
-    expect($gated->passedFinalGate(24.9))->toBeFalse()
+    expect($gated->maxFinalExamScore())->toBe(60.0)
+        ->and($gated->getFinalExamScore(['final' => 24.9]))->toBe(24.9)
+        ->and($gated->passedFinalGate(24.9))->toBeFalse()
         ->and($gated->passedFinalGate(25.0))->toBeTrue()
         ->and($gated->passedFinalGate(40.0))->toBeTrue();
 

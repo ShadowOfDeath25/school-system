@@ -15,6 +15,10 @@ trait ValidatesFinalExamGate
         mixed $effectiveFinalMinMarks,
     ): void {
         foreach ($submittedComponents as $index => $component) {
+            if (! is_array($component)) {
+                continue;
+            }
+
             $isMonthly = filter_var($component['is_monthly_exam'] ?? false, FILTER_VALIDATE_BOOLEAN);
             $isFinal = filter_var($component['is_final_exam'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
@@ -25,6 +29,8 @@ trait ValidatesFinalExamGate
                 );
             }
         }
+
+        $effectiveComponents = array_values(array_filter($effectiveComponents, 'is_array'));
 
         if ($effectiveFinalMinMarks === null || $effectiveFinalMinMarks === '' || empty($effectiveComponents)) {
             return;

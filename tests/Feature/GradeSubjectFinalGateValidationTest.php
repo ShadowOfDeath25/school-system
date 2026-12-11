@@ -133,3 +133,21 @@ it('checks existing pivot final_min_marks against updated components when final_
         ],
     ])->assertUnprocessable()->assertJsonValidationErrors(['final_min_marks']);
 });
+
+it('returns 422 instead of 500 when components input is malformed', function () {
+    $this->postJson("/api/grades/{$this->grade->id}/subjects", [
+        'subject_id' => $this->subject->id,
+        'min_marks' => 10,
+        'semester' => 'الاول',
+        'language' => 'عربي',
+        'components' => 'bad',
+    ])->assertUnprocessable();
+
+    $this->putJson("/api/grades/{$this->grade->id}/subjects", [
+        'subject_id' => $this->subject->id,
+        'min_marks' => 10,
+        'semester' => 'الاول',
+        'language' => 'عربي',
+        'components' => ['bad'],
+    ])->assertUnprocessable();
+});

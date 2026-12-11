@@ -160,7 +160,7 @@ class GradeSubject extends Pivot
             return 0.0;
         }
 
-        if (Semester::normalize($this->semester) === Semester::YearLong) {
+        if (filled($this->semester) && Semester::normalize($this->semester) === Semester::YearLong) {
             $s1Finals = $finalComponents->filter(fn ($c) => GradingComponentService::isSemester1ComponentId((string) ($c['id'] ?? '')));
             $s2Finals = $finalComponents->filter(fn ($c) => GradingComponentService::isSemester2ComponentId((string) ($c['id'] ?? '')));
             $otherFinals = $finalComponents->reject(fn ($c) => $s1Finals->contains($c) || $s2Finals->contains($c));

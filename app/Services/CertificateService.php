@@ -213,8 +213,9 @@ class CertificateService
                 $minThreshold = $combinedMax > 0 ? min($combinedMin, $combinedMax) : $combinedMin;
                 $totalPassed = $combinedMarks !== null && $combinedMarks >= $minThreshold;
                 $hasSecondRound = $secondRoundGS->contains($gs->id);
+                $applyCombinedFinalGate = $compMarks === null && (! $isWholeYear || ($hasFirst && $hasSecond));
 
-                if ($compMarks === null) {
+                if ($applyCombinedFinalGate) {
                     $finalScore = $gs->getFinalExamScore($gsCompMarks);
                     $finalPassed = ($passedSecondRound && $hasSecondRound) || $gs->passedFinalGate($finalScore);
                 } else {
@@ -336,10 +337,12 @@ class CertificateService
         $key = $gs->id . '|' . $semester;
         $firstTotal = (float) ($firstRoundMarks->get($key, 0));
         $hasAnyMark = $firstRoundMarks->has($key);
-        $hasSecond = $secondRoundGS->contains($gs->id);
+        $isWholeYear = filled($gs->semester) && Semester::normalize($gs->semester) === Semester::YearLong;
+        $subjectMatchesSemester = ! filled($gs->semester) || $isWholeYear || Semester::normalize($gs->semester) === Semester::normalize($semester);
+        $hasSecond = $subjectMatchesSemester && $secondRoundGS->contains($gs->id);
         $maxMarks = $componentMarks !== null ? $componentMarks : (float) $gs->total_marks;
         $minMarks = $componentMarks !== null ? 0 : (float) $gs->min_marks;
-        $applyFinalGate = $componentMarks === null && Semester::normalize($gs->semester) !== Semester::YearLong;
+        $applyFinalGate = $componentMarks === null && ! $isWholeYear;
 
         if (!$hasAnyMark && !$hasSecond) {
             $effective = null;
@@ -348,8 +351,9 @@ class CertificateService
             $passed = false;
         } else {
             $effective = $firstTotal;
-            if ($passedSecondRound && $hasSecond && $firstTotal < $minMarks) {
-                $effective = $minMarks;
+            $round2Min = $isWholeYear ? $minMarks / 2 : $minMarks;
+            if ($passedSecondRound && $hasSecond && $firstTotal < $round2Min) {
+                $effective = $round2Min;
             }
             $minThreshold = $maxMarks > 0 ? min($minMarks, $maxMarks) : $minMarks;
             $totalPassed = $effective >= $minThreshold;

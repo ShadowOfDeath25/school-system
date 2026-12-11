@@ -290,8 +290,10 @@ it('recomputes promoteSecondRound and supplementary endpoints server-side', func
 
     $batch = $this->engine->execute('2091/2092', 5, [$sFail->id, $sPass->id], $this->user);
 
-    // promoteSecondRound must NOT blindly set true
-    $this->postJson("/api/marks/second-round/{$sFail->id}/promote")->assertSuccessful();
+    // promoteSecondRound must NOT blindly set true and returns second_round_passed
+    $this->postJson("/api/marks/second-round/{$sFail->id}/promote")
+        ->assertSuccessful()
+        ->assertJsonPath('second_round_passed', false);
     expect($batch->batchStudents()->where('student_id', $sFail->id)->firstOrFail()->second_round_passed)->toBeFalse();
 
     // supplementarySubjects returns round-1 passed and server-resolved pass status

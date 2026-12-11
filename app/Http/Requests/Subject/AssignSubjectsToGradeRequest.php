@@ -47,8 +47,13 @@ class AssignSubjectsToGradeRequest extends FormRequest
     {
         $validator->after(function ($validator) {
             $components = $this->input('components', []);
+            if (! is_array($components)) {
+                return;
+            }
+
+            $validComponents = array_values(array_filter($components, 'is_array'));
             $useMedian = filter_var($this->input('use_monthly_median', false), FILTER_VALIDATE_BOOLEAN);
-            $totalMarks = app(GradingComponentService::class)->totalMarks($components, $useMedian, $this->semester);
+            $totalMarks = app(GradingComponentService::class)->totalMarks($validComponents, $useMedian, $this->semester);
 
             if ((float) $this->min_marks > $totalMarks) {
                 $validator->errors()->add(
@@ -60,9 +65,9 @@ class AssignSubjectsToGradeRequest extends FormRequest
             $this->validateFinalExamGate(
                 $validator,
                 $components,
-                $components,
-                $this->input('semester'),
-                $this->input('final_min_marks'),
+                $validComponents,
+                $this->filled('semester') ? $this->input('semester') : null,
+                $this->filled('semester') ? $this->input('final_min_marks') : null,
             );
         });
     }
