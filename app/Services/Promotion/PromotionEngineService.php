@@ -122,16 +122,36 @@ class PromotionEngineService
     public function resolveSecondRound(
         PromotionBatch $batch,
         Student $student,
-        array $subjectResults,
+        array $subjectResults = [],
     ): void {
-        DB::transaction(function () use ($batch, $student, $subjectResults) {
+        DB::transaction(function () use ($batch, $student) {
             $batchStudent = PromotionBatchStudent::where('promotion_batch_id', $batch->id)
                 ->where('student_id', $student->id)
                 ->where('decision', 'دور_ثاني')
                 ->whereNull('second_round_passed')
+                ->where('rolled_back', false)
                 ->firstOrFail();
 
-            $allPassed = collect($subjectResults)->every(fn ($r) => $r['passed']);
+            $year = AcademicYear::where('name', $batch->from_academic_year)->firstOrFail();
+
+            $first = $this->eligibility->evaluateStudent($student, $year, 'first');
+            $firstPassedByGs = $first['subjects']
+                ->keyBy('grade_subject_id')
+                ->map(fn ($r) => (bool) $r['passed']);
+
+            $second = $this->eligibility->evaluateStudent($student, $year, 'second');
+            $secondByGs = $second['subjects']->keyBy('grade_subject_id');
+
+            $allGsIds = $firstPassedByGs->keys()->merge($secondByGs->keys())->unique();
+            $allPassed = $allGsIds->every(function ($gsId) use ($firstPassedByGs, $secondByGs) {
+                if ($firstPassedByGs->get($gsId, false)) {
+                    return true;
+                }
+
+                $secondRow = $secondByGs->get($gsId);
+
+                return $secondRow !== null && (bool) $secondRow['passed'];
+            });
 
             $batchStudent->update([
                 'second_round_passed' => $allPassed,

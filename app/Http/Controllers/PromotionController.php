@@ -102,7 +102,7 @@ class PromotionController extends Controller
         $this->engine->resolveSecondRound(
             $batch,
             $student,
-            $request->input('results'),
+            $request->input('results', []) ?? [],
         );
 
         return response()->json(['message' => 'تم تحديث نتيجة الدور الثاني بنجاح']);
@@ -146,15 +146,25 @@ class PromotionController extends Controller
         $fromYear = AcademicYear::where('name', $batch->from_academic_year)->firstOrFail();
 
         $eligibility = app(PromotionEligibilityService::class);
-        $result = $eligibility->evaluateStudent($student, $fromYear);
+        $first = $eligibility->evaluateStudent($student, $fromYear, 'first');
+        $second = $eligibility->evaluateStudent($student, $fromYear, 'second');
+        $secondByGs = $second['subjects']->keyBy('grade_subject_id');
 
-        $subjects = $result['subjects']->map(fn ($s) => [
-            'grade_subject_id' => $s['grade_subject_id'],
-            'subject_name' => $s['subject_name'],
-            'total_marks' => $s['total_marks'],
-            'min_marks' => $s['min_marks'],
-            'passed' => $s['passed'],
-        ])->values();
+        $subjects = $first['subjects']->map(function ($s) use ($secondByGs) {
+            $secondRow = $secondByGs->get($s['grade_subject_id']);
+            $passedFirst = (bool) $s['passed'];
+            $resolvedPassed = $passedFirst || ($secondRow !== null && (bool) $secondRow['passed']);
+
+            return [
+                'grade_subject_id' => $s['grade_subject_id'],
+                'subject_name' => $s['subject_name'],
+                'total_marks' => $s['total_marks'],
+                'min_marks' => $s['min_marks'],
+                'passed' => $passedFirst,
+                'second_round_marks' => $secondRow['total_marks'] ?? 0,
+                'resolved_passed' => $resolvedPassed,
+            ];
+        })->values();
 
         return response()->json(['subjects' => $subjects]);
     }

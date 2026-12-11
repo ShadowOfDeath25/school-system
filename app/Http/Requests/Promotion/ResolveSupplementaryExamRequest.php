@@ -16,9 +16,9 @@ class ResolveSupplementaryExamRequest extends FormRequest
         return [
             'promotion_batch_id' => ['required', 'integer', 'exists:promotion_batches,id'],
             'student_id' => ['required', 'integer', 'exists:students,id'],
-            'results' => ['required', 'array', 'min:1'],
-            'results.*.grade_subject_id' => ['required', 'integer', 'exists:grade_subject,id'],
-            'results.*.passed' => ['required', 'boolean'],
+            'results' => ['nullable', 'array'],
+            'results.*.grade_subject_id' => ['required_with:results', 'integer', 'exists:grade_subject,id'],
+            'results.*.passed' => ['nullable', 'boolean'],
         ];
     }
 }

@@ -14,7 +14,6 @@ export default function SupplementaryExamResolution() {
     const [saving, setSaving] = useState(false);
     const [student, setStudent] = useState(null);
     const [subjects, setSubjects] = useState([]);
-    const [results, setResults] = useState({});
 
     useEffect(() => {
         let cancelled = false;
@@ -55,27 +54,15 @@ export default function SupplementaryExamResolution() {
         return () => { cancelled = true; };
     }, [batchId, studentId]);
 
-    const toggleSubject = (gradeSubjectId, passed) => {
-        setResults((prev) => ({ ...prev, [gradeSubjectId]: passed }));
-    };
-
     const handleSave = async () => {
-        const subjectResults = Object.entries(results).map(([id, passed]) => ({
-            grade_subject_id: Number(id),
-            passed,
-        }));
-
-        if (subjectResults.length === 0) {
-            showSnackbar("يرجى تحديد نتائج المواد", "error");
-            return;
-        }
-
         setSaving(true);
         try {
             await axiosClient.post("/promotion/supplementary-exam/resolve", {
                 promotion_batch_id: Number(batchId),
                 student_id: Number(studentId),
-                results: subjectResults,
+                results: subjects.map((subject) => ({
+                    grade_subject_id: subject.grade_subject_id,
+                })),
             });
             showSnackbar("تم حفظ نتائج الدور الثاني بنجاح");
             navigate(`/marks/promotions/batches/${batchId}`);
@@ -124,28 +111,20 @@ export default function SupplementaryExamResolution() {
                             <div key={subject.grade_subject_id} className={styles.subjectRow}>
                                 <span style={{ flex: 1 }}>
                                     {subject.subject_name}
-                                    {subject.passed && (
-                                        <span style={{ color: 'green', marginRight: 10, fontSize: '0.85rem' }}>(ناجح)</span>
-                                    )}
                                 </span>
-                                <label>
-                                    <input
-                                        type="radio"
-                                        name={`subject-${subject.grade_subject_id}`}
-                                        checked={results[subject.grade_subject_id] === true}
-                                        onChange={() => toggleSubject(subject.grade_subject_id, true)}
-                                    />
-                                    ناجح
-                                </label>
-                                <label>
-                                    <input
-                                        type="radio"
-                                        name={`subject-${subject.grade_subject_id}`}
-                                        checked={results[subject.grade_subject_id] === false}
-                                        onChange={() => toggleSubject(subject.grade_subject_id, false)}
-                                    />
-                                    راسب
-                                </label>
+                                {subject.passed ? (
+                                    <span style={{ color: 'green', fontWeight: 600 }}>
+                                        (ناجح - دور أول)
+                                    </span>
+                                ) : subject.resolved_passed ? (
+                                    <span style={{ color: 'green', fontWeight: 600 }}>
+                                        ناجح (دور ثاني: {subject.second_round_marks})
+                                    </span>
+                                ) : (
+                                    <span style={{ color: 'red', fontWeight: 600 }}>
+                                        راسب (دور ثاني: {subject.second_round_marks ?? 0})
+                                    </span>
+                                )}
                             </div>
                         ))}
                     </div>

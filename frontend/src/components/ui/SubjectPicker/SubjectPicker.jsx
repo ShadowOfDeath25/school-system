@@ -95,6 +95,7 @@ const serializeComponents = (components, semester) => {
 const toEditorValues = ({subject, includeSubject}) => ({
     subject_id: includeSubject ? '' : subject?.id,
     min_marks: subject?.min_marks ?? 0,
+    final_min_marks: subject?.final_min_marks ?? '',
     added_to_total: subject ? !!subject.added_to_total : true,
     added_to_report: subject ? !!subject.added_to_report : true,
     semester: normalizeSemester(subject?.semester),
@@ -329,6 +330,16 @@ function SubjectGradingModal({
                             placeholder="درجة النجاح"
                             min={0}
                             value={values.min_marks}
+                            handleChange={updateValue}
+                            isModal
+                        />
+                        <InputField
+                            name="final_min_marks"
+                            type="number"
+                            label="الحد الأدنى للامتحان النهائي"
+                            placeholder="الحد الأدنى للامتحان النهائي"
+                            min={0}
+                            value={values.final_min_marks ?? ''}
                             handleChange={updateValue}
                             isModal
                         />
@@ -614,6 +625,9 @@ export default function SubjectPicker({grade, title, config = {}, language}) {
         const payload = {
             subject_id: mode === 'edit' ? editor.subject.id : data.subject_id,
             min_marks: Number(data.min_marks ?? 0),
+            final_min_marks: data.final_min_marks !== '' && data.final_min_marks !== null && data.final_min_marks !== undefined
+                ? Number(data.final_min_marks)
+                : null,
             added_to_total: !!data.added_to_total,
             added_to_report: !!data.added_to_report,
             semester: data.semester,

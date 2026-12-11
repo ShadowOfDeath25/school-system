@@ -17,6 +17,7 @@ use App\Models\PromotionBatchStudent;
 use App\Models\Student;
 use App\Models\StudentSecretAssignment;
 use App\Services\GradingComponentService;
+use App\Services\Promotion\PromotionEngineService;
 use App\Traits\HasCRUD;
 use App\Traits\HasFilters;
 use Illuminate\Http\JsonResponse;
@@ -179,7 +180,7 @@ class MarksController extends Controller
         return response()->json(['academic_year' => $years]);
     }
 
-    public function promoteSecondRound(Request $request, Student $student): JsonResponse
+    public function promoteSecondRound(Request $request, Student $student, PromotionEngineService $engine): JsonResponse
     {
         $batchStudent = PromotionBatchStudent::where('student_id', $student->id)
             ->where('decision', 'دور_ثاني')
@@ -188,10 +189,7 @@ class MarksController extends Controller
             ->with('batch')
             ->firstOrFail();
 
-        $batchStudent->update([
-            'second_round_passed' => true,
-            'notes' => 'دور ثاني - نجح',
-        ]);
+        $engine->resolveSecondRound($batchStudent->batch, $student);
 
         return response()->json(['message' => 'تم تسجيل نتيجة الدور الثاني بنجاح']);
     }
