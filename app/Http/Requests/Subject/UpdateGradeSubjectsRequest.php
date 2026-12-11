@@ -2,12 +2,15 @@
 
 namespace App\Http\Requests\Subject;
 
+use App\Http\Requests\Subject\Concerns\ValidatesFinalExamGate;
+use App\Models\Grade;
 use App\Services\GradingComponentService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateGradeSubjectsRequest extends FormRequest
 {
+    use ValidatesFinalExamGate;
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -25,6 +28,7 @@ class UpdateGradeSubjectsRequest extends FormRequest
     {
         return [
             'min_marks' => ['numeric', 'min:0'],
+            'final_min_marks' => ['nullable', 'numeric', 'min:0'],
             'subject_id' => ['required', 'exists:subjects,id'],
             'components' => ['array', 'min:1'],
             'components.*.id' => ['nullable', 'string', 'max:255'],
@@ -44,13 +48,31 @@ class UpdateGradeSubjectsRequest extends FormRequest
     {
         $validator->after(function ($validator) {
             $components = $this->input('components', []);
+            $grade = $this->route('grade');
+            $existingPivot = $grade instanceof Grade && $this->filled('subject_id')
+                ? $grade->subjects()->where('subject_id', $this->input('subject_id'))->first()?->pivot
+                : null;
+
+            $effectiveComponents = $this->has('components') ? $components : ($existingPivot?->components ?? []);
+            $effectiveSemester = $this->input('semester') ?? $existingPivot?->semester;
+            $effectiveFinalMin = $this->has('final_min_marks')
+                ? $this->input('final_min_marks')
+                : $existingPivot?->final_min_marks;
+
+            $this->validateFinalExamGate(
+                $validator,
+                $components,
+                $effectiveComponents,
+                $effectiveSemester,
+                $effectiveFinalMin,
+            );
 
             if (! $this->filled('min_marks') || empty($components)) {
                 return;
             }
 
             $useMedian = filter_var($this->input('use_monthly_median', false), FILTER_VALIDATE_BOOLEAN);
-            $totalMarks = app(GradingComponentService::class)->totalMarks($components, $useMedian, $this->semester);
+            $totalMarks = app(GradingComponentService::class)->totalMarks($components, $useMedian, $effectiveSemester);
 
             if ((float) $this->min_marks > $totalMarks) {
                 $validator->errors()->add(

@@ -2,12 +2,14 @@
 
 namespace App\Http\Requests\Subject;
 
+use App\Http\Requests\Subject\Concerns\ValidatesFinalExamGate;
 use App\Services\GradingComponentService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class AssignSubjectsToGradeRequest extends FormRequest
 {
+    use ValidatesFinalExamGate;
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -26,6 +28,7 @@ class AssignSubjectsToGradeRequest extends FormRequest
         return [
             'subject_id' => ['required', 'exists:subjects,id'],
             'min_marks' => ['numeric', 'required', 'min:0'],
+            'final_min_marks' => ['nullable', 'numeric', 'min:0'],
             'components' => ['required', 'array', 'min:1'],
             'components.*.id' => ['nullable', 'string', 'max:255'],
             'components.*.name' => ['required', 'string', 'max:255'],
@@ -53,6 +56,14 @@ class AssignSubjectsToGradeRequest extends FormRequest
                     'الحد الأدنى للدرجات لا يمكن أن يكون أكبر من مجموع درجات المكونات.'
                 );
             }
+
+            $this->validateFinalExamGate(
+                $validator,
+                $components,
+                $components,
+                $this->input('semester'),
+                $this->input('final_min_marks'),
+            );
         });
     }
 }
