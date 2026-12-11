@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'readex-pro';src:url('fonts/ReadexPro.ttf') format('truetype');font-weight:100 900;}
+:root{--primary-color:#1b223c;--primary-text-color:#fefffe;--secondary-color:#bfa15c;--ternary-text-color:#cbab62;--color-danger:#be434a;--container-box-shadow:0 0 6px 2px rgba(0,0,0,.2);--container-border:5px solid var(--secondary-color);}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'readex-pro',sans-serif}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#0e1222;color:var(--primary-text-color)}
+.scene{position:absolute;inset:0;display:none;background:#0e1222;overflow:hidden}
+.scene.on{display:block}
+[data-s]{opacity:0}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center}
+/* scene 1 */
+.paper{position:absolute;width:380px;height:500px;background:#f4f1e8;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.45);padding:34px;color:#333}
+.paper i{display:block;height:12px;background:#c9c5b8;margin-bottom:22px;border-radius:3px}
+.paper b{display:block;font-size:30px;color:#444;margin-bottom:26px}
+.paper.red{background:#f1d4d6;box-shadow:0 0 0 6px var(--color-danger),0 12px 30px rgba(0,0,0,.5)}
+.hookline{position:absolute;bottom:110px;left:0;right:0;text-align:center;font-size:76px;font-weight:700;line-height:1.3}
+.hookline em{font-style:normal;color:var(--secondary-color)}
+/* scene 2 */
+.hero{width:1300px;padding:56px;border-radius:16px;background:linear-gradient(135deg,#1b223c 0%,#273152 100%);box-shadow:var(--container-box-shadow);display:flex;flex-direction:column;align-items:center;gap:14px}
+.logoFrame{width:150px;height:150px;border-radius:50%;background:#fefffe;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.logoFrame img{width:70%;height:70%;object-fit:contain}
+.hero h1{font-size:68px}.hero p{font-size:34px;opacity:.85}
+.tiles{width:1300px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:26px}
+.tile{display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:12px;background:var(--primary-color);border-bottom:var(--container-border);box-shadow:var(--container-box-shadow)}
+.tileIcon{width:56px;height:56px;border-radius:10px;background:var(--secondary-color);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px}
+.tile strong{font-size:28px;display:block}.tile small{font-size:20px;opacity:.6}
+/* app shell */
+.nav{position:absolute;top:0;left:0;right:0;height:84px;background:var(--primary-color);border-bottom:3px solid var(--secondary-color);display:flex;align-items:center;padding:0 40px;gap:18px;font-size:30px;font-weight:600}
+.nav img{width:54px;height:54px;background:#fff;border-radius:50%;padding:6px}
+.page{position:absolute;top:84px;left:0;right:0;bottom:0;padding:36px 120px}
+.page h2{font-size:44px;margin-bottom:22px}
+.btn{display:inline-block;padding:14px 34px;border-radius:8px;background:#bfa15c;color:#1b223c;font-weight:700;font-size:28px;transition:none}
+.btn.out{background:transparent;border:2px solid #bfa15c;color:#bfa15c}
+.btn.pressed{transform:scale(.94);filter:brightness(.85)}
+.box{background:var(--primary-color);border-top:var(--container-border);box-shadow:var(--container-box-shadow);padding:20px}
+TABLE{width:100%;border-collapse:collapse;font-size:27px}
+th{text-align:start;padding:12px 10px;border-bottom:2px solid var(--secondary-color);font-weight:600}
+td{padding:0 10px;height:66px;border-bottom:2px solid rgba(191,161,92,.24)}
+.snack{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);padding:20px 44px;border-radius:8px;background:#2e7d32;color:#fff;font-size:32px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:26px 60px}
+.field label{display:block;font-size:24px;margin-bottom:8px;opacity:.9}
+.field div{height:66px;border:2px solid var(--secondary-color);border-radius:10px;background:rgba(255,255,255,.08);padding:0 18px;display:flex;align-items:center;font-size:30px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:20px}
+.stat{display:flex;direction:ltr;background:var(--primary-color);box-shadow:var(--container-box-shadow);min-height:120px}
+.stat .t{width:100%;padding:14px;direction:rtl}.stat h4{font-size:24px;margin-bottom:8px}.stat span{font-size:40px;font-weight:600}
+.stat .ic{width:30%;display:flex;align-items:center;justify-content:center;font-size:48px}
+.upload{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;margin-top:18px;border:2px dashed var(--secondary-color);border-radius:8px;background:rgba(255,255,255,.04);font-size:28px}
+.cursor{position:absolute;width:36px;height:36px;z-index:50;display:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.outro .big{font-size:96px;font-weight:800}.outro .big em{font-style:normal;color:var(--secondary-color)}
+</style></head><body>
+
+<!-- Scene 1: hook -->
+<div class="scene" id="s1">
+  <div class="paper" data-paper="0" style="left:300px;top:150px"><b>كشف رصد</b><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="paper" data-paper="1" style="left:560px;top:190px"><b>أرقام الجلوس</b><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="paper" data-paper="2" style="left:820px;top:140px"><b>الأرقام السرية</b><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="paper" data-paper="3" style="left:1080px;top:200px"><b>الدرجات</b><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="paper" data-paper="4" data-lost="1" style="left:1340px;top:150px"><b>كشف الكونترول</b><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="hookline" data-s="1.1" data-d="0.4">ورقة واحدة <em>تضيع</em>... وتضيع الدرجات</div>
+</div>
+
+<!-- Scene 2: reveal -->
+<div class="scene" id="s2"><div class="center">
+  <div class="hero" data-s="0.1" data-d="0.5"><div class="logoFrame"><img src="logo.svg"></div><h1>أهلاً بك</h1><p>نظام إدارة مدرسة التربية الحديثة الخاصة</p></div>
+  <div class="tiles">
+    <div class="tile" data-s="1.0"><span class="tileIcon">🚀</span><span><strong>ارقام الجلوس</strong><small>الكونترول</small></span></div>
+    <div class="tile" data-s="1.3"><span class="tileIcon">🚀</span><span><strong>الرقم السري</strong><small>الكونترول</small></span></div>
+    <div class="tile" data-s="1.6"><span class="tileIcon">🚀</span><span><strong>شيت الكونترول</strong><small>الكونترول - الدرجات</small></span></div>
+  </div>
+</div></div>
+
+<!-- Scene 3: seat numbers -->
+<div class="scene" id="s3">
+  <div class="nav"><img src="logo.svg"><span>مدرسة التربية الحديثة الخاصة</span></div>
+  <div class="page">
+    <h2 data-s="0">ارقام الجلوس <span class="btn" id="b3" data-press="0.9" style="font-size:24px;margin-inline-start:30px">تخصيص أرقام الجلوس</span></h2>
+    <div class="box"><table><thead><tr><th>اسم الطالب</th><th>رقم الجلوس</th><th>العام الدراسي</th><th>الصف</th><th>اللغة</th></tr></thead><tbody id="rows3"></tbody></table></div>
+  </div>
+  <div class="snack" data-s="1.0" data-e="2.4">تم تخصيص أرقام الجلوس بنجاح</div>
+  <img class="cursor" id="cur3" src="cursor.svg">
+</div>
+
+<!-- Scene 4: secret numbers -->
+<div class="scene" id="s4">
+  <div class="nav"><img src="logo.svg"><span>مدرسة التربية الحديثة الخاصة</span></div>
+  <div class="page">
+    <h2 data-s="0">إضافة رقم سري</h2>
+    <div class="box" style="padding:36px"><div class="form">
+      <div class="field"><label>العام الدراسي</label><div>٢٠٢٦ / ٢٠٢٧</div></div>
+      <div class="field"><label>الفصل الدراسي</label><div>الفصل الدراسي الأول</div></div>
+      <div class="field"><label>رقم الجلوس من</label><div data-type="١٠٠١" data-s="0.4" data-d="0.5"></div></div>
+      <div class="field"><label>رقم الجلوس إلى</label><div data-type="١٠٤٨" data-s="0.9" data-d="0.5"></div></div>
+      <div class="field"><label>الرقم السري من</label><div data-type="٥٠٠١" data-s="1.4" data-d="0.5"></div></div>
+      <div class="field"><label>الرقم السري إلى</label><div data-type="٥٠٤٨" data-s="1.9" data-d="0.5"></div></div>
+    </div><div style="margin-top:34px"><span class="btn" id="b4" data-press="2.7">حفظ</span></div></div>
+  </div>
+  <div class="snack" data-s="2.8">تم اضافة الرقم السري بنجاح</div>
+  <img class="cursor" id="cur4" src="cursor.svg">
+</div>
+
+<!-- Scene 5: control sheet -->
+<div class="scene" id="s5">
+  <div class="nav"><img src="logo.svg"><span>مدرسة التربية الحديثة الخاصة</span></div>
+  <div class="page">
+    <h2 data-s="0">شيت الكونترول</h2>
+    <div class="box"><div style="display:flex;justify-content:space-between;align-items:center;font-size:30px"><span>تصدير الشيت — الصف الرابع</span><span class="btn" id="b5" data-press="0.6">تصدير Excel</span></div>
+      <div class="upload" data-s="1.5"><span>📄 control_sheet_demo.xlsx</span><span class="btn out" id="b5b" data-press="3.0" style="font-size:24px">تأكيد وحفظ الدرجات</span></div>
+    </div>
+    <div class="cards">
+      <div class="stat" data-s="2.0"><div class="t"><h4>الطلاب</h4><span>٤٨</span></div><div class="ic" style="background:#9d5c07">👥</div></div>
+      <div class="stat" data-s="2.25"><div class="t"><h4>درجات صحيحة</h4><span>٤٨</span></div><div class="ic" style="background:#3e9d07">✔</div></div>
+      <div class="stat" data-s="2.5"><div class="t"><h4>خانات فارغة</h4><span>٠</span></div><div class="ic" style="background:#0c079d">▢</div></div>
+    </div>
+  </div>
+  <div class="snack" data-s="0.8" data-e="1.5">تم تصدير الشيت بنجاح</div>
+  <div class="snack" data-s="3.15">تم حفظ الدرجات (تم حفظ ٤٨ درجة)</div>
+  <img class="cursor" id="cur5" src="cursor.svg">
+</div>
+
+<!-- Scene 6: outro -->
+<div class="scene outro" id="s6"><div class="center">
+  <div class="logoFrame" data-s="0" style="width:170px;height:170px"><img src="logo.svg"></div>
+  <div class="big" data-s="0.25">الكونترول بدون <em>ورق ضائع</em></div>
+  <div style="font-size:34px;opacity:.8" data-s="0.6">نظام إدارة مدرسة التربية الحديثة الخاصة</div>
+</div></div>
+
+<script>
+const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>1-Math.pow(1-clamp(x),3);
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const SCENES=[[0,3],[3,6],[6,10],[10,14],[14,18],[18,20]];
+const CURSOR={ // [localTime, selector]
+  s3:[[0,null],[0.6,'#b3'],[1.0,'#b3']],
+  s4:[[1.4,null],[2.4,'#b4'],[3.0,'#b4']],
+  s5:[[0,null],[0.45,'#b5'],[1.0,'#b5'],[2.7,'#b5b'],[3.4,'#b5b']]
+};
+// build seat rows
+const names=['طالب تجريبي ١','طالبة تجريبية ٢','طالب تجريبي ٣','طالبة تجريبية ٤','طالب تجريبي ٥','طالبة تجريبية ٦'];
+const rows=document.getElementById('rows3');
+names.forEach((n,i)=>{const tr=document.createElement('tr');tr.dataset.s=(1.2+i*0.42).toFixed(2);
+  tr.innerHTML=`<td>${n}</td><td style="color:#cbab62;font-weight:700">${ar(1001+i)}</td><td>${ar('2026')} / ${ar('2027')}</td><td>الرابع</td><td>عربي</td>`;rows.appendChild(tr);});
+// cursor svg
+const cs=document.createElement('canvas');
+fetch('cursor.svg').catch(()=>{});
+let loaded=false;
+function render(t){
+  SCENES.forEach(([a,b],i)=>{
+    const el=document.getElementById('s'+(i+1));const on=t>=a&&(t<b||(i==5&&t<=b));el.classList.toggle('on',on);
+    if(!on)return;const lt=t-a;
+    const fin=i==0?1:clamp(lt/0.25),fout=i==5?1:clamp((b-t)/0.25);el.style.opacity=Math.min(fin,fout);
+    el.querySelectorAll('[data-s]').forEach(n=>{
+      const s=+n.dataset.s,d=+(n.dataset.d||0.35);let p=ease((lt-s)/d);let o=p;
+      if(n.dataset.e)o*=1-clamp((lt-(+n.dataset.e))/0.2);
+      n.style.opacity=o;
+      if(!n.classList.contains('snack')&&n.tagName!='TR')n.style.transform=`translateY(${(1-p)*24}px)`;
+      else if(n.classList.contains('snack'))n.style.transform=`translateX(-50%) translateY(${(1-p)*30}px)`;
+      if(n.dataset.type){const k=Math.round(clamp((lt-s)/d)*n.dataset.type.length);n.textContent=n.dataset.type.slice(0,k);n.style.opacity=1;}
+    });
+    el.querySelectorAll('[data-press]').forEach(n=>{const s=+n.dataset.press;n.classList.toggle('pressed',lt>=s&&lt<s+0.18);});
+    el.querySelectorAll('[data-paper]').forEach(n=>{
+      const k=+n.dataset.paper,s=0.1+k*0.14,p=ease((lt-s)/0.4);let x=(1-p)*-1900*0,y=(1-p)*-900;
+      let rot=(k-2)*3;let op=1;
+      if(n.dataset.lost){const q=ease((lt-0.9)/0.5);n.classList.toggle('red',lt>0.9);x=q*900;y+=-q*500+q*q*0;rot+=q*40;op=1-clamp((lt-1.2)/0.3);}
+      n.style.opacity=lt<s?0:op;n.style.transform=`translate(${x}px,${y}px) rotate(${rot}deg)`;
+    });
+    const c=CURSOR['s'+(i+1)];const cur=document.getElementById('cur'+(i+1));
+    if(c&&cur){
+      const pts=c.map(([ti,sel])=>{let x=1700,y=1000;if(sel){const r=document.querySelector('#s'+(i+1)+' '+sel).getBoundingClientRect();x=r.left+r.width/2;y=r.top+r.height/2;}return[ti,x,y];});
+      let x=pts[0][1],y=pts[0][2];
+      for(let j=1;j<pts.length;j++){if(lt>=pts[j-1][0]){const q=ease((lt-pts[j-1][0])/Math.max(0.01,pts[j][0]-pts[j-1][0]));x=pts[j-1][1]+(pts[j][1]-pts[j-1][1])*q;y=pts[j-1][2]+(pts[j][2]-pts[j-1][2])*q;}}
+      cur.style.display=lt>=pts[0][0]?'block':'none';cur.style.left=x+'px';cur.style.top=y+'px';
+    }
+  });
+}
+window.render=render;
+window.ready=Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>{}))]);
+render(0);
+</script></body></html>

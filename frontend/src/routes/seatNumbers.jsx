@@ -1,6 +1,7 @@
 import ViewSeatNumbers from "@pages/SeatNumbers/ViewSeatNumbers.jsx";
 import AddSeatNumbers from "@pages/SeatNumbers/AddSeatNumbers.jsx";
 import ViewSeatAssignments from "@pages/SeatNumbers/ViewSeatAssignments.jsx";
+import PrintSeatTickets from "@pages/SeatNumbers/PrintSeatTickets.jsx";
 
 const routes = {
     path: 'seat-numbers',
@@ -40,6 +41,16 @@ const routes = {
                     title: "توزيع أرقام الجلوس",
                 },
                 action: "view seat-numbers"
+            }
+        },
+        {
+            path: 'print',
+            element: <PrintSeatTickets/>,
+            handle: {
+                sidebar: {
+                    title: "طباعة تذاكر الجلوس",
+                },
+                action: "view student-reports"
             }
         }
     ]
