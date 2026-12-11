@@ -22,9 +22,9 @@ class PromotionEligibilityService
         return $this->levelMap[$grade] ?? 'ابتدائي';
     }
 
-    public function evaluateStudent(Student $student, AcademicYear $fromYear): array
+    public function evaluateStudent(Student $student, AcademicYear $fromYear, string $round = 'first'): array
     {
-        $subjects = $this->getStudentMarksBySubject($student, $fromYear, 'first');
+        $subjects = $this->getStudentMarksBySubject($student, $fromYear, $round);
         $gradeSubjects = GradeSubject::with('subject')
             ->whereHas('grade', fn ($q) => $q->where('grade', $student->grade))
             ->where('language', $student->language)
@@ -33,11 +33,15 @@ class PromotionEligibilityService
         $details = [];
 
         foreach ($gradeSubjects as $gs) {
-            $totalMarks = (float) ($subjects->firstWhere('grade_subject_id', $gs->id)?->total ?? 0);
+            $subjectRow = $subjects->firstWhere('grade_subject_id', $gs->id);
+            $totalMarks = (float) ($subjectRow?->total ?? 0);
             $minMarks = (float) $gs->min_marks;
             $achievableMax = $gs->total_marks;
             $effectiveMin = $achievableMax > 0 ? min($minMarks, $achievableMax) : $minMarks;
-            $passed = $totalMarks >= $effectiveMin;
+            $componentMarks = $subjectRow?->component_marks ?? [];
+            $finalExamScore = $gs->getFinalExamScore($componentMarks);
+            $passedFinal = $gs->passedFinalGate($finalExamScore);
+            $passed = $totalMarks >= $effectiveMin && $passedFinal;
             $hasComponents = ! empty($gs->components);
 
             $details[] = [
@@ -47,6 +51,8 @@ class PromotionEligibilityService
                 'min_marks' => $minMarks,
                 'passed' => $hasComponents ? $passed : true,
                 'has_components' => $hasComponents,
+                'final_exam_score' => $finalExamScore,
+                'final_min_marks' => $gs->final_min_marks,
             ];
         }
 
@@ -88,6 +94,7 @@ class PromotionEligibilityService
                     'grade_subject_id' => (int) $gsId,
                     'total' => $total,
                     'min_marks' => $group->first()->min_marks,
+                    'component_marks' => $componentMarks->all(),
                 ];
             })->values();
     }
@@ -95,8 +102,19 @@ class PromotionEligibilityService
     public function isSubjectPassed(Student $student, GradeSubject $gradeSubject, AcademicYear $year, string $round = 'first'): bool
     {
         $marks = $this->getStudentMarksBySubject($student, $year, $round);
-        $total = (float) ($marks->firstWhere('grade_subject_id', $gradeSubject->id)?->total ?? 0);
-        return $total >= (float) $gradeSubject->min_marks;
+        $row = $marks->firstWhere('grade_subject_id', $gradeSubject->id);
+        $total = (float) ($row?->total ?? 0);
+        $minMarks = (float) $gradeSubject->min_marks;
+        $achievableMax = $gradeSubject->total_marks;
+        $effectiveMin = $achievableMax > 0 ? min($minMarks, $achievableMax) : $minMarks;
+
+        if ($total < $effectiveMin) {
+            return false;
+        }
+
+        $finalExamScore = $gradeSubject->getFinalExamScore($row?->component_marks ?? []);
+
+        return $gradeSubject->passedFinalGate($finalExamScore);
     }
 
     public function determineCategory(int $grade, array $subjectResults): string
