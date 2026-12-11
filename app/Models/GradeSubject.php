@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Semester;
 use App\Services\GradingComponentService;
 use App\Traits\LogsActivityInArabic;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,6 +21,7 @@ class GradeSubject extends Pivot
         'subject_id',
         'grade_id',
         'min_marks',
+        'final_min_marks',
         'max_marks',
         'added_to_total',
         'added_to_report',
@@ -31,6 +33,7 @@ class GradeSubject extends Pivot
 
     protected $casts = [
         'components' => 'array',
+        'final_min_marks' => 'float',
         'added_to_total' => 'boolean',
         'added_to_report' => 'boolean',
         'use_monthly_median' => 'boolean',
@@ -115,6 +118,61 @@ class GradeSubject extends Pivot
         return collect($this->components ?? [])
             ->where('is_final_exam', true)
             ->sum(fn ($component) => (float) ($component['marks'] ?? 0));
+    }
+
+    public function getFinalExamScore(mixed $componentMarks): float
+    {
+        $marksMap = collect($componentMarks);
+        if ($marksMap->isEmpty()) {
+            return 0.0;
+        }
+
+        return $this->poolFinalExamComponents(fn (array $c): float => (float) ($marksMap->get($c['id']) ?? 0));
+    }
+
+    public function passedFinalGate(float $finalScore): bool
+    {
+        if ($this->final_min_marks === null || (float) $this->final_min_marks <= 0) {
+            return true;
+        }
+
+        $hasFinalComponents = collect($this->components ?? [])
+            ->contains(fn ($c) => (bool) ($c['is_final_exam'] ?? false));
+
+        if (! $hasFinalComponents) {
+            return true;
+        }
+
+        return $finalScore >= (float) $this->final_min_marks;
+    }
+
+    public function maxFinalExamScore(): float
+    {
+        return $this->poolFinalExamComponents(fn (array $c): float => (float) ($c['marks'] ?? 0));
+    }
+
+    private function poolFinalExamComponents(callable $valueExtractor): float
+    {
+        $finalComponents = collect($this->components ?? [])
+            ->filter(fn ($c) => (bool) ($c['is_final_exam'] ?? false));
+
+        if ($finalComponents->isEmpty()) {
+            return 0.0;
+        }
+
+        if (Semester::normalize($this->semester) === Semester::YearLong) {
+            $s1Finals = $finalComponents->filter(fn ($c) => GradingComponentService::isSemester1ComponentId((string) ($c['id'] ?? '')));
+            $s2Finals = $finalComponents->filter(fn ($c) => GradingComponentService::isSemester2ComponentId((string) ($c['id'] ?? '')));
+            $otherFinals = $finalComponents->reject(fn ($c) => $s1Finals->contains($c) || $s2Finals->contains($c));
+
+            $s1Sum = (float) $s1Finals->sum($valueExtractor);
+            $s2Sum = (float) $s2Finals->sum($valueExtractor);
+            $otherSum = (float) $otherFinals->sum($valueExtractor);
+
+            return ($s1Sum + $s2Sum + $otherSum) / 2;
+        }
+
+        return (float) $finalComponents->sum($valueExtractor);
     }
 
     public function component(?string $componentId): ?array

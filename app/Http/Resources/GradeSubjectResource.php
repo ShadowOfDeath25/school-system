@@ -28,6 +28,7 @@ class GradeSubjectResource extends JsonResource
             'language' => $this->pivot->language,
             'type' => $this->type,
             'min_marks' => $this->pivot->min_marks,
+            'final_min_marks' => $this->pivot->final_min_marks,
             'max_marks' => $totalMarks,
             'total_marks' => $totalMarks,
             'added_to_total' => $this->pivot->added_to_total,
