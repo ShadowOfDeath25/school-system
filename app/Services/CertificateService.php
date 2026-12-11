@@ -67,8 +67,13 @@ class CertificateService
         return ['students' => $studentRows->all()];
     }
 
-    public function getStudentCertificateData(Student $student, string $academicYear, string $semester = 'both', ?string $componentName = null): ?array
-    {
+    public function getStudentCertificateData(
+        Student $student,
+        string $academicYear,
+        string $semester = 'both',
+        ?string $componentName = null,
+        ?Collection $componentMarksByGSId = null,
+    ): ?array {
         $gradeSubjects = GradeSubject::with('subject')
             ->whereHas('grade', fn ($q) => $q->where('grade', $student->grade))
             ->where('language', $student->language)
@@ -122,6 +127,13 @@ class CertificateService
                 return $gs ? $gs->calculateStudentSubjectTotal($componentMarks) : (float) $componentMarks->sum();
             });
 
+        $componentMarksByGSId ??= $firstRoundRaw
+            ->groupBy('grade_subject_id')
+            ->map(fn ($group) => $group
+                ->groupBy('component_id')
+                ->map(fn ($rows) => (float) $rows->sum('total'))
+                ->all());
+
         $secondRoundGS = DB::table('marks')
             ->where('student_id', $student->id)
             ->whereIn('grade_subject_id', $gsIds)
@@ -144,48 +156,38 @@ class CertificateService
             ->exists();
 
         if ($semester === 'both') {
-            $subjects = $gradeSubjects->map(function (GradeSubject $gs) use ($firstRoundMarks, $secondRoundGS, $passedSecondRound, $componentMap) {
+            $subjects = $gradeSubjects->map(function (GradeSubject $gs) use ($firstRoundMarks, $secondRoundGS, $passedSecondRound, $componentMap, $componentMarksByGSId) {
                 $compMarks = $componentMap ? (float) ($componentMap[$gs->id]['marks'] ?? 0) : null;
-                $firstData = $this->computeSubjectData($gs, $firstRoundMarks, $secondRoundGS, $passedSecondRound, 'الأول', $compMarks);
-                $secondData = $this->computeSubjectData($gs, $firstRoundMarks, $secondRoundGS, $passedSecondRound, 'الثاني', $compMarks);
+                $gsCompMarks = $componentMarksByGSId->get($gs->id, []);
+                $firstData = $this->computeSubjectData($gs, $firstRoundMarks, $secondRoundGS, $passedSecondRound, 'الأول', $compMarks, $gsCompMarks);
+                $secondData = $this->computeSubjectData($gs, $firstRoundMarks, $secondRoundGS, $passedSecondRound, 'الثاني', $compMarks, $gsCompMarks);
 
                 $hasFirst = $firstData['marks'] !== null;
                 $hasSecond = $secondData['marks'] !== null;
 
                 // Whole-year subjects have components split across semesters,
-                // so per-semester max/min is half of the total
-                $isWholeYear = $gs->semester === 'طوال العام';
+                // so per-semester max/min is half of the total (gate applies only to combined whole-year result).
+                $isWholeYear = Semester::normalize($gs->semester) === Semester::YearLong;
                 $firstMax = $isWholeYear ? $firstData['max'] / 2 : $firstData['max'];
                 $secondMax = $isWholeYear ? $secondData['max'] / 2 : $secondData['max'];
                 $firstMin = $isWholeYear ? $firstData['min'] / 2 : $firstData['min'];
                 $secondMin = $isWholeYear ? $secondData['min'] / 2 : $secondData['min'];
 
-                // Recompute per-semester grade_label, color, and passed using correct per-semester max/min
-                if ($hasFirst) {
-                    $firstPct = $firstMax > 0 ? (($firstData['marks'] ?? 0) / $firstMax) * 100 : null;
-                    $firstData['color'] = $this->markColor($firstPct);
-                    $firstData['color_name'] = $this->markColorName($firstData['color']);
-                    $firstData['grade_label'] = match (true) {
-                        $firstPct === null => '—',
-                        $firstPct >= 85 => 'ممتاز',
-                        $firstPct >= 65 => 'جيد جداً',
-                        $firstPct >= 50 => 'مقبول',
-                        default        => 'ضعيف',
-                    };
-                    $firstData['passed'] = ($firstData['marks'] ?? 0) >= $firstMin;
-                }
-                if ($hasSecond) {
-                    $secondPct = $secondMax > 0 ? (($secondData['marks'] ?? 0) / $secondMax) * 100 : null;
-                    $secondData['color'] = $this->markColor($secondPct);
-                    $secondData['color_name'] = $this->markColorName($secondData['color']);
-                    $secondData['grade_label'] = match (true) {
-                        $secondPct === null => '—',
-                        $secondPct >= 85 => 'ممتاز',
-                        $secondPct >= 65 => 'جيد جداً',
-                        $secondPct >= 50 => 'مقبول',
-                        default        => 'ضعيف',
-                    };
-                    $secondData['passed'] = ($secondData['marks'] ?? 0) >= $secondMin;
+                if ($isWholeYear) {
+                    if ($hasFirst) {
+                        $firstPct = $firstMax > 0 ? (($firstData['marks'] ?? 0) / $firstMax) * 100 : null;
+                        $firstData['color'] = $this->markColor($firstPct);
+                        $firstData['color_name'] = $this->markColorName($firstData['color']);
+                        $firstData['grade_label'] = $this->gradeLabelFromPct($firstPct);
+                        $firstData['passed'] = ($firstData['marks'] ?? 0) >= $firstMin;
+                    }
+                    if ($hasSecond) {
+                        $secondPct = $secondMax > 0 ? (($secondData['marks'] ?? 0) / $secondMax) * 100 : null;
+                        $secondData['color'] = $this->markColor($secondPct);
+                        $secondData['color_name'] = $this->markColorName($secondData['color']);
+                        $secondData['grade_label'] = $this->gradeLabelFromPct($secondPct);
+                        $secondData['passed'] = ($secondData['marks'] ?? 0) >= $secondMin;
+                    }
                 }
 
                 if ($hasFirst && $hasSecond) {
@@ -208,14 +210,21 @@ class CertificateService
 
                 $pct = $combinedMax > 0 && $combinedMarks !== null ? ($combinedMarks / $combinedMax) * 100 : null;
                 $color = $this->markColor($pct);
-                $gradeLabel = match (true) {
-                    $pct === null => '—',
-                    $pct >= 85 => 'ممتاز',
-                    $pct >= 65 => 'جيد جداً',
-                    $pct >= 50 => 'مقبول',
-                    default    => 'ضعيف',
-                };
-                $passed = $combinedMarks !== null && $combinedMarks >= $combinedMin;
+                $minThreshold = $combinedMax > 0 ? min($combinedMin, $combinedMax) : $combinedMin;
+                $totalPassed = $combinedMarks !== null && $combinedMarks >= $minThreshold;
+                $hasSecondRound = $secondRoundGS->contains($gs->id);
+
+                if ($compMarks === null) {
+                    $finalScore = $gs->getFinalExamScore($gsCompMarks);
+                    $finalPassed = ($passedSecondRound && $hasSecondRound) || $gs->passedFinalGate($finalScore);
+                } else {
+                    $finalPassed = true;
+                }
+
+                $passed = $totalPassed && $finalPassed;
+                $gradeLabel = ($totalPassed && ! $finalPassed)
+                    ? 'راسب في الامتحان النهائي'
+                    : $this->gradeLabelFromPct($pct);
 
                 $emptySub = ['max' => 0, 'min' => 0, 'marks' => null, 'color' => '#999', 'color_name' => 'رمادي', 'grade_label' => '—', 'passed' => false];
                 $firstSub = $hasFirst ? array_merge($firstData, ['max' => $firstMax, 'min' => $firstMin]) : $emptySub;
@@ -238,9 +247,10 @@ class CertificateService
                 ];
             });
         } else {
-            $subjects = $gradeSubjects->map(function (GradeSubject $gs) use ($firstRoundMarks, $secondRoundGS, $passedSecondRound, $semester, $componentMap) {
+            $subjects = $gradeSubjects->map(function (GradeSubject $gs) use ($firstRoundMarks, $secondRoundGS, $passedSecondRound, $semester, $componentMap, $componentMarksByGSId) {
                 $compMarks = $componentMap ? (float) ($componentMap[$gs->id]['marks'] ?? 0) : null;
-                return $this->computeSubjectData($gs, $firstRoundMarks, $secondRoundGS, $passedSecondRound, $semester, $compMarks) + [
+                $gsCompMarks = $componentMarksByGSId->get($gs->id, []);
+                return $this->computeSubjectData($gs, $firstRoundMarks, $secondRoundGS, $passedSecondRound, $semester, $compMarks, $gsCompMarks) + [
                     'name' => $gs->subject?->name,
                     'added_to_total' => $gs->added_to_total,
                 ];
@@ -314,17 +324,27 @@ class CertificateService
         };
     }
 
-    private function computeSubjectData(GradeSubject $gs, Collection $firstRoundMarks, Collection $secondRoundGS, bool $passedSecondRound, string $semester, ?float $componentMarks = null): array
-    {
+    private function computeSubjectData(
+        GradeSubject $gs,
+        Collection $firstRoundMarks,
+        Collection $secondRoundGS,
+        bool $passedSecondRound,
+        string $semester,
+        ?float $componentMarks = null,
+        array $gsComponentMarks = [],
+    ): array {
         $key = $gs->id . '|' . $semester;
         $firstTotal = (float) ($firstRoundMarks->get($key, 0));
         $hasAnyMark = $firstRoundMarks->has($key);
         $hasSecond = $secondRoundGS->contains($gs->id);
         $maxMarks = $componentMarks !== null ? $componentMarks : (float) $gs->total_marks;
         $minMarks = $componentMarks !== null ? 0 : (float) $gs->min_marks;
+        $applyFinalGate = $componentMarks === null && Semester::normalize($gs->semester) !== Semester::YearLong;
 
         if (!$hasAnyMark && !$hasSecond) {
             $effective = null;
+            $totalPassed = false;
+            $finalPassed = true;
             $passed = false;
         } else {
             $effective = $firstTotal;
@@ -332,18 +352,23 @@ class CertificateService
                 $effective = $minMarks;
             }
             $minThreshold = $maxMarks > 0 ? min($minMarks, $maxMarks) : $minMarks;
-            $passed = $effective >= $minThreshold;
+            $totalPassed = $effective >= $minThreshold;
+
+            if ($applyFinalGate) {
+                $finalScore = $gs->getFinalExamScore($gsComponentMarks);
+                $finalPassed = ($passedSecondRound && $hasSecond) || $gs->passedFinalGate($finalScore);
+            } else {
+                $finalPassed = true;
+            }
+
+            $passed = $totalPassed && $finalPassed;
         }
 
         $pct = ($maxMarks > 0 && $effective !== null) ? ($effective / $maxMarks) * 100 : null;
         $color = $this->markColor($pct);
-        $gradeLabel = match (true) {
-            $pct === null => '—',
-            $pct >= 85 => 'ممتاز',
-            $pct >= 65 => 'جيد جداً',
-            $pct >= 50 => 'مقبول',
-            default    => 'ضعيف',
-        };
+        $gradeLabel = ($totalPassed && ! $finalPassed)
+            ? 'راسب في الامتحان النهائي'
+            : $this->gradeLabelFromPct($pct);
 
         return [
             'max' => $maxMarks,
@@ -354,6 +379,17 @@ class CertificateService
             'grade_label' => $gradeLabel,
             'passed' => $passed,
         ];
+    }
+
+    private function gradeLabelFromPct(?float $pct): string
+    {
+        return match (true) {
+            $pct === null => '—',
+            $pct >= 85 => 'ممتاز',
+            $pct >= 65 => 'جيد جداً',
+            $pct >= 50 => 'مقبول',
+            default => 'ضعيف',
+        };
     }
 
     private function markColor(?float $pct): string
