@@ -95,10 +95,12 @@ it('preserves mark value and color while marking passed=false and failed-final l
 
 it('excludes final-gate failures from classroom statistics succeeded count without distorting aggregate reports', function () {
     $failedFinalStudent = Student::factory()->create([
+        'name_in_arabic' => 'طالب احصائيات راسب نهائي',
         'grade' => 5, 'language' => 'عربي', 'level' => 'ابتدائي',
         'classroom_id' => $this->classroom->id, 'status' => 'نشط', 'withdrawn' => false,
     ]);
     $passingStudent = Student::factory()->create([
+        'name_in_arabic' => 'طالب احصائيات ناجح',
         'grade' => 5, 'language' => 'عربي', 'level' => 'ابتدائي',
         'classroom_id' => $this->classroom->id, 'status' => 'نشط', 'withdrawn' => false,
     ]);
@@ -118,8 +120,13 @@ it('excludes final-gate failures from classroom statistics succeeded count witho
 
     // Numeric-only reports remain unchanged
     $top = $this->service->getTopStudentsData($this->year->name, 'عربي', 'الأول', 'ابتدائي', 5);
-    $topStudents = collect($top['grades'])->first()['students'];
-    expect(collect($topStudents)->pluck('total_score')->all())->toBe([73.0, 58.0]);
+    $topStudents = collect(collect($top['grades'])->first()['students']);
+    $passTop = $topStudents->firstWhere('name', $passingStudent->full_name);
+    $failTop = $topStudents->firstWhere('name', $failedFinalStudent->full_name);
+
+    expect($passTop['total_score'])->toBe(73.0)
+        ->and($failTop['total_score'])->toBe(58.0)
+        ->and($passTop['rank'])->toBeLessThan($failTop['rank']);
 
     $finalReport = $this->service->getFinalExamReportData($this->year->name, 5, 'عربي', 'الأول', $this->classroom->id);
     $yearWorkReport = $this->service->getYearWorkReportData($this->year->name, 5, 'عربي', 'الأول', $this->classroom->id);
