@@ -352,6 +352,9 @@ function SubjectGradingModal({
                             options={semesterOptions}
                             isModal
                         />
+                    </div>
+
+                    <div className={styles.checkboxGrid}>
                         <InputField
                             name="added_to_total"
                             type="checkbox"
