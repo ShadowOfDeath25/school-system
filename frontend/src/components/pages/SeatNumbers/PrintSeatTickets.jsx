@@ -197,21 +197,22 @@ export default function PrintSeatTickets() {
 
     return (
         <>
-            <Page
-                title={"طباعة تذاكر الجلوس"}
-                containerClass={styles.container}
-                filterContent={filterContent}
-                actions={actions}
-            />
+            <Page>
+                <div className={styles.container}>
+                    <h4 className={styles.title}>خيارات العرض</h4>
+                    {filterContent}
+                    {actions}
+                </div>
+            </Page>
 
             {/* Missing Seats Warning Dialog */}
-            <Dialog open={!!missingSeatsWarning} onClose={() => setMissingSeatsWarning(null)} dir="rtl">
-                <DialogTitle>تحذير</DialogTitle>
-                <DialogContent>
+            <Dialog open={!!missingSeatsWarning} onClose={() => setMissingSeatsWarning(null)} dir="rtl" fullWidth maxWidth="xs">
+                <DialogTitle sx={{ px: 3, pt: 3, pb: 2 }}>تحذير</DialogTitle>
+                <DialogContent sx={{ px: 3, py: 3, display: 'flex', flexDirection: 'column', gap: 1.5, '& p': { m: 0 }, '.MuiDialogTitle-root + &': { pt: 3 } }}>
                     <p>{missingSeatsWarning?.message}</p>
                     <p>هل تريد متابعة الطباعة بدون هؤلاء الطلاب؟</p>
                 </DialogContent>
-                <DialogActions>
+                <DialogActions sx={{ gap: 1.5, px: 3, pt: 2, pb: 3, '& > :not(:first-of-type)': { ml: 0 } }}>
                     <Button onClick={() => setMissingSeatsWarning(null)} variant="outlined">
                         إلغاء
                     </Button>

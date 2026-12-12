@@ -1,260 +1,135 @@
 <x-styles/>
 
 <style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-    }
+    @page { size: 210mm 297mm; margin: 0; }
 
-    body {
-        font-family: 'Arial', sans-serif;
-        direction: rtl;
-        font-size: 11px;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
-    .page {
+    /* pdf.css makes body a 100vh flex column, which breaks pagination: reset to normal block flow */
+    html, body { display: block; width: 210mm; height: auto; min-height: 0; }
+    body { font-family: 'Arial', sans-serif; direction: rtl; font-size: 11px; }
+
+    /* One sheet = 4 stacked tickets (4 x 74mm). Back sheet repeats the same row positions for duplex. */
+    .sheet { width: 210mm; height: 296mm; overflow: hidden; page-break-after: always; break-after: page; }
+    .sheet.last { page-break-after: auto; break-after: auto; }
+
+    .cell {
         width: 210mm;
-        height: 297mm;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: 1fr 1fr;
-        gap: 2mm;
-        padding: 10mm;
-        background: white;
-    }
-
-    .ticket-cell {
-        border: 1px dashed #333;
-        padding: 8mm;
+        height: 74mm;
+        padding: 4mm 12mm;
+        border-bottom: 1px dashed #333;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
+        justify-content: space-between;
         page-break-inside: avoid;
     }
 
-    .school-header {
-        font-weight: bold;
-        font-size: 10px;
-        margin-bottom: 4mm;
-        border-bottom: 1px solid #333;
-        padding-bottom: 2mm;
-    }
+    /* Shared x-pdf-header, scaled down to fit the 74mm ticket */
+    .cell .header { padding-block: 1mm; }
+    .cell .header img { width: 15mm; height: 15mm; }
+    .cell .school-data > span { font-size: 11px; line-height: 1.35; }
+    .card-title { text-align: center; font-weight: bold; font-size: 11px; line-height: 1.4; }
 
-    .student-info {
-        font-size: 10px;
-        margin-bottom: 2mm;
-    }
+    .box { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .box td { border: 1.5px solid #222; padding: 1mm 3mm; font-size: 12px; text-align: center; }
+    .box td.label { font-weight: bold; background: #f0f0f0; width: 22%; }
+    .box td.value { font-weight: bold; }
+    .box td.big { font-size: 18px; font-weight: bold; }
+    .box td.name { font-size: 14px; font-weight: bold; }
 
-    .student-name {
-        font-weight: bold;
-        font-size: 11px;
-        margin-bottom: 1mm;
-    }
-
-    .seat-number-container {
-        margin: 3mm 0;
-        padding: 2mm;
-        border: 2px solid #333;
-        border-radius: 3px;
-    }
-
-    .seat-number-label {
-        font-size: 8px;
-        font-weight: bold;
-    }
-
-    .seat-number {
-        font-size: 20px;
-        font-weight: bold;
-        line-height: 1;
-        margin: 2mm 0;
-    }
-
-    .exam-hall {
-        font-size: 10px;
-        font-weight: bold;
-        margin-top: 2mm;
-    }
-
-    .year-semester {
-        font-size: 8px;
-        margin-top: 1mm;
-        color: #666;
-    }
-
-    /* Duplex timetable on reverse */
-    .timetable-page {
-        page-break-before: always;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: 1fr 1fr;
-        gap: 2mm;
-        padding: 10mm;
-        width: 210mm;
-        height: 297mm;
-    }
-
-    .timetable-cell {
-        border: 1px dashed #333;
-        padding: 5mm;
-        font-size: 9px;
-        display: flex;
-        flex-direction: column;
-        page-break-inside: avoid;
-    }
+    .cell.back { justify-content: flex-start; }
 
     .timetable-header {
         font-weight: bold;
-        font-size: 9px;
+        font-size: 11px;
         text-align: center;
-        margin-bottom: 3mm;
         border-bottom: 1px solid #333;
-        padding-bottom: 2mm;
+        padding-bottom: 1mm;
+        margin-bottom: 2mm;
     }
 
-    .timetable {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 8px;
-    }
-
-    .timetable th,
-    .timetable td {
-        border: 1px solid #999;
-        padding: 1mm;
-        text-align: right;
-    }
-
-    .timetable th {
-        background-color: #f0f0f0;
-        font-weight: bold;
-        font-size: 7px;
-    }
-
-    .timetable td {
-        padding: 2mm;
-    }
-
-    .exam-date {
-        font-size: 7px;
-        white-space: nowrap;
-    }
-
-    @media print {
-        body {
-            margin: 0;
-            padding: 0;
-        }
-        .page, .timetable-page {
-            page-break-after: always;
-            margin: 0;
-            padding: 10mm;
-        }
-    }
+    .timetable { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .timetable th, .timetable td { border: 1px solid #999; padding: 0.8mm 2mm; text-align: right; }
+    .timetable th { background-color: #f0f0f0; font-weight: bold; }
+    .exam-date { white-space: nowrap; }
 </style>
 
-<!-- Front side: 4 tickets per page -->
-<div class="page">
-    @foreach($students->take(4) as $student)
-        @php
-            $hallNumber = null;
-            foreach ($hallMappings as $hall) {
-                foreach ($hall['students'] as $hallStudent) {
-                    if ($hallStudent['id'] == $student->id) {
-                        $hallNumber = $hall['hall_number'];
-                        break 2;
-                    }
-                }
-            }
-        @endphp
-        <div class="ticket-cell">
-            <div class="school-header">{{ $schoolName }}</div>
-            <div class="student-name">{{ $student->student->full_name }}</div>
-            <div class="student-info">
-                <div>الصف: {{ \App\Enums\Grade::from((int)$student->student->grade)->label() }}</div>
-            </div>
-            <div class="seat-number-container">
-                <div class="seat-number-label">رقم الجلوس</div>
-                <div class="seat-number">{{ $student->assigned_number }}</div>
-            </div>
-            @if($hallNumber)
-                <div class="exam-hall">لجنة {{ $hallNumber }}</div>
-            @endif
-            <div class="year-semester">{{ $academicYear }} - {{ $semester }}</div>
-        </div>
-    @endforeach
-</div>
+@php
+    $hallByAssignment = [];
+    foreach ($hallMappings as $hall) {
+        foreach ($hall['students'] as $hallStudent) {
+            $hallByAssignment[$hallStudent['id']] = $hall['hall_number'];
+        }
+    }
+    $chunks = $students->chunk(4);
+@endphp
 
-<!-- Handle remaining students (if more than 4) on additional pages -->
-@if($students->count() > 4)
-    @php $batchCount = ceil($students->count() / 4); @endphp
-    @for ($batch = 1; $batch < $batchCount; $batch++)
-        <div class="page">
-            @foreach($students->slice($batch * 4, 4) as $student)
-                @php
-                    $hallNumber = null;
-                    foreach ($hallMappings as $hall) {
-                        foreach ($hall['students'] as $hallStudent) {
-                            if ($hallStudent['id'] == $student->id) {
-                                $hallNumber = $hall['hall_number'];
-                                break 2;
-                            }
-                        }
-                    }
-                @endphp
-                <div class="ticket-cell">
-                    <div class="school-header">{{ $schoolName }}</div>
-                    <div class="student-name">{{ $student->student->full_name }}</div>
-                    <div class="student-info">
-                        <div>الصف: {{ \App\Enums\Grade::from((int)$student->student->grade)->label() }}</div>
+@foreach($chunks as $chunk)
+    {{-- Front: tickets --}}
+    <div class="sheet">
+        @foreach($chunk as $student)
+            @php $hallNumber = $hallByAssignment[$student->id] ?? null; @endphp
+            <div class="cell">
+                <x-pdf-header>
+                    <div class="card-title">
+                        بطاقة رقم جلوس طالب<br>
+                        امتحان الفصل الدراسي {{ $semester }}<br>
+                        للعام الدراسي {{ $academicYear }}
                     </div>
-                    <div class="seat-number-container">
-                        <div class="seat-number-label">رقم الجلوس</div>
-                        <div class="seat-number">{{ $student->assigned_number }}</div>
-                    </div>
-                    @if($hallNumber)
-                        <div class="exam-hall">لجنة {{ $hallNumber }}</div>
-                    @endif
-                    <div class="year-semester">{{ $academicYear }} - {{ $semester }}</div>
-                </div>
-            @endforeach
-        </div>
-    @endfor
-@endif
-
-<!-- Back side: Timetable (duplex) -->
-<div class="timetable-page">
-    @for ($i = 0; $i < 4; $i++)
-        <div class="timetable-cell">
-            <div class="timetable-header">جدول الامتحانات</div>
-            @if($timetable && count($timetable) > 0)
-                <table class="timetable">
-                    <thead>
-                        <tr>
-                            <th>المادة</th>
-                            <th>التاريخ</th>
-                            <th>الوقت</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($timetable as $exam)
-                            <tr>
-                                <td>{{ $exam['subject_name'] }}</td>
-                                <td class="exam-date">
-                                    {{ \Carbon\Carbon::parse($exam['date'])->format('Y-m-d') }}
-                                    <br>{{ $exam['day'] }}
-                                </td>
-                                <td>{{ $exam['time'] }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
+                </x-pdf-header>
+                <table class="box">
+                    <tr>
+                        <td class="label">رقم الجلوس</td>
+                        <td class="big">{{ $student->assigned_number }}</td>
+                        <td class="label">اللجنة</td>
+                        <td class="big">{{ $hallNumber ?? '-' }}</td>
+                    </tr>
                 </table>
-            @else
-                <p style="text-align: center; color: #999;">لا توجد بيانات امتحانات</p>
-            @endif
-        </div>
-    @endfor
-</div>
+                <table class="box">
+                    <tr>
+                        <td class="label">اسم الطالب</td>
+                        <td class="name" colspan="3">{{ $student->student->full_name }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">الصف</td>
+                        <td class="value" colspan="3">{{ \App\Enums\Grade::from((int) $student->student->grade)->label() }}</td>
+                    </tr>
+                </table>
+            </div>
+        @endforeach
+    </div>
+
+    {{-- Back: timetable, same row positions as the fronts --}}
+    <div class="sheet {{ $loop->last ? 'last' : '' }}">
+        @foreach($chunk as $student)
+            <div class="cell back">
+                <div class="timetable-header">جدول الامتحانات</div>
+                @if($timetable && count($timetable) > 0)
+                    <table class="timetable">
+                        <thead>
+                            <tr>
+                                <th>المادة</th>
+                                <th>اليوم</th>
+                                <th>التاريخ</th>
+                                <th>الوقت</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($timetable as $exam)
+                                <tr>
+                                    <td>{{ $exam['subject_name'] }}</td>
+                                    <td>{{ $exam['day'] }}</td>
+                                    <td class="exam-date">{{ \Carbon\Carbon::parse($exam['date'])->format('d/m/Y') }}</td>
+                                    <td>{{ $exam['time'] }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                @else
+                    <p style="text-align: center; color: #999;">لا توجد بيانات امتحانات</p>
+                @endif
+            </div>
+        @endforeach
+    </div>
+@endforeach

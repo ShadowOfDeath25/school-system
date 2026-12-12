@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Semester;
 use App\Http\Requests\Student\Reports\GenerateSeatTicketsRequest;
 use App\Models\AcademicYear;
 use App\Models\Classroom;
@@ -28,12 +29,10 @@ class SeatTicketsController extends Controller
             ->orderBy('number')
             ->get();
 
-        $query = StudentSeatAssignment::query()
-            ->where('academic_year', $filters['academicYear'])
-            ->where('semester', $semester)
+        $query = StudentSeatAssignment::forScope($filters['academicYear'], Semester::from($semester))
             ->with('student.classroom');
 
-        $allAssignments = $query->get()
+        $allAssignments = $query->get()->unique('student_id')
             ->filter(fn ($a) => $a->student)
             ->filter(fn ($a) => !$filters['level'] || $a->student->level === $filters['level'])
             ->filter(fn ($a) => !$filters['grade'] || $a->student->grade === $filters['grade'])
@@ -59,16 +58,12 @@ class SeatTicketsController extends Controller
         // Fetch timetable data for the filtered group
         $timetableData = $this->getTimetableData($filters, $semester);
 
-        // Fetch school info (from academic year or settings)
-        $schoolName = $this->getSchoolName();
-
         $viewData = [
             'students' => $allAssignments,
             'hallMappings' => $hallMappings,
             'timetable' => $timetableData,
             'academicYear' => $filters['academicYear'],
             'semester' => $semester,
-            'schoolName' => $schoolName,
             'missingSeatsCount' => $missingSeatsCount,
         ];
 
@@ -90,7 +85,7 @@ class SeatTicketsController extends Controller
             ->format('a4')
             ->orientation(Orientation::Portrait)
             ->paperSize(210, 297, 'mm')  // A4 dimensions
-            ->margins(5, 5, 5, 5)
+            ->margins(0, 0, 0, 0)
             ->save(storage_path("app/$filePath"));
 
         return response()->json([
@@ -105,9 +100,7 @@ class SeatTicketsController extends Controller
     private function countMissingSeats(array $filters, string $semester): int
     {
         // Get all students matching the filters
-        $query = StudentSeatAssignment::query()
-            ->where('academic_year', $filters['academicYear'])
-            ->where('semester', $semester)
+        $query = StudentSeatAssignment::forScope($filters['academicYear'], Semester::from($semester))
             ->with('student');
 
         $assignedStudentIds = $query->get()
@@ -117,6 +110,7 @@ class SeatTicketsController extends Controller
             ->filter(fn ($a) => !$filters['language'] || $a->student->language === $filters['language'])
             ->filter(fn ($a) => !$filters['classroomId'] || $a->student->classroom_id === $filters['classroomId'])
             ->pluck('student_id')
+            ->unique()
             ->toArray();
 
         // Count total students in filtered classrooms
@@ -176,8 +170,7 @@ class SeatTicketsController extends Controller
     private function getTimetableData(array $filters, string $semester): array
     {
         // Get a sample grade from the filtered students to fetch its timetable
-        $sampleAssignment = StudentSeatAssignment::where('academic_year', $filters['academicYear'])
-            ->where('semester', $semester)
+        $sampleAssignment = StudentSeatAssignment::forScope($filters['academicYear'], Semester::from($semester))
             ->with('student')
             ->first();
 
@@ -216,13 +209,5 @@ class SeatTicketsController extends Controller
             'duration' => (float) $exam->duration_in_hours,
             'marks' => $exam->marks,
         ])->toArray();
-    }
-
-    /**
-     * Get school name from configuration
-     */
-    private function getSchoolName(): string
-    {
-        return config('app.school_name', 'مدرسة');
     }
 }
