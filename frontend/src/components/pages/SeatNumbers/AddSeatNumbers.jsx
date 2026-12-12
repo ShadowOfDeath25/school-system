@@ -26,6 +26,17 @@ export default function AddSeatNumbers() {
         SeatNumberHelper.FIELDS.STARTS_AT,
         SeatNumberHelper.FIELDS.ENDS_AT,
         {
+            name: "semester",
+            type: "select",
+            label: "الفصل الدراسي",
+            options: [
+                { label: "طوال العام", value: "طوال العام" },
+                { label: "الفصل الأول", value: "الأول" },
+                { label: "الفصل الثاني", value: "الثاني" },
+            ],
+            placeholder: "الفصل الدراسي (الافتراضي: طوال العام)",
+        },
+        {
             name: "sorting",
             type: "select",
             label: "طريقة التوزيع",
@@ -39,14 +50,18 @@ export default function AddSeatNumbers() {
     ]
 
     const [pending, setPending] = useState(null);
+    const [shortfall, setShortfall] = useState(null);
 
     const create = (data) => {
         setPending(null);
+        setShortfall(null);
         mutation.mutate(data, {
             onSuccess: () => {
                 showSnackbar('تم اضافة وتوزيع أرقام الجلوس بنجاح')
             },
             onError: (error) => {
+                const shortfallError = error?.response?.data?.errors?.find?.((e) => e.shortfall != null);
+                if (shortfallError) return setShortfall({ data, ...shortfallError });
                 setServerErrors(error?.response?.data?.errors)
                 showSnackbar('حدث خطأ اثناء اضافة ارقام الجلوس', 'error')
             }
@@ -105,6 +120,23 @@ export default function AddSeatNumbers() {
                         onClick={() => create({ ...pending.data, ends_at: Number(pending.data.starts_at) + pending.count - 1 })}
                     >
                         إنشاء نطاق يغطي الطلاب المتاحين فقط
+                    </Button>
+                </DialogActions>
+            </Dialog>
+            <Dialog open={!!shortfall} onClose={() => setShortfall(null)} className="modalContent">
+                <DialogContent className={modalStyles.content}>
+                    <WarningIcon className={modalStyles.warningIcon} />
+                    <DialogContentText className={modalStyles.msg}>
+                        تحذير: عدد الطلاب ({shortfall?.needed}) أكبر من المقاعد المتاحة ({shortfall?.available})
+                    </DialogContentText>
+                    <DialogContentText className={modalStyles.warning}>
+                        سيتم توزيع {shortfall?.available} طالب فقط وسيبقى ({shortfall?.shortfall}) بدون رقم جلوس حتى إضافة نطاق جديد
+                    </DialogContentText>
+                </DialogContent>
+                <DialogActions className={modalStyles.actions} sx={{ '&& button': { fontSize: '0.9rem !important' } }}>
+                    <Button onClick={() => setShortfall(null)} sx={{ color: 'var(--btn-ghost-text)' }}>إلغاء</Button>
+                    <Button variant="contained" color="error" autoFocus onClick={() => create({ ...shortfall.data, allow_partial: true })}>
+                        المتابعة على أي حال
                     </Button>
                 </DialogActions>
             </Dialog>

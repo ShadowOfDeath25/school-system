@@ -26,6 +26,7 @@ class SeatNumberResource extends JsonResource
             'starts_at' => $this->starts_at,
             'ends_at' => $this->ends_at,
             'semester' => $this->semester?->value ?? $this->semester,
+            'sorting' => $this->sorting,
         ];
     }
 }

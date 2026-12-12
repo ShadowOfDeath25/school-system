@@ -21,6 +21,7 @@ class TriggerAssignmentRequest extends FormRequest
             'language' => ['nullable', 'string', 'in:عربي,لغات'],
             'sorting' => ['nullable', 'string', Rule::in(['alphabetical', 'males_first', 'females_first'])],
             'redistribute' => ['nullable', 'boolean'],
+            'allow_partial' => ['nullable', 'boolean'],
         ];
     }
 }

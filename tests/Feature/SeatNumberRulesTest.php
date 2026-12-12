@@ -337,3 +337,103 @@ it('skips students who already hold a year-long seat when assigning a per-semest
         'semester' => Semester::First->value,
     ]);
 });
+
+it('saves the sorting chosen when creating a seat range', function () {
+    $this->student1->update(['gender' => 'male']);
+    $this->student2->update(['gender' => 'female']);
+
+    $this->actingAs($this->user)->postJson('/api/seat-numbers', [
+        'level' => 'ابتدائي',
+        'grade' => 6,
+        'language' => 'عربي',
+        'academic_year' => $this->year->name,
+        'starts_at' => 1000,
+        'ends_at' => 1099,
+        'sorting' => 'females_first',
+    ])
+        ->assertStatus(201)
+        ->assertJsonPath('data.sorting', 'females_first');
+
+    expect(StudentSeatAssignment::where('student_id', $this->student2->id)->value('assigned_number'))->toBe(1000);
+});
+
+it('uses the range\'s locked sorting over the one sent with the assign request', function () {
+    $this->student1->update(['gender' => 'male']);
+    $this->student2->update(['gender' => 'female']);
+
+    SeatNumber::create([
+        'level' => 'ابتدائي',
+        'grade' => 6,
+        'language' => 'عربي',
+        'academic_year' => $this->year->name,
+        'starts_at' => 1000,
+        'ends_at' => 1099,
+        'semester' => 'طوال العام',
+        'sorting' => 'females_first',
+    ]);
+
+    $this->actingAs($this->user)->postJson('/api/seat-numbers/assign', [
+        'academic_year' => $this->year->name,
+        'sorting' => 'males_first',
+    ])->assertOk();
+
+    expect(StudentSeatAssignment::where('student_id', $this->student2->id)->value('assigned_number'))->toBe(1000);
+});
+
+it('reports the shortfall and saves nothing when students exceed the seats', function () {
+    $payload = [
+        'level' => 'ابتدائي',
+        'grade' => 6,
+        'language' => 'عربي',
+        'academic_year' => $this->year->name,
+        'starts_at' => 1000,
+        'ends_at' => 1000,
+    ];
+
+    $this->actingAs($this->user)->postJson('/api/seat-numbers', $payload)
+        ->assertStatus(422)
+        ->assertJsonPath('errors.0.needed', 2)
+        ->assertJsonPath('errors.0.available', 1)
+        ->assertJsonPath('errors.0.shortfall', 1);
+
+    expect(SeatNumber::count())->toBe(0);
+    expect(StudentSeatAssignment::count())->toBe(0);
+});
+
+it('seats the first students and keeps the range when continuing anyway', function () {
+    $this->actingAs($this->user)->postJson('/api/seat-numbers', [
+        'level' => 'ابتدائي',
+        'grade' => 6,
+        'language' => 'عربي',
+        'academic_year' => $this->year->name,
+        'starts_at' => 1000,
+        'ends_at' => 1000,
+        'allow_partial' => true,
+    ])->assertStatus(201);
+
+    expect(SeatNumber::count())->toBe(1);
+    expect(StudentSeatAssignment::count())->toBe(1);
+});
+
+it('skips a full range and seats the leftover students in the new range', function () {
+    $payload = [
+        'level' => 'ابتدائي',
+        'grade' => 6,
+        'language' => 'عربي',
+        'academic_year' => $this->year->name,
+    ];
+
+    $this->actingAs($this->user)->postJson('/api/seat-numbers', $payload + [
+        'starts_at' => 1000,
+        'ends_at' => 1000,
+        'allow_partial' => true,
+    ])->assertStatus(201);
+
+    $this->actingAs($this->user)->postJson('/api/seat-numbers', $payload + [
+        'starts_at' => 1001,
+        'ends_at' => 1001,
+    ])->assertStatus(201);
+
+    expect(SeatNumber::count())->toBe(2);
+    expect(StudentSeatAssignment::count())->toBe(2);
+});

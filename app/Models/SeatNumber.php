@@ -20,6 +20,7 @@ class SeatNumber extends Model
         'starts_at',
         'ends_at',
         'semester',
+        'sorting',
     ];
 
     protected $casts = [

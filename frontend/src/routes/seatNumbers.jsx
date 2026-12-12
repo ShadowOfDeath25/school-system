@@ -48,7 +48,7 @@ const routes = {
             element: <PrintSeatTickets/>,
             handle: {
                 sidebar: {
-                    title: "طباعة تذاكر الجلوس",
+                    title: "طباعة  ارقام الجلوس",
                 },
                 action: "view student-reports"
             }

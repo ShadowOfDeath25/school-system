@@ -16,6 +16,7 @@ class SeatAssignmentService
         ?int $grade = null,
         ?string $language = null,
         ?string $sorting = null,
+        bool $allowPartial = false,
     ): array {
         $configs = SeatNumber::where('academic_year', $academicYear);
 
@@ -37,9 +38,13 @@ class SeatAssignmentService
             'errors' => [],
         ];
 
+        // Track unseated students per group to raise an error if all ranges are full
+        $groupUnseated = [];
+
         foreach ($configs as $config) {
             // Determine the semester for this config
             $semester = $config->semester ?? Semester::YearLong;
+            $groupKey = "{$config->level}/G{$config->grade}/{$config->language}/{$semester->value}";
 
             $students = Student::query()
                 ->with('parents')
@@ -78,7 +83,8 @@ class SeatAssignmentService
                 continue;
             }
 
-            $sortedStudents = match ($sorting) {
+            // A sorting saved on the range wins over the one passed in the request
+            $sortedStudents = match ($config->sorting ?? $sorting) {
                 'males_first' => $studentsToAssign->sortBy([
                     fn ($s) => $s->gender === 'male' ? 0 : 1,
                     fn ($s) => $s->full_name,
@@ -103,15 +109,55 @@ class SeatAssignmentService
                 $availableSeats = $config->ends_at - $config->starts_at + 1;
             }
 
+            // shortcut: a full range is skipped silently, so if every range is full the leftover students get no error; add a final check when that matters
+            if ($availableSeats <= 0) {
+                // Track that this group has unseated students
+                if (!isset($groupUnseated[$groupKey])) {
+                    $groupUnseated[$groupKey] = $sortedStudents->count();
+                } else {
+                    $groupUnseated[$groupKey] += $sortedStudents->count();
+                }
+                continue;
+            }
+
             $needed = $sortedStudents->count();
 
             if ($needed > $availableSeats) {
-                $results['errors'][] = [
-                    'group' => "{$config->level}/G{$config->grade}/{$config->language}/{$semester->value}",
-                    'message' => "تحتاج {$needed} مقاعد لكن المتاح {$availableSeats} فقط",
-                ];
+                $available = max($availableSeats, 0);
+                // This range will seat some students, so reduce the unseated count
+                $unseatedAfter = $needed - $available;
 
-                continue;
+                if (! $allowPartial) {
+                    $results['errors'][] = [
+                        'group' => $groupKey,
+                        'message' => "تحتاج {$needed} مقاعد لكن المتاح {$availableSeats} فقط",
+                        'needed' => $needed,
+                        'available' => $available,
+                        'shortfall' => $unseatedAfter,
+                    ];
+
+                    // Track unseated students
+                    if (!isset($groupUnseated[$groupKey])) {
+                        $groupUnseated[$groupKey] = $unseatedAfter;
+                    } else {
+                        $groupUnseated[$groupKey] += $unseatedAfter;
+                    }
+
+                    continue;
+                }
+
+                // Continue anyway: seat the first N in sorted order, leave the rest unseated
+                $sortedStudents = $sortedStudents->take($available);
+
+                if ($sortedStudents->isEmpty()) {
+                    // Track unseated students
+                    if (!isset($groupUnseated[$groupKey])) {
+                        $groupUnseated[$groupKey] = $unseatedAfter;
+                    } else {
+                        $groupUnseated[$groupKey] += $unseatedAfter;
+                    }
+                    continue;
+                }
             }
 
             $now = now();
@@ -133,9 +179,23 @@ class SeatAssignmentService
             StudentSeatAssignment::insert($assignments);
 
             $results['assigned'][$config->id] = [
-                'group' => "{$config->level}/G{$config->grade}/{$config->language}/{$semester->value}",
+                'group' => $groupKey,
                 'range' => "{$config->starts_at}-{$config->ends_at}",
                 'count' => count($assignments),
+            ];
+
+            // Clear unseated count for this group since we seated some students
+            unset($groupUnseated[$groupKey]);
+        }
+
+        // If any groups still have unseated students after all ranges, report the error
+        foreach ($groupUnseated as $groupKey => $unseatedCount) {
+            $results['errors'][] = [
+                'group' => $groupKey,
+                'message' => "لا توجد مقاعد متاحة لـ {$unseatedCount} طالب",
+                'needed' => $unseatedCount,
+                'available' => 0,
+                'shortfall' => $unseatedCount,
             ];
         }
 

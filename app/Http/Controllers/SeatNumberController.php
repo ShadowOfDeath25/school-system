@@ -64,6 +64,7 @@ class SeatNumberController extends Controller
             (int) $validated['grade'],
             $validated['language'],
             $validated['sorting'] ?? null,
+            $request->boolean('allow_partial'),
         );
 
         if (! empty($results['errors'])) {
@@ -141,6 +142,7 @@ class SeatNumberController extends Controller
             isset($validated['grade']) ? (int) $validated['grade'] : null,
             $validated['language'] ?? null,
             $validated['sorting'] ?? null,
+            ! empty($validated['allow_partial']),
         );
 
         if (! empty($results['errors'])) {
