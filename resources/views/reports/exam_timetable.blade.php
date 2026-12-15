@@ -1,11 +1,16 @@
 <x-styles/>
 
 <x-pdf-header>
-    <h3>جدول امتحانات نهاية الفصل</h3>
+    @if (($type ?? 'final') === 'monthly' && !empty($month))
+        <h3>جدول الامتحانات الشهرية</h3>
+        <p style="margin:2px 0 0;font-size:14px;font-weight:bold">{{ $month }}</p>
+    @else
+        <h3>جدول امتحانات نهاية الفصل</h3>
+    @endif
     <p style="margin:4px 0 0;font-size:13px">
         {{ $language }}
-        — الفصل {{ $semester === 'الأول' ? 'الدراسي الأول' : 'الدراسي الثاني' }}
-        — العام: {{ $academic_year }}
+        الفصل {{ $semester === 'الأول' ? 'الدراسي الأول' : 'الدراسي الثاني' }}
+        العام: {{ $academic_year }}
     </p>
 </x-pdf-header>
 
@@ -29,10 +34,10 @@
                 <tr>
                     <td style="text-align:center">{{ $exam['index'] }}</td>
                     <td>{{ $exam['subject_name'] }}</td>
-                    <td style="text-align:center">{{ formatPdfDateRtl($exam['date']) }}</td>
-                    <td style="text-align:center">{{ $exam['day'] }}</td>
-                    <td style="text-align:center">{{ $exam['time'] }}</td>
-                    <td style="text-align:center">{{ number_format($exam['duration'], 1) }}</td>
+                    <td style="text-align:center">{{ $exam['date'] ? formatPdfDateRtl($exam['date']) : '—' }}</td>
+                    <td style="text-align:center">{{ $exam['day'] ?? '—' }}</td>
+                    <td style="text-align:center">{{ $exam['time'] ?? '—' }}</td>
+                    <td style="text-align:center">{{ $exam['duration'] !== null ? number_format($exam['duration'], 1) : '—' }}</td>
                 </tr>
             @endforeach
         </tbody>

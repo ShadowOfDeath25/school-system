@@ -39,6 +39,7 @@ export default function InputField({
         type !== "password" &&
         type !== "email" &&
         type !== "date" &&
+        type !== "datetime-local" &&
         type !== "file" &&
         type !== "radio" &&
         !name?.toLowerCase().includes("email") &&

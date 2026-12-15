@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import styles from "@pages/StudentReports/styles.module.css";
 import Page from "@ui/Page/Page.jsx";
 import SelectField from "@ui/SelectField/SelectField.jsx";
@@ -15,8 +15,19 @@ const SEMESTER_OPTIONS = [
     { value: "الثاني", label: "الفصل الدراسي الثاني" },
 ];
 
+const TYPE_OPTIONS = [
+    { value: "final", label: "نهاية الفصل" },
+    { value: "monthly", label: "شهري" },
+];
+
+// Fallback month names when no subjects are loaded
+const FALLBACK_MONTHS = {
+    "الأول": ["شهري اكتوبر", "شهري نوفمبر"],
+    "الثاني": ["شهري مارس", "شهري ابريل"],
+};
+
 export default function ExamTimetable() {
-    const [formData, setFormData] = useState({ semester: "الأول" });
+    const [formData, setFormData] = useState({ semester: "الأول", type: "final" });
     const [reportData, setReportData] = useState(null);
     const [loading, setLoading] = useState(false);
     const { showPDFPreview } = usePDFPreview();
@@ -27,18 +38,55 @@ export default function ExamTimetable() {
         select: (data) => data?.data?.map((ay) => ay.name),
     });
 
+    // Load subjects for the selected grade+language+semester to discover monthly components
+    const { data: subjects } = useGetAll(
+        `grades/${formData.grade}/subjects`,
+        { language: formData.language, semester: formData.semester },
+        {
+            enabled: !!(formData.language && formData.grade && formData.type === "monthly"),
+        }
+    );
+
+    // Extract distinct monthly component names for the month dropdown
+    const monthOptions = useMemo(() => {
+        if (!subjects?.data) return FALLBACK_MONTHS[formData.semester] || [];
+        const names = new Set();
+        subjects.data.forEach((s) => {
+            (s.components || []).forEach((c) => {
+                if (c.is_monthly_exam && c.name) names.add(c.name);
+            });
+        });
+        return Array.from(names);
+    }, [subjects, formData.semester]);
+
     const handleChange = (e) => {
-        setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+        const { name, value } = e.target;
+        setFormData((prev) => {
+            const next = { ...prev, [name]: value };
+            // Reset month when type or semester changes
+            if (name === "type" || name === "semester" || name === "grade" || name === "language") {
+                next.month = "";
+            }
+            return next;
+        });
+        setReportData(null);
     };
 
     const normalizeData = () => {
         const result = { ...formData };
         if (!result.academic_year) return null;
+        if (!result.language) return null;
         if (result.grade === "" || result.grade === undefined) {
             delete result.grade;
         }
         if (!result.level) {
             delete result.level;
+        }
+        if (result.type === "monthly" && !result.month) {
+            return null;
+        }
+        if (result.type === "final") {
+            delete result.month;
         }
         return result;
     };
@@ -46,11 +94,9 @@ export default function ExamTimetable() {
     const handleView = async () => {
         const params = normalizeData();
         if (!params) {
-            showSnackbar("يجب اختيار عام دراسي", "error");
-            return;
-        }
-        if (!params.language) {
-            showSnackbar("يجب اختيار اللغة", "error");
+            if (!params?.academic_year) showSnackbar("يجب اختيار عام دراسي", "error");
+            else if (!params?.language) showSnackbar("يجب اختيار اللغة", "error");
+            else if (params?.type === "monthly" && !params?.month) showSnackbar("يجب اختيار الشهر", "error");
             return;
         }
         setLoading(true);
@@ -67,11 +113,9 @@ export default function ExamTimetable() {
     const handlePrint = async () => {
         const params = normalizeData();
         if (!params) {
-            showSnackbar("يجب اختيار عام دراسي", "error");
-            return;
-        }
-        if (!params.language) {
-            showSnackbar("يجب اختيار اللغة", "error");
+            if (!params?.academic_year) showSnackbar("يجب اختيار عام دراسي", "error");
+            else if (!params?.language) showSnackbar("يجب اختيار اللغة", "error");
+            else if (params?.type === "monthly" && !params?.month) showSnackbar("يجب اختيار الشهر", "error");
             return;
         }
         try {
@@ -86,23 +130,29 @@ export default function ExamTimetable() {
     const handleExport = () => {
         const params = normalizeData();
         if (!params) {
-            showSnackbar("يجب اختيار عام دراسي", "error");
-            return;
-        }
-        if (!params.language) {
-            showSnackbar("يجب اختيار اللغة", "error");
+            if (!params?.academic_year) showSnackbar("يجب اختيار عام دراسي", "error");
+            else if (!params?.language) showSnackbar("يجب اختيار اللغة", "error");
+            else if (params?.type === "monthly" && !params?.month) showSnackbar("يجب اختيار الشهر", "error");
             return;
         }
         exportAsExcel("/reports/students/exam-timetable", params);
     };
 
     const handleReset = () => {
-        setFormData({ semester: "الأول" });
+        setFormData({ semester: "الأول", type: "final" });
         setReportData(null);
     };
 
     const filterContent = (
         <div className={styles.body}>
+            <SelectField
+                label={"نوع الجدول"}
+                options={TYPE_OPTIONS}
+                placeholder={"اختر نوع الجدول"}
+                value={formData.type}
+                handleChange={handleChange}
+                name={"type"}
+            />
             <SelectField
                 label={"العام الدراسي"}
                 options={academicYears}
@@ -141,6 +191,16 @@ export default function ExamTimetable() {
                 handleChange={handleChange}
                 name={"semester"}
             />
+            {formData.type === "monthly" && (
+                <SelectField
+                    label={"الشهر"}
+                    options={monthOptions}
+                    placeholder={"اختر الشهر"}
+                    value={formData.month}
+                    handleChange={handleChange}
+                    name={"month"}
+                />
+            )}
         </div>
     );
 
@@ -164,8 +224,10 @@ export default function ExamTimetable() {
     const results = reportData && (
         <div className={styles.container} style={{ marginTop: 16 }}>
             <h4 className={styles.title}>
-                جدول امتحانات نهاية الفصل — {reportData.language}
-                — الفصل {reportData.semester === "الأول" ? "الدراسي الأول" : "الدراسي الثاني"}
+                {reportData.type === "monthly" ? "جدول الامتحانات الشهرية" : "جدول امتحانات نهاية الفصل"}
+                {reportData.type === "monthly" && reportData.month ? ` — ${reportData.month}` : ""}
+                {" — "}{reportData.language}
+                {" — الفصل "}{reportData.semester === "الأول" ? "الدراسي الأول" : "الدراسي الثاني"}
                 {" — "}{reportData.academic_year}
             </h4>
             {reportData.grades?.map((grade) => (
@@ -187,13 +249,13 @@ export default function ExamTimetable() {
                             </thead>
                             <tbody>
                                 {grade.exams?.map((exam) => (
-                                    <tr key={`${exam.subject_name}-${exam.date}`}>
+                                    <tr key={`${exam.subject_name}-${exam.component_name}-${exam.date}`}>
                                         <td className={styles.td}>{exam.index}</td>
                                         <td className={styles.td}>{exam.subject_name}</td>
-                                        <td className={styles.td}>{new Date(exam.date).toLocaleDateString("en-CA")}</td>
-                                        <td className={styles.td}>{exam.day}</td>
-                                        <td className={styles.td}>{exam.time}</td>
-                                        <td className={styles.td}>{exam.duration}</td>
+                                        <td className={styles.td}>{exam.date ? new Date(exam.date).toLocaleDateString("en-CA") : "—"}</td>
+                                        <td className={styles.td}>{exam.day ?? "—"}</td>
+                                        <td className={styles.td}>{exam.time ?? "—"}</td>
+                                        <td className={styles.td}>{exam.duration != null ? exam.duration : "—"}</td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -210,7 +272,7 @@ export default function ExamTimetable() {
     return (
         <Page>
             <div className={styles.container}>
-                <h4 className={styles.title}>جدول امتحانات نهاية الفصل</h4>
+                <h4 className={styles.title}>جدول الامتحانات</h4>
             </div>
             <div className={styles.container} style={{ marginTop: 16 }}>
                 {filterContent}
