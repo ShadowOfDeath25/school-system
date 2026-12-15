@@ -17,9 +17,11 @@ import paymentsRoutes from "@routes/payments.jsx";
 import marksRoutes from "@routes/marks.jsx";
 import dashboardRoutes from "@routes/dashboard.jsx"
 import examHallsRoutes from "@routes/examHalls.jsx";
+import settingsRoutes from "@routes/settings.jsx";
 
 export const appRoutes = [
     dashboardRoutes,
+    settingsRoutes,
     usersRoutes,
     rolesRoutes,
     studentsRoutes,

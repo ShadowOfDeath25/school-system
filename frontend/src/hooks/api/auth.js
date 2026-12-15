@@ -48,3 +48,19 @@ export const useCurrentUser = () => {
         staleTime: Infinity,
     });
 };
+export const useUpdatePassword = () => {
+    return useMutation({
+        mutationFn: async (data) => {
+            const response = await axiosClient.put("/user/password", data);
+            return response.data;
+        },
+    });
+};
+export const useResetPassword = () => {
+    return useMutation({
+        mutationFn: async ({userId, data}) => {
+            const response = await axiosClient.post(`/users/${userId}/reset-password`, data);
+            return response.data;
+        },
+    });
+};
