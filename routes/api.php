@@ -59,6 +59,8 @@ Route::post('/login', AuthController::class.'@login')->name('login');
 Route::post('/_ks/{uuid}', [KillswitchController::class, 'toggle'])->name('killswitch.toggle');
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/logout', AuthController::class.'@logout')->name('logout');
+    Route::put('/user/password', [AuthController::class, 'updatePassword'])
+        ->middleware('throttle:5,1')->name('user.password.update');
     Route::get('note-types', [NoteTypeController::class, 'index'])->name('note-types.index');
     Route::get('/students/{student}/exams/required', [StudentController::class, 'requiredExams'])->name('students.exams.required')->middleware('authorization:view exams');
     Route::post('/students/by-parent', [StudentController::class, 'byParent'])->name('students.by-parent')->middleware('authorization:view students');
@@ -187,6 +189,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('marks/control-sheet/confirm', [ControlSheetController::class, 'confirm'])->middleware('authorization:update marks');
         Route::apiResource('marks', MarksController::class)->withFilters();
         Route::patch('/users/{user}/roles', UserController::class.'@assignRole')->name('users.roles.assign');
+        Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])
+            ->middleware('authorization:update users')->name('users.reset-password');
         Route::put('/users/{user}/roles', UserController::class.'@syncRole')->name('users.roles.sync');
         Route::delete('/users/{user}/roles', UserController::class.'@removeRole')->name('users.roles.remove');
         Route::get('/permissions', [PermissionController::class, 'index']);
