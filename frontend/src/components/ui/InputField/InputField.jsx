@@ -124,7 +124,7 @@ export default function InputField({
                         value={displayValue}
                         checked={isCheckbox ? !!value : undefined}
                         onChange={onInputChange}
-                        dir="auto"
+                        dir={placeholder && /[؀-ۿ]/.test(placeholder) ? "rtl" : "auto"}
                         onBlur={onInputBlur}
                         {...(min !== undefined && min !== null ? { min } : {})}
                         {...(max !== undefined && max !== null ? { max } : {})}
