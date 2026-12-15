@@ -18,12 +18,14 @@ export default function ViewUsers() {
     const {showSnackbar} = useSnackbar();
     const [filters, setFilters] = useState({});
     const [resetTarget, setResetTarget] = useState(null);
-    const [serverErrors, setServerErrors] = useState(null);
     const userCanUpdate = currentUser?.role.includes("Super Admin") || currentUser?.permissions.includes("update users");
 
     const onSubmit = (filters) => {
         setFilters(filters);
     }
+    const normalizedRoles = roles?.data.map((role) => {
+        return {value: role?.name, label: role?.name}
+    })
     const fields = [
         {
             name: "email",
@@ -83,7 +85,6 @@ export default function ViewUsers() {
     ];
 
     const handleResetSave = (data, formActions) => {
-        setServerErrors(null);
         resetPassword.mutate({userId: resetTarget.id, data}, {
             onSuccess: () => {
                 showSnackbar("تمت إعادة تعيين كلمة المرور بنجاح");
@@ -91,11 +92,9 @@ export default function ViewUsers() {
                 formActions.resetForm();
             },
             onError: (error) => {
-                if (error?.response?.data?.errors) {
-                    setServerErrors(error.response.data.errors);
-                } else {
-                    showSnackbar(error?.response?.data?.message || "حدث خطأ أثناء إعادة تعيين كلمة المرور", "error");
-                }
+                const errors = error?.response?.data?.errors;
+                // InputModal runs Form in controlled mode: field errors and serverErrors don't render there, so surface via snackbar
+                showSnackbar(errors ? Object.values(errors)[0][0] : (error?.response?.data?.message || "حدث خطأ أثناء إعادة تعيين كلمة المرور"), "error");
             }
         });
     };
@@ -126,13 +125,13 @@ export default function ViewUsers() {
                 </Table>
             </Page>
             <InputModal
+                key={resetTarget?.id ?? 'closed'}
                 open={resetTarget !== null}
                 onCancel={() => setResetTarget(null)}
                 fields={resetPasswordFields}
                 item={resetTarget}
                 onSave={handleResetSave}
                 isLoading={resetPassword.isPending}
-                serverErrors={serverErrors}
                 buttonText="إعادة تعيين كلمة المرور"
             />
         </>
