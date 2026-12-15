@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\Auth\UpdatePasswordRequest;
 use App\Http\Resources\UserResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -37,6 +38,17 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return response()->json(['message' => 'Logged out']);
+    }
+
+    public function updatePassword(UpdatePasswordRequest $request)
+    {
+        $validated = $request->validated();
+
+        // must run before the password update: it re-checks the current password hash
+        Auth::guard('web')->logoutOtherDevices($validated['current_password']);
+        $request->user()->update(['password' => $validated['new_password']]);
+
+        return response()->json(['message' => 'تم تغيير كلمة المرور بنجاح']);
     }
 
     public function user(Request $request)

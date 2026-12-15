@@ -118,6 +118,37 @@
     font-size: 18px !important;
 }
 
+.settingsBtn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.settingsBtn:hover {
+    background-color: rgb(from var(--ternary-text-color) r g b / 0.15);
+}
+
+.settingsBtn:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+}
+
+.settingsIcon {
+    font-size: 18px !important;
+}
+
 @media (max-width: 640px) {
     .userName {
         display: none;

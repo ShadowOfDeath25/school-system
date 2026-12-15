@@ -1,9 +1,10 @@
 import {useEffect, useRef, useState} from "react";
-import {useOutletContext} from "react-router";
+import {Link, useOutletContext} from "react-router";
 import styles from './styles.module.css';
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import LogoutIcon from "@mui/icons-material/Logout";
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import {useLogout} from "@hooks/api/auth.js";
 
 export default function ProfileMenu() {
@@ -60,6 +61,15 @@ export default function ProfileMenu() {
                 className={`${styles.dropdown} ${open ? styles.dropdownOpen : ''}`}
                 role="menu"
             >
+                <Link
+                    to="/settings"
+                    className={styles.settingsBtn}
+                    role="menuitem"
+                    onClick={() => setOpen(false)}
+                >
+                    <SettingsOutlinedIcon className={styles.settingsIcon}/>
+                    <span>الإعدادات</span>
+                </Link>
                 <button
                     type="button"
                     className={styles.logoutBtn}
