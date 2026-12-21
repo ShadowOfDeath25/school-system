@@ -41,7 +41,7 @@ class GuardianDuesController extends Controller
             'academic_year' => ['required', 'exists:academic_years,name'],
         ]);
 
-        $guardian = Guardian::findOrFail($request->input('guardian_id'));
+        $guardian = Guardian::find($request->input('guardian_id'));
         $dues = app(GuardianDuesService::class)->getGuardianDues($guardian, $request->input('academic_year'));
 
         if ($request->query('export') === 'pdf') {
