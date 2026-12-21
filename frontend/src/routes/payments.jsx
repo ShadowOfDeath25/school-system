@@ -12,6 +12,7 @@ import UniformPayments from "@pages/Payments/UniformPayments.jsx";
 import ExtraDues from "@pages/Payments/ExtraDues.jsx";
 import AddExemptions from "@pages/Payments/AddExemptions.jsx";
 import PaymentsReports from "@pages/Payments/PaymentsReports.jsx";
+import GuardianDues from "@pages/Payments/GuardianDues.jsx";
 
 const routes = {
     path: "payments",
@@ -121,6 +122,16 @@ const routes = {
                     title:"التقارير",
                 },
                 action:"view payment-reports"
+            }
+        },
+        {
+            path: "guardian-dues",
+            element: <GuardianDues/>,
+            handle: {
+                sidebar: {
+                    title: "مصاريف ولي الأمر",
+                },
+                action: "view payment-reports"
             }
         },
         {
