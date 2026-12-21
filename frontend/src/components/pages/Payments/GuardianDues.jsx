@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Page from "@ui/Page/Page.jsx";
 import SelectField from "@ui/SelectField/SelectField.jsx";
-import axiosClient from "../../../axiosClient.js";
+import InputField from "@ui/InputField/InputField.jsx";import axiosClient from "../../../axiosClient.js";
 import { useGetAll } from "@hooks/api/useCrud.js";
 import { useSnackbar } from "@contexts/SnackbarContext.jsx";
 import { usePDFPreview } from "@contexts/PDFPreviewContext.jsx";
@@ -67,30 +67,28 @@ export default function GuardianDues() {
             <div className={styles.searchCard}>
                 <form onSubmit={search} className={styles.searchRow}>
                     <div className={styles.inputGroup}>
-                        <label className={styles.inputLabel}>رقم الهاتف أو الرقم القومي</label>
-                        <input
-                            className={styles.searchInput}
+                        <InputField
+                            id="guardian-dues-query"
+                            label="رقم الهاتف أو الرقم القومي"
                             value={query}
-                            onChange={(e) => setQuery(toEnglishNumerals(e.target.value))}
+                            handleChange={(e) => setQuery(toEnglishNumerals(e.target.value))}
                             placeholder="أدخل رقم الهاتف أو الرقم القومي"
                         />
                     </div>
                     <div className={styles.inputGroup}>
-                        <label className={styles.inputLabel}>العام الدراسي</label>
-                        <select
-                            className={styles.searchInput}
+                        <SelectField
+                            id="guardian-dues-academic-year"
+                            label="العام الدراسي"
                             value={academicYear}
-                            onChange={(e) => setAcademicYear(e.target.value)}
-                        >
-                            <option value="">اختر العام</option>
-                            {academicYears.map((year) => (
-                                <option key={year} value={year}>{year}</option>
-                            ))}
-                        </select>
+                            handleChange={(e) => setAcademicYear(e.target.value)}
+                            placeholder="اختر العام"
+                            options={academicYears.map((year) => ({ value: year, label: year }))}
+                        />
                     </div>
-                    <button type="submit" disabled={isLoading}>بحث</button>
+                    <button type="submit" className={styles.primaryBtn} disabled={isLoading}>بحث</button>
                     <button
                         type="button"
+                        className={styles.primaryBtn}
                         disabled={!result || isLoading}
                         onClick={() => pick(result.parent.id, "pdf")}
                     >

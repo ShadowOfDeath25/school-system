@@ -33,16 +33,37 @@
     font-size: 14px;
 }
 
-.searchInput {
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: var(--input-radius, 8px);
-    border: 1px solid var(--border-card);
-    background: transparent;
-    color: inherit;
-    font-size: 15px;
-    box-sizing: border-box;
-    text-align: right;
+.buttonGroup {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.primaryBtn {
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.primaryBtn:hover:not(:disabled) {
+    background-color: var(--btn-primary-hover-bg);
+}
+
+.primaryBtn:disabled {
+    background-color: var(--btn-disabled-bg);
+    color: var(--btn-disabled-text);
+    cursor: not-allowed;
 }
 
 .matchList {
