@@ -31,7 +31,11 @@ import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalance
 import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
 
 const PANEL_ICONS = {
-    dashboard: <DashboardOutlinedIcon/>,
+    "dashboard-group": <DashboardOutlinedIcon/>,
+    "students-group": <SchoolOutlinedIcon/>,
+    finance: <AccountBalanceWalletOutlinedIcon/>,
+    buildings: <ApartmentOutlinedIcon/>,
+    control: <FactCheckOutlinedIcon/>,
     users: <GroupOutlinedIcon/>,
     roles: <AdminPanelSettingsOutlinedIcon/>,
     students: <SchoolOutlinedIcon/>,

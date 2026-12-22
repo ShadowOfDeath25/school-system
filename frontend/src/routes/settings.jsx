@@ -4,6 +4,8 @@ const route = {
     path: "settings",
     handle: {
         sidebar: {
+            header: "الإعدادات",
+            name: "settings",
             title: "الإعدادات"
         }
     },

@@ -1,4 +1,3 @@
-import NetIncome from "@pages/NetIncome/NetIncome.jsx";
 import AcademicYears from "@pages/AcademicYears/AcademicYears.jsx";
 import Dashboard from "@pages/Dashboard/Dashboard.jsx"
 import TestReports from "@ui//test.jsx";
@@ -24,16 +23,6 @@ const route = {
             },
             element: <Dashboard/>
 
-        },
-        {
-            path: "net-income",
-            handle: {
-                sidebar: {
-                    title: "صافي الدخل"
-                },
-                action: "view net-income"
-            },
-            element: <NetIncome/>
         },
         {
             path: "academic-years",
