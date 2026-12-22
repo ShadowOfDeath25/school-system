@@ -15,6 +15,7 @@ use App\Http\Controllers\ControlSheetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\ExamHallController;
+use App\Http\Controllers\GuardianDuesController;
 use App\Http\Controllers\ExamReportController;
 use App\Http\Controllers\ExemptionController;
 use App\Http\Controllers\ExpensesController;
@@ -98,6 +99,13 @@ Route::middleware(['auth:sanctum'])->group(function () {
                 Route::post('/arrears-letters', [StudentReportController::class, 'studentLetters'])->name('arrears-letters');
             });
 
+        });
+
+        // guardian dues lookup lives outside the students group: that group
+        // forces authorization:view student-reports on all nested routes
+        Route::prefix('payments/guardian-dues')->name('payments.guardian-dues.')->group(function () {
+            Route::get('search', [GuardianDuesController::class, 'search'])->name('search')->middleware('authorization:view payment-reports');
+            Route::get('/', [GuardianDuesController::class, 'dues'])->name('dues')->middleware('authorization:view payment-reports');
         });
 
         Route::prefix('financial')->name('financial.')->group(function () {

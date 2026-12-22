@@ -1,0 +1,164 @@
+.searchCard,
+.parentCard,
+.childCard,
+.emptyCard {
+    background-color: var(--primary-color);
+    color: var(--primary-text-color);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-card);
+    box-shadow: var(--container-box-shadow);
+    padding: 20px 24px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.searchRow {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.inputGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1 1 320px;
+    min-width: 240px;
+}
+
+.inputLabel {
+    color: var(--ternary-text-color);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.buttonGroup {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.primaryBtn {
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.primaryBtn:hover:not(:disabled) {
+    background-color: var(--btn-primary-hover-bg);
+}
+
+.primaryBtn:disabled {
+    background-color: var(--btn-disabled-bg);
+    color: var(--btn-disabled-text);
+    cursor: not-allowed;
+}
+
+.matchList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.matchItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-card);
+    border-radius: var(--input-radius, 8px);
+    cursor: pointer;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    text-align: right;
+}
+
+.matchItem:hover {
+    background-color: var(--hover-bg, rgba(128, 128, 128, 0.1));
+}
+
+.parentInfo {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.childCard {
+    margin-top: 16px;
+}
+
+.childHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.withdrawnBadge {
+    background-color: rgba(176, 0, 0, 0.15);
+    color: #b00;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+}
+
+.tableWrapper {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.table th,
+.table td {
+    border: 1px solid var(--border-card);
+    padding: 8px 10px;
+    text-align: center;
+}
+
+.table thead th {
+    font-weight: 700;
+}
+
+.totalRow {
+    font-weight: 700;
+    background-color: var(--hover-bg, rgba(128, 128, 128, 0.1));
+}
+
+.grandTotal {
+    margin-top: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.emptyCard {
+    text-align: center;
+    color: var(--ternary-text-color);
+}

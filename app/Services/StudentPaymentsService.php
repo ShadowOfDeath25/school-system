@@ -81,8 +81,16 @@ class StudentPaymentsService
 
             $q->unionAll(
                 DB::table('exemptions')
-                    ->where('type', $student->type)
-                    ->orWhere('student_id', $student->id)
+                    // own exemptions by student_id; global rows (student_id null)
+                    // apply by category, where exemption.type = student's note
+                    // (frontend AddExemptions: purchaseParams.type = student.note)
+                    ->where(function ($q) use ($student) {
+                        $q->where('student_id', $student->id)
+                            ->orWhere(function ($subQ) use ($student) {
+                                $subQ->whereNull('student_id')
+                                    ->where('type', $student->note);
+                            });
+                    })
                     ->select([
                         DB::raw('SUM(value) as value'),
                         DB::raw('"exemptions" as type'),
