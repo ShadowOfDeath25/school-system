@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Http\Requests\Installment;
+
+use App\Enums\InstallmentGenerationMode;
+use App\Enums\InstallmentScheduleType;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class RegenerateInstallmentPlanRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'schedule_type' => ['required', 'string', Rule::enum(InstallmentScheduleType::class)],
+            'generation_mode' => ['required', 'string', Rule::enum(InstallmentGenerationMode::class)],
+            'first_payment_date' => ['required', 'date'],
+            'count' => ['nullable', 'integer', 'min:1', 'max:120'],
+            'fixed_amount' => ['nullable', 'numeric', 'gt:0'],
+            'second_semester_date' => ['nullable', 'date'],
+            'grace_days' => ['nullable', 'integer', 'min:0', 'max:365'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'installments' => ['nullable', 'array', 'min:1', 'max:120'],
+            'installments.*.due_date' => ['required_with:installments', 'date'],
+            'installments.*.amount' => ['required_with:installments', 'numeric', 'gt:0'],
+            'installments.*.notes' => ['nullable', 'string', 'max:255'],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'schedule_type' => 'نظام السداد',
+            'generation_mode' => 'طريقة الحساب',
+            'first_payment_date' => 'تاريخ أول قسط',
+            'count' => 'عدد الأقساط',
+            'fixed_amount' => 'قيمة القسط الثابتة',
+            'grace_days' => 'فترة السماح',
+        ];
+    }
+}
