@@ -119,6 +119,7 @@
 .inlineInput {
     background-color: transparent;
     color: inherit;
+    color-scheme: dark;
     border: 1px solid var(--border-card);
     border-radius: 6px;
     padding: 5px 8px;

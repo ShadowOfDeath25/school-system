@@ -159,6 +159,29 @@ const theme = createTheme({
                 },
             },
         },
+        MuiChip: {
+            styleOverrides: {
+                filledDefault: {
+                    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                    color: '#fefffe',
+                    border: '1px solid rgba(191, 161, 92, 0.35)',
+                    fontWeight: 500,
+                    '&.MuiChip-clickable:hover': {
+                        backgroundColor: 'rgba(255, 255, 255, 0.18)',
+                    },
+                },
+                outlinedDefault: {
+                    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                    color: 'rgba(254, 255, 254, 0.9)',
+                    borderColor: 'rgba(191, 161, 92, 0.4)',
+                    fontWeight: 500,
+                    '&.MuiChip-clickable:hover': {
+                        backgroundColor: 'rgba(191, 161, 92, 0.14)',
+                        borderColor: '#bfa15c',
+                    },
+                },
+            },
+        },
     },
 });
 
