@@ -161,6 +161,22 @@ const theme = createTheme({
         },
         MuiChip: {
             styleOverrides: {
+                sizeSmall: {
+                    height: 'auto',
+                    minHeight: '28px',
+                },
+                sizeMedium: {
+                    height: 'auto',
+                    minHeight: '34px',
+                },
+                labelSmall: {
+                    padding: '4px 12px',
+                    lineHeight: 1.45,
+                },
+                labelMedium: {
+                    padding: '6px 14px',
+                    lineHeight: 1.45,
+                },
                 filledDefault: {
                     backgroundColor: 'rgba(255, 255, 255, 0.12)',
                     color: '#fefffe',
