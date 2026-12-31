@@ -13,6 +13,9 @@ import ExtraDues from "@pages/Payments/ExtraDues.jsx";
 import AddExemptions from "@pages/Payments/AddExemptions.jsx";
 import PaymentsReports from "@pages/Payments/PaymentsReports.jsx";
 import GuardianDues from "@pages/Payments/GuardianDues.jsx";
+import StudentInstallments from "@pages/Payments/StudentInstallments.jsx";
+import InstallmentCollections from "@pages/Payments/InstallmentCollections.jsx";
+import GuardianInstallments from "@pages/Payments/GuardianInstallments.jsx";
 
 const routes = {
     path: "payments",
@@ -135,6 +138,36 @@ const routes = {
             }
         },
         {
+            path: "installments",
+            element: <PaymentsPage route={'/payments/:id/installments'}/>,
+            handle: {
+                sidebar: {
+                    title: "الأقساط",
+                },
+                action: "update payments"
+            }
+        },
+        {
+            path: "installment-collections",
+            element: <InstallmentCollections/>,
+            handle: {
+                sidebar: {
+                    title: "متابعة الأقساط",
+                },
+                action: "view payment-reports"
+            }
+        },
+        {
+            path: "guardian-installments",
+            element: <GuardianInstallments/>,
+            handle: {
+                sidebar: {
+                    title: "أقساط ولي الأمر",
+                },
+                action: "view payment-reports"
+            }
+        },
+        {
             path: ":id",
             element: <StudentDetailsLayout/>,
             handle: {
@@ -220,6 +253,19 @@ const routes = {
                         breadcrumbs: () => [
                             <Link to={'/payments/exemptions'} className={style.breadcrumbLink}>
                                 الاعفائات
+                            </Link>
+                        ]
+                    }
+                },
+                {
+                    path: 'installments',
+                    element: <StudentInstallments/>,
+                    handle: {
+                        action: "update payments",
+                        title: "إدارة الأقساط",
+                        breadcrumbs: () => [
+                            <Link to={'/payments/installments'} className={style.breadcrumbLink}>
+                                الأقساط
                             </Link>
                         ]
                     }

@@ -3,6 +3,7 @@
 namespace App\Traits\Requests;
 
 use App\Enums\PaymentType;
+use App\Services\StudentReportService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 
@@ -30,9 +31,11 @@ trait HasReportFilters
                 PaymentType::BOOK->value,
                 PaymentType::ADDITIONAL->value,
                 PaymentType::WITHDRAWAL->value,
+                StudentReportService::OVERDUE_INSTALLMENTS_TYPE,
             ])],
             'show_notes' => ['nullable', 'boolean'],
             'grouped' => ['nullable', 'boolean'],
+            'include_inactive' => ['nullable', 'boolean'],
         ];
 
     }
@@ -55,6 +58,7 @@ trait HasReportFilters
             'type' => 'نوع الدفع',
             'show_notes' => 'عرض الملاحظات',
             'grouped' => 'التجميع',
+            'include_inactive' => 'تضمين المسحوب ملفاتهم والمحولين',
         ];
     }
 
@@ -63,6 +67,7 @@ trait HasReportFilters
         $this->merge([
             'show_notes' => filter_var($this->show_notes, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
             'grouped' => filter_var($this->grouped, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+            'include_inactive' => filter_var($this->include_inactive, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
         ]);
     }
 }

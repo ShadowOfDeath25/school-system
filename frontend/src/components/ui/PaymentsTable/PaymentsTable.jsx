@@ -85,7 +85,15 @@ export default function PaymentsTable({ student, type, types, academicYear, btnT
                         hideInputModal();
                         queryClient.invalidateQueries({
                             queryKey: ["payments", student.id],
-                            exact: true
+                        })
+                        queryClient.invalidateQueries({
+                            queryKey: [`students/${student.id}/payments`],
+                        })
+                        queryClient.invalidateQueries({
+                            queryKey: ["installment-plan", student.id, academicYear],
+                        })
+                        queryClient.invalidateQueries({
+                            queryKey: ["installment-collections"],
                         })
                     },
                     onError: (error) => {
@@ -124,7 +132,15 @@ export default function PaymentsTable({ student, type, types, academicYear, btnT
                         showSnackbar("تم تحديث العنصر بنجاح")
                         queryClient.invalidateQueries({
                             queryKey: ["payments", student.id],
-                            exact: true
+                        })
+                        queryClient.invalidateQueries({
+                            queryKey: [`students/${student.id}/payments`],
+                        })
+                        queryClient.invalidateQueries({
+                            queryKey: ["installment-plan", student.id, academicYear],
+                        })
+                        queryClient.invalidateQueries({
+                            queryKey: ["installment-collections"],
                         })
                     },
                     onError: (error) => {

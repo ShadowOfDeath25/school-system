@@ -114,11 +114,13 @@
 }
 
 .withdrawnBadge {
-    background-color: rgba(176, 0, 0, 0.15);
-    color: #b00;
+    background-color: rgba(190, 67, 74, 0.22);
+    border: 1px solid rgba(255, 138, 128, 0.4);
+    color: #ff8a80;
     padding: 2px 10px;
     border-radius: 999px;
     font-size: 12px;
+    font-weight: 600;
 }
 
 .tableWrapper {
@@ -161,4 +163,35 @@
 .emptyCard {
     text-align: center;
     color: var(--ternary-text-color);
+}
+
+.installmentsSection {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-card);
+}
+
+.installmentsHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.installmentBadges {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.driftBadge {
+    background-color: rgba(237, 108, 2, 0.16);
+    color: #ed6c02;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
 }

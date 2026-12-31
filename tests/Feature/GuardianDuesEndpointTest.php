@@ -47,7 +47,7 @@ it('returns guardian and per-child dues as JSON', function () {
         ->assertOk()
         ->assertJsonPath('parent.id', $this->guardian->id)
         ->assertJsonCount(1, 'children')
-        ->assertJsonStructure(['children' => [['id', 'name', 'grade', 'classroom', 'withdrawn', 'lines', 'total']]]);
+        ->assertJsonStructure(['children' => [['id', 'name', 'grade', 'classroom', 'withdrawn', 'lines', 'total', 'installment_plan']]]);
 });
 
 it('rejects unknown academic_year', function () {

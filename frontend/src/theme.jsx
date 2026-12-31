@@ -159,6 +159,66 @@ const theme = createTheme({
                 },
             },
         },
+        MuiChip: {
+            styleOverrides: {
+                sizeSmall: {
+                    height: 'auto',
+                    minHeight: '28px',
+                },
+                sizeMedium: {
+                    height: 'auto',
+                    minHeight: '34px',
+                },
+                labelSmall: {
+                    padding: '4px 12px',
+                    lineHeight: 1.45,
+                },
+                labelMedium: {
+                    padding: '6px 14px',
+                    lineHeight: 1.45,
+                },
+                filledDefault: {
+                    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                    color: '#fefffe',
+                    border: '1px solid rgba(191, 161, 92, 0.35)',
+                    fontWeight: 500,
+                    '&.MuiChip-clickable:hover': {
+                        backgroundColor: 'rgba(255, 255, 255, 0.18)',
+                    },
+                },
+                outlinedDefault: {
+                    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                    color: 'rgba(254, 255, 254, 0.9)',
+                    borderColor: 'rgba(191, 161, 92, 0.4)',
+                    fontWeight: 500,
+                    '&.MuiChip-clickable:hover': {
+                        backgroundColor: 'rgba(191, 161, 92, 0.14)',
+                        borderColor: '#bfa15c',
+                    },
+                },
+            },
+        },
+        MuiPaginationItem: {
+            styleOverrides: {
+                root: {
+                    color: '#fefffe',
+                    '&:hover': {
+                        backgroundColor: 'rgba(191, 161, 92, 0.16)',
+                    },
+                    '&.Mui-selected': {
+                        backgroundColor: '#bfa15c',
+                        color: '#1b223c',
+                        fontWeight: 700,
+                        '&:hover': {
+                            backgroundColor: '#a88a3e',
+                        },
+                    },
+                },
+                ellipsis: {
+                    color: 'rgba(254, 255, 254, 0.65)',
+                },
+            },
+        },
     },
 });
 

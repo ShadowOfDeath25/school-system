@@ -76,4 +76,25 @@ describe('sidebarItems', () => {
             action: 'view students',
         });
     });
+
+    it('includes الأقساط and متابعة الأقساط under الحسابات → مدفوعات التلاميذ with correct permissions', () => {
+        const financeGroup = sidebarItems.find(item => item.header === 'الحسابات');
+        const paymentsPanel = financeGroup.children.find(child => child.header === 'مدفوعات التلاميذ');
+        expect(paymentsPanel).toBeDefined();
+        expect(paymentsPanel.links).toContainEqual({
+            title: 'الأقساط',
+            to: '/payments/installments',
+            action: 'update payments',
+        });
+        expect(paymentsPanel.links).toContainEqual({
+            title: 'متابعة الأقساط',
+            to: '/payments/installment-collections',
+            action: 'view payment-reports',
+        });
+        expect(paymentsPanel.links).toContainEqual({
+            title: 'أقساط ولي الأمر',
+            to: '/payments/guardian-installments',
+            action: 'view payment-reports',
+        });
+    });
 });

@@ -8,6 +8,8 @@ use App\Exports\ClassroomRosterExport;
 use App\Exports\CoordinationRosterExport;
 use Illuminate\Support\Collection;
 use App\Exports\ArrearsGroupedExport;
+use App\Exports\OverdueInstallmentsExport;
+use App\Exports\OverdueInstallmentsGroupedExport;
 use App\Exports\BehaviorRegisterExport;
 use App\Exports\DailyPaymentsExport;
 use App\Exports\DemographicsExport;
@@ -61,8 +63,47 @@ class StudentReportController extends Controller
     public function arrearsReport(GenerateArrearsReportRequest $request, StudentReportService $studentReportsService): JsonResponse|BinaryFileResponse
     {
         $filters = $this->extractStudentFilters($request);
+        $isOverdueInstallments = $filters['type'] === StudentReportService::OVERDUE_INSTALLMENTS_TYPE;
 
-        if ($filters['grouped']) {
+        if ($isOverdueInstallments) {
+            if ($filters['grouped']) {
+                $data = $studentReportsService->getOverdueInstallmentsGroupedByGrade(
+                    academicYear: $filters['academicYear'],
+                    language: $filters['language'],
+                    level: $filters['level'],
+                    grade: $filters['grade'],
+                    classroom: $filters['classroom'],
+                    min: $filters['min'],
+                    sorting: $filters['sorting'],
+                    includeInactive: $filters['include_inactive'],
+                );
+                $view = 'reports.overdue_installments_grouped';
+                $viewData = [
+                    'grades' => $data,
+                    'academic_year' => $filters['academicYear'],
+                ];
+                $exportClass = OverdueInstallmentsGroupedExport::class;
+            } else {
+                $data = $studentReportsService->getOverdueInstallmentStudentsGroupedByClassrooms(
+                    academicYear: $filters['academicYear'],
+                    language: $filters['language'],
+                    level: $filters['level'],
+                    grade: $filters['grade'],
+                    classroom: $filters['classroom'],
+                    min: $filters['min'],
+                    sorting: $filters['sorting'],
+                    perChunk: $filters['per_chunk'],
+                    showNotes: $filters['show_notes'],
+                    includeInactive: $filters['include_inactive'],
+                );
+                $view = 'reports.overdue_installments';
+                $viewData = [
+                    'classrooms' => $data,
+                ];
+                $exportClass = OverdueInstallmentsExport::class;
+            }
+            $title = 'متأخرات الأقساط';
+        } elseif ($filters['grouped']) {
             $data = $studentReportsService->getArrearsGroupedByGrade(
                 academicYear: $filters['academicYear'],
                 language: $filters['language'],
@@ -79,6 +120,7 @@ class StudentReportController extends Controller
                 'grades' => $data,
                 'academic_year' => $filters['academicYear'],
             ];
+            $exportClass = ArrearsGroupedExport::class;
         } else {
             $data = $studentReportsService->getStudentsGroupedByClassrooms(
                 academicYear: $filters['academicYear'],
@@ -98,6 +140,7 @@ class StudentReportController extends Controller
             $viewData = [
                 'classrooms' => $data,
             ];
+            $exportClass = ArrearsExport::class;
         }
 
         $uuid = Str::uuid()->toString();
@@ -108,18 +151,18 @@ class StudentReportController extends Controller
             mkdir($dir, 0755, true);
         }
 
-        $type = PaymentType::from($filters['type']);
-        $typeValue = match ($type) {
-            PaymentType::TUITION, PaymentType::ADMINISTRATIVE, PaymentType::ADDITIONAL => preg_replace('/(?<!\p{Arabic})(?!ال)(\p{Arabic}+)/u', 'ال$1', $type->value),
-            default => $type->value
-        };
-        $title = $baseTitle.' '.$typeValue;
+        if (! $isOverdueInstallments) {
+            $type = PaymentType::from($filters['type']);
+            $typeValue = match ($type) {
+                PaymentType::TUITION, PaymentType::ADMINISTRATIVE, PaymentType::ADDITIONAL => preg_replace('/(?<!\p{Arabic})(?!ال)(\p{Arabic}+)/u', 'ال$1', $type->value),
+                default => $type->value
+            };
+            $title = $baseTitle.' '.$typeValue;
+        }
         $viewData['title'] = $title;
 
         if ($request->query('export') === 'excel') {
-            $exportClass = $filters['grouped'] ? ArrearsGroupedExport::class : ArrearsExport::class;
-
-            return Excel::download(new $exportClass($viewData), 'arrears.xlsx');
+            return Excel::download(new $exportClass($viewData), $isOverdueInstallments ? 'overdue_installments.xlsx' : 'arrears.xlsx');
         }
 
         Pdf::view($view, $viewData)
@@ -141,18 +184,36 @@ class StudentReportController extends Controller
         $filePath = "reports/$uuid.pdf";
 
         $filters = $this->extractStudentFilters($request);
-        $studentsByClassrooms = $service->getStudentsGroupedByClassrooms(
-            academicYear: $filters['academicYear'],
-            language: $filters['language'],
-            level: $filters['level'],
-            grade: $filters['grade'],
-            classroom: $filters['classroom'],
-            min: $filters['min'],
-            sorting: $filters['sorting'],
-            type: $filters['type'],
-            per_chunk: $filters['per_chunk'],
-            show_notes: $filters['show_notes']
-        );
+        $isArrearsLetters = $request->routeIs('reports.students.payments.arrears-letters');
+
+        if ($isArrearsLetters && $filters['type'] === StudentReportService::OVERDUE_INSTALLMENTS_TYPE) {
+            $studentsByClassrooms = $service->getOverdueInstallmentStudentsGroupedByClassrooms(
+                academicYear: $filters['academicYear'],
+                language: $filters['language'],
+                level: $filters['level'],
+                grade: $filters['grade'],
+                classroom: $filters['classroom'],
+                min: $filters['min'],
+                sorting: $filters['sorting'],
+                perChunk: $filters['per_chunk'],
+                showNotes: $filters['show_notes'],
+                includeInactive: $filters['include_inactive'],
+            );
+        } else {
+            $studentsByClassrooms = $service->getStudentsGroupedByClassrooms(
+                academicYear: $filters['academicYear'],
+                language: $filters['language'],
+                level: $filters['level'],
+                grade: $filters['grade'],
+                classroom: $filters['classroom'],
+                min: $filters['min'],
+                sorting: $filters['sorting'],
+                type: $filters['type'],
+                per_chunk: $filters['per_chunk'],
+                includePayments: $isArrearsLetters,
+                show_notes: $filters['show_notes']
+            );
+        }
 
         $dir = storage_path('app/reports');
 
@@ -201,6 +262,7 @@ class StudentReportController extends Controller
             'per_chunk' => $validated['per_chunk'] ?? ($request instanceof GenerateArrearsReportRequest ? 18 : 12),
             'show_notes' => $validated['show_notes'] ?? false,
             'grouped' => $validated['grouped'] ?? false,
+            'include_inactive' => (bool) ($validated['include_inactive'] ?? false),
         ];
     }
 

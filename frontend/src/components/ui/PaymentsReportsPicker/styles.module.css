@@ -45,7 +45,7 @@
     grid-column: span 3;
 }
 
-label {
+.body > label {
     white-space: nowrap;
     display: flex;
     align-items: center;

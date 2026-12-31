@@ -16,6 +16,9 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\ExamHallController;
 use App\Http\Controllers\GuardianDuesController;
+use App\Http\Controllers\GuardianInstallmentsController;
+use App\Http\Controllers\InstallmentCollectionsController;
+use App\Http\Controllers\InstallmentPlanController;
 use App\Http\Controllers\ExamReportController;
 use App\Http\Controllers\ExemptionController;
 use App\Http\Controllers\ExpensesController;
@@ -66,6 +69,18 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/students/{student}/exams/required', [StudentController::class, 'requiredExams'])->name('students.exams.required')->middleware('authorization:view exams');
     Route::post('/students/by-parent', [StudentController::class, 'byParent'])->name('students.by-parent')->middleware('authorization:view students');
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard.index')->middleware('authorization:view dashboard');
+    Route::middleware('authorization:update payments')->group(function () {
+        Route::get('students/{student}/installment-plan', [InstallmentPlanController::class, 'show'])->name('students.installment-plan.show');
+        Route::post('students/{student}/installment-plan/preview', [InstallmentPlanController::class, 'preview'])->name('students.installment-plan.preview');
+        Route::post('students/{student}/installment-plan', [InstallmentPlanController::class, 'store'])->name('students.installment-plan.store');
+        Route::put('installment-plans/{plan}/installments', [InstallmentPlanController::class, 'updateInstallments'])->name('installment-plans.installments.update');
+        Route::post('installment-plans/{plan}/rebalance', [InstallmentPlanController::class, 'rebalance'])->name('installment-plans.rebalance');
+        Route::post('installment-plans/{plan}/regenerate', [InstallmentPlanController::class, 'regenerate'])->name('installment-plans.regenerate');
+        Route::post('installment-plans/{plan}/cancel', [InstallmentPlanController::class, 'cancel'])->name('installment-plans.cancel');
+        Route::post('installment-plans/{plan}/payments', [InstallmentPlanController::class, 'collectPayment'])->name('installment-plans.payments.store');
+        Route::get('installment-plans/{plan}/pdf', [InstallmentPlanController::class, 'pdf'])->name('installment-plans.pdf');
+        Route::get('installment-payment-batches/{batch}', [InstallmentPlanController::class, 'showBatch'])->name('installment-payment-batches.show');
+    });
     Route::prefix('/reports')->name('reports.')->group(function () {
 
         Route::get('{uuid}/preview', [ReportController::class, 'preview'])->name('preview');
@@ -107,6 +122,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::get('search', [GuardianDuesController::class, 'search'])->name('search')->middleware('authorization:view payment-reports');
             Route::get('/', [GuardianDuesController::class, 'dues'])->name('dues')->middleware('authorization:view payment-reports');
         });
+        Route::get('payments/installments/collections', InstallmentCollectionsController::class)
+            ->name('payments.installments.collections')
+            ->middleware('authorization:view payment-reports');
+        Route::get('payments/guardian-installments', GuardianInstallmentsController::class)
+            ->name('payments.guardian-installments')
+            ->middleware('authorization:view payment-reports');
 
         Route::prefix('financial')->name('financial.')->group(function () {
             Route::get('monthly', [FinancialReportsController::class, 'monthly'])->name('monthly')->middleware('authorization:view financial-reports');

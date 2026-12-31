@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\Payment;
 
+use App\Models\Payment;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class UpdatePaymentRequest extends FormRequest
 {
@@ -38,5 +40,27 @@ class UpdatePaymentRequest extends FormRequest
             'type' => 'نوع الدفع',
             'value' => 'المبلغ المدفوع',
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            $routePayment = $this->route('payment');
+            $payment = $routePayment instanceof Payment
+                ? $routePayment
+                : ($routePayment ? Payment::find($routePayment) : null);
+
+            if (! $payment || ! $payment->installment_payment_batch_id) {
+                return;
+            }
+
+            if ($this->filled('student_id') && (int) $this->input('student_id') !== (int) $payment->student_id) {
+                $validator->errors()->add('student_id', 'لا يمكن نقل دفعة مرتبطة بإيصال تقسيط إلى طالب آخر');
+            }
+
+            if ($this->filled('academic_year') && (string) $this->input('academic_year') !== (string) $payment->academic_year) {
+                $validator->errors()->add('academic_year', 'لا يمكن تغيير العام الدراسي لدفعة مرتبطة بإيصال تقسيط');
+            }
+        });
     }
 }

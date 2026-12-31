@@ -59,6 +59,18 @@ class Student extends Model
         return $this->hasMany(Payment::class);
     }
 
+    public function installmentPlans(): HasMany
+    {
+        return $this->hasMany(InstallmentPlan::class);
+    }
+
+    public function activeInstallmentPlanFor(string $academicYear): HasOne
+    {
+        return $this->hasOne(InstallmentPlan::class)
+            ->where('academic_year', $academicYear)
+            ->where('status', 'active');
+    }
+
     public function parents(): BelongsToMany
     {
         return $this->belongsToMany(Guardian::class, 'parent_student', 'student_id', 'parent_id');

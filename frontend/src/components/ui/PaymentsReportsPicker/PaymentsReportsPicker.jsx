@@ -20,6 +20,7 @@ export default function PaymentsReportsPicker() {
         select: (data) => data?.data?.map((academicYear) => academicYear.name)
     });
     const [showNotes, setShowNotes] = useState(false);
+    const [includeInactive, setIncludeInactive] = useState(false);
     const [formData, setFormData] = useState({
         reportSubType: undefined
     });
@@ -31,14 +32,19 @@ export default function PaymentsReportsPicker() {
         const result = {
             show_notes: showNotes,
             type: reportType,
+            ...(reportType === "الأقساط المتأخرة" ? { include_inactive: includeInactive } : {}),
         };
         let isValid = true;
-        const {sorting, language, ...rest} = formData;
+        const {sorting, language, classroom_id, ...rest} = formData;
         if (sorting !== "الكل") {
             result.sorting = sorting;
         }
         if (language !== "الكل") {
             result.language = language;
+        }
+        const normalizedClassroom = Array.isArray(classroom_id) ? classroom_id[0] : classroom_id;
+        if (normalizedClassroom !== undefined && normalizedClassroom !== null && normalizedClassroom !== "") {
+            result.classroom = normalizedClassroom;
         }
         if (!rest.reportSubType) {
             showSnackbar("يرجي اختيار تقرير", "error")
@@ -66,21 +72,55 @@ export default function PaymentsReportsPicker() {
             return;
         }
         const snackbarId = showSnackbar('جاري تحميل التقرير', "info")
-        let response;
-        if (['letters', 'arrears-letters'].includes(formData.reportSubType)) {
-            response = await axiosClient.post(`reports/students/payments/${formData.reportSubType}`, normalizedData);
-            hideSnackbar(snackbarId)
-
-        } else {
-            response = await axiosClient.get(`reports/students/payments/${formData.reportSubType}`, {params: normalizedData});
-            hideSnackbar(snackbarId)
+        try {
+            let response;
+            if (['letters', 'arrears-letters'].includes(formData.reportSubType)) {
+                response = await axiosClient.post(`reports/students/payments/${formData.reportSubType}`, normalizedData);
+            } else {
+                response = await axiosClient.get(`reports/students/payments/${formData.reportSubType}`, {params: normalizedData});
+            }
+            if (response.status !== 200) {
+                showSnackbar(response.data.message, "error");
+                return;
+            }
+            showPDFPreview({url: response.data.preview_url});
+        } catch (error) {
+            const errors = error?.response?.data?.errors;
+            const firstErr = errors ? Object.values(errors).flat()[0] : null;
+            showSnackbar(firstErr || error?.response?.data?.message || 'حدث خطأ أثناء تحميل التقرير', "error");
+        } finally {
+            hideSnackbar(snackbarId);
         }
-        if (response.status !== 200) {
-            showSnackbar(response.data.message, "error");
-            return;
-        }
-        showPDFPreview({url: response.data.preview_url});
     }
+    const allSubTypeOptions = [
+        {
+            label: "سجلات المصروفات",
+            value: "tuition records"
+        },
+        {
+            label: "متأخرات المصروفات",
+            value: "arrears"
+        },
+        {
+            label: "خطابات متأخرات المصروفات",
+            value: "arrears-letters"
+        },
+        {
+            label: "خطابات",
+            value: "letters"
+        },
+        {
+            label: "احصائيات المصروفات",
+            value: "stats"
+        },
+        {
+            label: "المدفوعات اليومية",
+            value: "daily"
+        }
+    ];
+    const subTypeOptions = reportType === "الأقساط المتأخرة"
+        ? allSubTypeOptions.filter((opt) => ['arrears', 'arrears-letters'].includes(opt.value))
+        : allSubTypeOptions;
     return (
         <>
             <form className={styles.container}>
@@ -88,11 +128,17 @@ export default function PaymentsReportsPicker() {
                 <div className={styles.body}>
                     <label htmlFor={"reportType"}>نوع التقرير</label>
                     <SelectField
-                        options={[...Object.values(PaymentHelper.PAYMENT_TYPES)]}
+                        options={[...Object.values(PaymentHelper.PAYMENT_TYPES), "الأقساط المتأخرة"]}
                         id={"reportType"}
                         placeholder={"اختر نوع التقرير"}
                         value={reportType}
-                        handleChange={(e) => setReportType(e.target.value)}
+                        handleChange={(e) => {
+                            const nextType = e.target.value;
+                            setReportType(nextType);
+                            if (nextType === "الأقساط المتأخرة" && !['arrears', 'arrears-letters'].includes(formData.reportSubType)) {
+                                setFormData((prev) => ({...prev, reportSubType: 'arrears'}));
+                            }
+                        }}
                         name={"reportType"}
                     />
                     <br/>
@@ -102,33 +148,7 @@ export default function PaymentsReportsPicker() {
                         name={"reportSubType"}
                         value={formData.reportSubType}
                         handleChange={(e) => setFormData((prev) => ({...prev, [e.target.name]: e.target.value}))}
-                        options={[
-                            {
-                                label: "سجلات المصروفات",
-                                value: "tuition records"
-                            },
-                            {
-                                label: "متأخرات المصروفات",
-                                value: "arrears"
-                            },
-                            {
-                                label: "خطابات متأخرات المصروفات",
-                                value: "arrears-letters"
-                            },
-                            {
-                                label: "خطابات",
-                                value: "letters"
-                            },
-                            {
-                                label: "احصائيات المصروفات",
-                                value: "stats"
-                            },
-                            {
-                                label: "المدفوعات اليومية",
-                                value: "daily"
-                            }
-
-                        ]}
+                        options={subTypeOptions}
                     />
 
                     <Activity
@@ -166,6 +186,14 @@ export default function PaymentsReportsPicker() {
                             sx={{color: "var(--primary-text-color)"}}
                             value={formData.grouped}
                             onChange={() => setFormData((prev) => ({...prev, grouped: !formData.grouped}))}
+                        />
+                    </Activity>
+                    <Activity mode={reportType === "الأقساط المتأخرة" ? "visible" : "hidden"}>
+                        <FormControlLabel
+                            control={<Checkbox checked={includeInactive} sx={{color: "var(--primary-text-color)", paddingInlineStart: 0}}/>}
+                            label={"تضمين المسحوب ملفاتهم والمحولين"}
+                            sx={{color: "var(--primary-text-color)", margin: 0}}
+                            onChange={() => setIncludeInactive(!includeInactive)}
                         />
                     </Activity>
                 </div>

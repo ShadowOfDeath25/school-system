@@ -6,6 +6,7 @@ import { useGetAll } from "@hooks/api/useCrud.js";
 import { useSnackbar } from "@contexts/SnackbarContext.jsx";
 import { usePDFPreview } from "@contexts/PDFPreviewContext.jsx";
 import { toEnglishNumerals } from "@helpers/numberHelper.js";
+import { STATUS_META, formatInstallmentDate } from "@helpers/installmentHelpers.js";
 import styles from "./GuardianDues.module.css";
 
 const formatAmount = (value) => Intl.NumberFormat("ar-EG", {
@@ -155,6 +156,49 @@ export default function GuardianDues() {
                                     </tr>
                                 </tbody>
                             </table>
+                            {child.installment_plan && (
+                                <div className={styles.installmentsSection}>
+                                    <div className={styles.installmentsHeader}>
+                                        <strong>
+                                            جدول الأقساط ({child.installment_plan.schedule_type_label})
+                                        </strong>
+                                        <div className={styles.installmentBadges}>
+                                            {child.installment_plan.is_paused && (
+                                                <span className={styles.withdrawnBadge}>خطة متوقفة</span>
+                                            )}
+                                            {Math.abs(Number(child.installment_plan.drift ?? 0)) > 0.01 && (
+                                                <span className={styles.driftBadge}>
+                                                    فرق تسوية: {formatAmount(child.installment_plan.drift)} ج.م
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <table className={styles.table}>
+                                        <thead>
+                                            <tr>
+                                                <th>رقم القسط</th>
+                                                <th>تاريخ الاستحقاق</th>
+                                                <th>المطلوب</th>
+                                                <th>المدفوع</th>
+                                                <th>المتبقي</th>
+                                                <th>الحالة</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {child.installment_plan.installments.map((inst) => (
+                                                <tr key={`${child.id}-inst-${inst.sequence}`}>
+                                                    <td>{inst.sequence}</td>
+                                                    <td>{formatInstallmentDate(inst.due_date)}</td>
+                                                    <td>{formatAmount(inst.amount)}</td>
+                                                    <td>{formatAmount(inst.paid)}</td>
+                                                    <td>{formatAmount(inst.remaining)}</td>
+                                                    <td>{inst.status_label || STATUS_META[inst.status]?.label || inst.status}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
                         </div>
                     ))}
                     <div className={styles.grandTotal}>

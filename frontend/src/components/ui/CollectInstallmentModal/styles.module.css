@@ -1,0 +1,30 @@
+.paper {
+    background-color: var(--primary-color) !important;
+    color: var(--primary-text-color) !important;
+    border: 1px solid var(--border-card);
+}
+
+.title {
+    color: var(--ternary-text-color);
+    font-weight: 700 !important;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 8px !important;
+}
+
+.hint {
+    font-size: 0.9rem;
+    color: var(--ternary-text-color);
+    padding: 8px 12px;
+    border-radius: 8px;
+    background-color: var(--surface-elevated);
+}
+
+.actions {
+    padding: 12px 24px 18px !important;
+    gap: 10px;
+}

@@ -90,7 +90,7 @@ export default function SelectField({
                     multiple={multiple}
                     error={isInvalid}
                     disabled={disabled}
-                    displayEmpty={!!placeholder}
+                    displayEmpty={Boolean(placeholder) || options.some((opt) => (opt?.value ?? opt) === '')}
                     variant={"filled"}
                     dir={"rtl"}
                     renderValue={multiple ? renderMultipleValue : undefined}
