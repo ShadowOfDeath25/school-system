@@ -305,3 +305,31 @@ it('suppresses PaymentObserver during withoutObserverReconciliation', function (
     expect(InstallmentAllocationService::isObserverSuppressed())->toBeFalse()
         ->and((float) $plan->fresh('installments')->installments[0]->paid_amount)->toBe(0.0);
 });
+
+it('caps collection against net total remaining when a post-payment exemption makes tuition negative', function () {
+    $student = allocStudent();
+    DB::table('payment_values')->insert([
+        ['type' => PaymentType::TUITION->value, 'value' => 1000, 'academic_year' => '2098/2099', 'language' => 'عربي', 'level' => 'ابتدائي', 'created_at' => now(), 'updated_at' => now()],
+    ]);
+    DB::table('extra_dues')->insert([
+        'student_id' => $student->id, 'value' => 300, 'academic_year' => '2098/2099',
+        'note' => 'نشاط', 'created_at' => now(), 'updated_at' => now(),
+    ]);
+    // Student paid 500 tuition, then received 800 exemption -> TUITION remaining = -300, EXTRA_DUES remaining = +300 -> net = 0
+    Payment::create([
+        'academic_year' => '2098/2099',
+        'type' => PaymentType::TUITION->value,
+        'value' => 500,
+        'student_id' => $student->id,
+        'level' => 'ابتدائي',
+        'date' => '2026-09-01',
+    ]);
+    DB::table('exemptions')->insert([
+        'student_id' => $student->id, 'type' => 'خصم', 'value' => 800,
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+    $plan = allocPlan($student, [300]);
+
+    expect(fn () => app(InstallmentAllocationService::class)->collectPayment($plan, 100, '2026-10-05'))
+        ->toThrow(ValidationException::class);
+});

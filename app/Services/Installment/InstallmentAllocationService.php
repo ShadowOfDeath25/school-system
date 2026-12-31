@@ -85,6 +85,9 @@ class InstallmentAllocationService
                 }
             }
 
+            $netRemainingCents = max(0, (int) round(((float) ($paymentsSummary['total']['remaining'] ?? 0)) * 100));
+            $totalRemainingCents = min($totalRemainingCents, $netRemainingCents);
+
             if ($amountCents > $totalRemainingCents) {
                 throw ValidationException::withMessages([
                     'value' => ['المبلغ المدفوع يتجاوز إجمالي المتبقي على الطالب'],
