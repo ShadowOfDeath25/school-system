@@ -22,7 +22,7 @@
             <th>م</th>
             <th>رقم القيد</th>
             <th>اسم الطالب</th>
-            <th>الصف / الفصل</th>
+            <th>الفصل</th>
             <th>تليفون ولي الأمر</th>
             <th>رقم القسط</th>
             <th>تاريخ الاستحقاق</th>
@@ -43,7 +43,7 @@
                         <span style="color: #b00; font-size: 11px;">({{ $row['withdrawn'] ? 'منسحب' : 'محول' }})</span>
                     @endif
                 </td>
-                <td>{{ $row['grade'] ?? '—' }} / {{ $row['classroom'] ?? '—' }}</td>
+                <td>{{ $row['classroom_display'] ?? (trim(($row['classroom'] ?? '') . ' ' . ($row['level'] ?? '')) ?: '—') }}</td>
                 <td>{{ $row['parent_phones'] }}</td>
                 <td>{{ $row['sequence'] }}</td>
                 <td>{{ $row['due_date'] }}</td>

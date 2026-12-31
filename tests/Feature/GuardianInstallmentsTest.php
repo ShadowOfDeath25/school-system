@@ -152,7 +152,9 @@ it('returns unified chronological timeline, per-child rollups, summary KPIs, and
 
     $rowB1 = $res->json('installments.1');
     expect($rowB1['is_paused'])->toBeTrue()
-        ->and($rowB1['status'])->toBe(InstallmentStatus::Overdue->value);
+        ->and($rowB1['status'])->toBe(InstallmentStatus::Overdue->value)
+        ->and($res->json('installments.0.classroom_display'))->toBe("{$this->classroom->name} ابتدائي")
+        ->and($res->json('children.0.classroom_display'))->toBe("{$this->classroom->name} ابتدائي");
 
     // status=overdue keeps summary across all installments, filters timeline to overdue only
     $this->getJson("/api/reports/payments/guardian-installments?guardian_id={$guardian->id}&academic_year=2098/2099&as_of=2026-10-06&status=overdue")

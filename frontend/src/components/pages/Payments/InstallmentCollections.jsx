@@ -248,7 +248,7 @@ export default function InstallmentCollections() {
                                         <tr>
                                             <th>رقم القيد</th>
                                             <th>الطالب</th>
-                                            <th>الصف / الفصل</th>
+                                            <th>الفصل</th>
                                             <th>تليفون ولي الأمر</th>
                                             <th>رقم القسط</th>
                                             <th>تاريخ الاستحقاق</th>
@@ -276,7 +276,7 @@ export default function InstallmentCollections() {
                                                             />
                                                         )}
                                                     </td>
-                                                    <td>{row.grade ?? '—'} / {row.classroom ?? '—'}</td>
+                                                    <td>{row.classroom_display ?? ([row.classroom, row.level].filter(Boolean).join(' ') || '—')}</td>
                                                     <td>{row.parent_phones}</td>
                                                     <td>{row.sequence}</td>
                                                     <td>{formatInstallmentDate(row.due_date)}</td>

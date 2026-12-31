@@ -9,7 +9,7 @@
             <th style="font-weight:bold; background-color:#d0d0d0;">م</th>
             <th style="font-weight:bold; background-color:#d0d0d0;">رقم القيد</th>
             <th style="font-weight:bold; background-color:#d0d0d0;">اسم الطالب</th>
-            <th style="font-weight:bold; background-color:#d0d0d0;">الصف / الفصل</th>
+            <th style="font-weight:bold; background-color:#d0d0d0;">الفصل</th>
             <th style="font-weight:bold; background-color:#d0d0d0;">تليفون ولي الأمر</th>
             <th style="font-weight:bold; background-color:#d0d0d0;">رقم القسط</th>
             <th style="font-weight:bold; background-color:#d0d0d0;">تاريخ الاستحقاق</th>
@@ -30,7 +30,7 @@
                         ({{ $row['withdrawn'] ? 'منسحب' : 'محول' }})
                     @endif
                 </td>
-                <td>{{ $row['grade'] ?? '—' }} / {{ $row['classroom'] ?? '—' }}</td>
+                <td>{{ $row['classroom_display'] ?? (trim(($row['classroom'] ?? '') . ' ' . ($row['level'] ?? '')) ?: '—') }}</td>
                 <td data-type="s" style="text-align: center;">{{ $row['parent_phones'] }}</td>
                 <td>{{ $row['sequence'] }}</td>
                 <td>{{ $row['due_date'] }}</td>

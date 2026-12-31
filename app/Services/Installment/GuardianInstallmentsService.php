@@ -83,8 +83,10 @@ class GuardianInstallmentsService
                     'id' => $student->id,
                     'reg_number' => $student->reg_number,
                     'name' => $student->full_name,
+                    'level' => $student->classroom?->level ?? $student->level,
                     'grade' => $student->classroom?->grade ?? $student->grade,
                     'classroom' => $student->classroom?->name,
+                    'classroom_display' => $this->formatClassroomDisplay($student),
                     'withdrawn' => (bool) $student->withdrawn,
                     'transferred_out' => (bool) $student->transferred_out,
                     'is_paused' => $isPaused,
@@ -155,8 +157,10 @@ class GuardianInstallmentsService
                     'student_id' => $student->id,
                     'student_name' => $student->full_name,
                     'reg_number' => $student->reg_number,
+                    'level' => $student->classroom?->level ?? $student->level,
                     'grade' => $student->classroom?->grade ?? $student->grade,
                     'classroom' => $student->classroom?->name,
+                    'classroom_display' => $this->formatClassroomDisplay($student),
                     'is_paused' => $isPaused,
                     'withdrawn' => (bool) $student->withdrawn,
                     'transferred_out' => (bool) $student->transferred_out,
@@ -185,8 +189,10 @@ class GuardianInstallmentsService
                 'id' => $student->id,
                 'reg_number' => $student->reg_number,
                 'name' => $student->full_name,
+                'level' => $student->classroom?->level ?? $student->level,
                 'grade' => $student->classroom?->grade ?? $student->grade,
                 'classroom' => $student->classroom?->name,
+                'classroom_display' => $this->formatClassroomDisplay($student),
                 'withdrawn' => (bool) $student->withdrawn,
                 'transferred_out' => (bool) $student->transferred_out,
                 'is_paused' => $isPaused,
@@ -242,5 +248,13 @@ class GuardianInstallmentsService
             'installments' => $filteredInstallments,
             'children' => $childrenData,
         ];
+    }
+
+    private function formatClassroomDisplay(Student $student): string
+    {
+        return trim(implode(' ', array_filter([
+            $student->classroom?->name,
+            $student->classroom?->level ?? $student->level,
+        ], fn ($v) => $v !== null && $v !== ''))) ?: '—';
     }
 }

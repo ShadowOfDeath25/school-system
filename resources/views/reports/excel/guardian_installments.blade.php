@@ -8,7 +8,7 @@
         <tr>
             <th style="font-weight:bold; background-color:#d0d0d0;">م</th>
             <th style="font-weight:bold; background-color:#d0d0d0;">الطالب</th>
-            <th style="font-weight:bold; background-color:#d0d0d0;">الصف / الفصل</th>
+            <th style="font-weight:bold; background-color:#d0d0d0;">الفصل</th>
             <th style="font-weight:bold; background-color:#d0d0d0;">رقم القسط</th>
             <th style="font-weight:bold; background-color:#d0d0d0;">تاريخ الاستحقاق</th>
             <th style="font-weight:bold; background-color:#d0d0d0;">القيمة</th>
@@ -27,7 +27,7 @@
                         ({{ $row['withdrawn'] ? 'منسحب' : 'محول' }})
                     @endif
                 </td>
-                <td>{{ $row['grade'] ?? '—' }} / {{ $row['classroom'] ?? '—' }}</td>
+                <td>{{ $row['classroom_display'] ?? (trim(($row['classroom'] ?? '') . ' ' . ($row['level'] ?? '')) ?: '—') }}</td>
                 <td>{{ $row['sequence'] }}</td>
                 <td>{{ $row['due_date'] }}</td>
                 <td>{{ $row['amount'] }}</td>

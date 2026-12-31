@@ -3,6 +3,7 @@
 namespace App\Services\Installment;
 
 use App\Models\Installment;
+use App\Models\Student;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -198,6 +199,7 @@ class InstallmentCollectionsService
             'level' => $student->classroom?->level ?? $student->level,
             'grade' => $student->classroom?->grade ?? $student->grade,
             'classroom' => $student->classroom?->name,
+            'classroom_display' => $this->formatClassroomDisplay($student),
             'parent_phones' => $student->parentPhonesDisplay(),
             'is_paused' => (bool) ($student->withdrawn || $student->transferred_out),
             'withdrawn' => (bool) $student->withdrawn,
@@ -212,5 +214,13 @@ class InstallmentCollectionsService
             'status_label' => $status->label(),
             'is_partially_paid' => $this->generator->isPartiallyPaid($amount, $paid),
         ];
+    }
+
+    private function formatClassroomDisplay(Student $student): string
+    {
+        return trim(implode(' ', array_filter([
+            $student->classroom?->name,
+            $student->classroom?->level ?? $student->level,
+        ], fn ($v) => $v !== null && $v !== ''))) ?: '—';
     }
 }

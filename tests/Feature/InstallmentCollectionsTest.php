@@ -144,7 +144,8 @@ it('respects grace period boundary and groups installments into accurate buckets
         ->assertJsonPath('summary.overdue.amount', 700);
 
     expect($resOct7->json('data.0.parent_phones'))->toContain('01099887766')
-        ->and($resOct7->json('data.0.remaining'))->toEqual(500);
+        ->and($resOct7->json('data.0.remaining'))->toEqual(500)
+        ->and($resOct7->json('data.0.classroom_display'))->toBe("{$this->classroom->name} ابتدائي");
 });
 
 it('excludes withdrawn and transferred students unless include_inactive is true', function () {

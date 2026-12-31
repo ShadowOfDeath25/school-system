@@ -289,7 +289,7 @@ export default function GuardianInstallments() {
                                             <thead>
                                                 <tr>
                                                     <th>الطالب</th>
-                                                    <th>الصف / الفصل</th>
+                                                    <th>الفصل</th>
                                                     <th>رقم القسط</th>
                                                     <th>تاريخ الاستحقاق</th>
                                                     <th>القيمة</th>
@@ -315,7 +315,7 @@ export default function GuardianInstallments() {
                                                                     />
                                                                 )}
                                                             </td>
-                                                            <td>{row.grade ?? '—'} / {row.classroom ?? '—'}</td>
+                                                            <td>{row.classroom_display ?? ([row.classroom, row.level].filter(Boolean).join(' ') || '—')}</td>
                                                             <td>{row.sequence}</td>
                                                             <td>{formatInstallmentDate(row.due_date)}</td>
                                                             <td>{formatMoney(row.amount)}</td>
@@ -364,7 +364,7 @@ export default function GuardianInstallments() {
                                                 <div className={styles.childTitleGroup}>
                                                     <strong>{child.name}</strong>
                                                     <span className={styles.childSub}>
-                                                        الصف: {child.grade ?? '—'} — الفصل: {child.classroom ?? '—'}
+                                                        الفصل: {child.classroom_display ?? ([child.classroom, child.level].filter(Boolean).join(' ') || '—')}
                                                     </span>
                                                     {child.is_paused && (
                                                         <Chip
