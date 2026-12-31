@@ -201,10 +201,10 @@ export default function InstallmentCollections() {
                         />
                         <InputField
                             id="col-search"
-                            label="بحث بالطالب / رقم القيد / الرقم القومي"
+                            label="بحث بالطالب"
                             value={search}
                             handleChange={(e) => resetPageAnd(setSearch)(e.target.value)}
-                            placeholder="اكتب اسم الطالب أو رقمه..."
+                            placeholder="الاسم / رقم القيد / الرقم القومي"
                         />
                     </div>
 

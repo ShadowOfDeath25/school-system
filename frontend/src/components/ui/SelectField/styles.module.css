@@ -4,6 +4,7 @@
     align-items: stretch;
     gap: 6px;
     width: 100%;
+    min-width: 0;
 }
 
 .selectContainer,
@@ -23,6 +24,11 @@
     font-weight: 600;
     color: rgb(from var(--primary-text-color) r g b / 0.88);
     margin: 0;
+    white-space: normal;
+    width: 100%;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    line-height: 1.35;
 }
 
 .selectField {
