@@ -2,9 +2,13 @@
 
 namespace App\Services;
 
+use App\Enums\InstallmentStatus;
 use App\Enums\PaymentType;
 use App\Models\Classroom;
+use App\Models\InstallmentPlan;
 use App\Models\Student;
+use App\Services\Installment\InstallmentScheduleGenerator;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -12,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 
 class StudentReportService
 {
+    public const OVERDUE_INSTALLMENTS_TYPE = 'الأقساط المتأخرة';
     /**
      * Returns total number of students, total number of classrooms,
      * and the number of students grouped by student status.
@@ -57,10 +62,16 @@ class StudentReportService
         $query = $this->buildBaseStudentQuery($academicYear, $language, $level, $grade, $classroom, $sorting, $showNotes);
 
         if ($includePayments) {
-            $query = $this->addPaymentCalculations($query, $academicYear, $min, $type);
+            $query = $this->addPaymentCalculations($query, $academicYear, $min ?? 0, $type);
         }
 
-        return $query->get();
+        $students = $query->get();
+
+        if ($includePayments && $academicYear && $students->isNotEmpty()) {
+            $students = $this->applyInstallmentArrearsGuard($students, $academicYear, $min ?? 0);
+        }
+
+        return $students;
     }
 
     /**
@@ -146,7 +157,7 @@ class StudentReportService
                 ->orderBy('gender', $sorting === 'maleFirst' ? 'asc' : 'desc')
                 ->orderBy('name_in_arabic')
             )
-            ->select('id', 'name_in_arabic', 'reg_number', 'tuition_id', 'administrative_id', 'classroom_id');
+            ->select('id', 'name_in_arabic', 'reg_number', 'tuition_id', 'administrative_id', 'classroom_id', 'withdrawn', 'transferred_out');
         if ($showNotes) {
             $query->addSelect('note');
         }
@@ -289,6 +300,225 @@ class StudentReportService
                     'remaining_sum' => $classrooms->sum('remaining_sum'),
                 ],
             ];
+        })->values();
+    }
+
+    public function getOverdueInstallmentStudentsGroupedByClassrooms(
+        ?string $academicYear = null,
+        ?string $language = null,
+        ?string $level = null,
+        ?int $grade = null,
+        ?int $classroom = null,
+        ?float $min = 0,
+        ?string $sorting = null,
+        int $perChunk = 18,
+        bool $showNotes = false,
+        bool $includeInactive = false,
+        ?Carbon $asOf = null,
+    ): Collection {
+        $students = $this->getOverdueInstallmentStudents(
+            academicYear: $academicYear,
+            language: $language,
+            level: $level,
+            grade: $grade,
+            classroom: $classroom,
+            min: $min ?? 0,
+            sorting: $sorting,
+            showNotes: $showNotes,
+            includeInactive: $includeInactive,
+            asOf: $asOf,
+        );
+
+        return $this->groupStudentsByClassroom($students, $perChunk);
+    }
+
+    public function getOverdueInstallmentsGroupedByGrade(
+        ?string $academicYear = null,
+        ?string $language = null,
+        ?string $level = null,
+        ?int $grade = null,
+        ?int $classroom = null,
+        ?float $min = 0,
+        ?string $sorting = null,
+        bool $includeInactive = false,
+        ?Carbon $asOf = null,
+    ): Collection {
+        $students = $this->getOverdueInstallmentStudents(
+            academicYear: $academicYear,
+            language: $language,
+            level: $level,
+            grade: $grade,
+            classroom: $classroom,
+            min: $min ?? 0,
+            sorting: $sorting,
+            showNotes: false,
+            includeInactive: $includeInactive,
+            asOf: $asOf,
+        );
+
+        return $students->groupBy(fn ($student) => $student->classroom->grade ?? 'N/A')
+            ->sortKeys()
+            ->map(function ($gradeStudents, $gradeKey) {
+                $classrooms = $gradeStudents->groupBy('classroom_id')->map(function ($classroomStudents) {
+                    $classroom = $classroomStudents->first()->classroom;
+
+                    return [
+                        'name' => $classroom->name ?? 'الغير مقيدون',
+                        'language' => $classroom->language,
+                        'max_capacity' => $classroom->max_capacity ?? 0,
+                        'students_count' => $classroom->students_count ?? $classroomStudents->count(),
+                        'overdue_students_count' => $classroomStudents->count(),
+                        'plan_total_sum' => round($classroomStudents->sum('plan_total'), 2),
+                        'plan_paid_sum' => round($classroomStudents->sum('plan_paid'), 2),
+                        'overdue_sum' => round($classroomStudents->sum('overdue_amount'), 2),
+                    ];
+                })->values();
+
+                return [
+                    'grade' => $gradeKey,
+                    'classrooms' => $classrooms,
+                    'totals' => [
+                        'classrooms_count' => $classrooms->count(),
+                        'max_capacity' => $classrooms->sum('max_capacity'),
+                        'students_count' => $classrooms->sum('students_count'),
+                        'overdue_students_count' => $classrooms->sum('overdue_students_count'),
+                        'plan_total_sum' => round($classrooms->sum('plan_total_sum'), 2),
+                        'plan_paid_sum' => round($classrooms->sum('plan_paid_sum'), 2),
+                        'overdue_sum' => round($classrooms->sum('overdue_sum'), 2),
+                    ],
+                ];
+            })->values();
+    }
+
+    private function getOverdueInstallmentStudents(
+        ?string $academicYear,
+        ?string $language,
+        ?string $level,
+        ?int $grade,
+        ?int $classroom,
+        float $min,
+        ?string $sorting,
+        bool $showNotes,
+        bool $includeInactive,
+        ?Carbon $asOf,
+    ): Collection {
+        $query = $this->buildBaseStudentQuery($academicYear, $language, $level, $grade, $classroom, $sorting, $showNotes);
+
+        if (! $includeInactive) {
+            $query->where(fn (EloquentBuilder $q) => $q->whereNull('withdrawn')->orWhere('withdrawn', false))
+                ->where(fn (EloquentBuilder $q) => $q->whereNull('transferred_out')->orWhere('transferred_out', false));
+        }
+
+        $query->whereHas('installmentPlans', function (EloquentBuilder $pq) use ($academicYear) {
+            $pq->active()->when($academicYear, fn ($q) => $q->where('academic_year', $academicYear));
+        });
+
+        $students = $query->get();
+        if ($students->isEmpty()) {
+            return collect();
+        }
+
+        $plans = InstallmentPlan::query()
+            ->active()
+            ->when($academicYear, fn ($q) => $q->where('academic_year', $academicYear))
+            ->whereIn('student_id', $students->pluck('id'))
+            ->with(['installments'])
+            ->get()
+            ->keyBy('student_id');
+
+        $generator = app(InstallmentScheduleGenerator::class);
+
+        return $students->map(function (Student $student) use ($plans, $generator, $asOf) {
+            $plan = $plans->get($student->id);
+            if (! $plan) {
+                return null;
+            }
+
+            $overdueAmount = 0.0;
+            $overdueCount = 0;
+            $oldestOverdueDate = null;
+            $planPaid = 0.0;
+
+            foreach ($plan->installments as $inst) {
+                $amount = (float) $inst->amount;
+                $paid = (float) $inst->paid_amount;
+                $planPaid += $paid;
+                $status = $generator->computeStatus($amount, $paid, $inst->due_date, (int) $plan->grace_days, $asOf);
+
+                if ($status === InstallmentStatus::Overdue) {
+                    $overdueAmount += max(0.0, $amount - $paid);
+                    $overdueCount++;
+                    $dateStr = $inst->due_date->toDateString();
+                    if ($oldestOverdueDate === null || $dateStr < $oldestOverdueDate) {
+                        $oldestOverdueDate = $dateStr;
+                    }
+                }
+            }
+
+            if ($overdueCount === 0 || $overdueAmount <= 0.001) {
+                return null;
+            }
+
+            $student->overdue_amount = round($overdueAmount, 2);
+            $student->overdue_count = $overdueCount;
+            $student->oldest_overdue_date = $oldestOverdueDate;
+            $student->plan_total = (float) $plan->total_scheduled_amount;
+            $student->plan_paid = round($planPaid, 2);
+
+            return $student;
+        })
+            ->filter()
+            ->filter(fn (Student $s) => $s->overdue_amount >= $min)
+            ->values();
+    }
+
+    private function applyInstallmentArrearsGuard(Collection $students, string $academicYear, float $min): Collection
+    {
+        $plans = InstallmentPlan::query()
+            ->active()
+            ->where('academic_year', $academicYear)
+            ->whereIn('student_id', $students->pluck('id'))
+            ->with(['installments'])
+            ->get()
+            ->keyBy('student_id');
+
+        if ($plans->isEmpty()) {
+            return $students;
+        }
+
+        $generator = app(InstallmentScheduleGenerator::class);
+
+        return $students->filter(function (Student $student) use ($plans, $generator, $min) {
+            $plan = $plans->get($student->id);
+            if (! $plan) {
+                return true;
+            }
+
+            $overdueRemaining = 0.0;
+            foreach ($plan->installments as $inst) {
+                $amount = (float) $inst->amount;
+                $paid = (float) $inst->paid_amount;
+                $status = $generator->computeStatus($amount, $paid, $inst->due_date, (int) $plan->grace_days);
+                if ($status === InstallmentStatus::Overdue) {
+                    $overdueRemaining += max(0.0, $amount - $paid);
+                }
+            }
+
+            if ($overdueRemaining <= 0.001) {
+                return false;
+            }
+
+            $paidSum = (float) ($student->paid_sum ?? 0);
+            $typeRemaining = max(0.0, (float) ($student->total_sum ?? 0) - $paidSum);
+            $capped = round(min($typeRemaining, $overdueRemaining), 2);
+
+            if ($capped < $min) {
+                return false;
+            }
+
+            $student->total_sum = $paidSum + $capped;
+
+            return true;
         })->values();
     }
 }
