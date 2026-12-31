@@ -12,8 +12,6 @@
         <span><strong>رقم الهاتف:</strong> {{ $parent['phone_number'] ?? '—' }}</span>
         |
         <span><strong>العام الدراسي:</strong> {{ $academic_year }}</span>
-        |
-        <span><strong>التصفية:</strong> {{ $status_filter_label }}</span>
     </div>
 </div>
 

@@ -2,7 +2,7 @@
     <thead>
         <tr>
             <td colspan="9" style="font-weight: bold; background-color: #e0e0e0;">
-                {{ $title }} — {{ $parent['name'] }} | الرقم القومي: {{ $parent['nid'] }} | العام الدراسي: {{ $academic_year }} | التصفية: {{ $status_filter_label }}
+                {{ $title }} — {{ $parent['name'] }} | الرقم القومي: {{ $parent['nid'] }} | العام الدراسي: {{ $academic_year }}
             </td>
         </tr>
         <tr>
