@@ -177,6 +177,15 @@ export default function StudentInstallments() {
             showSnackbar('تم إنشاء خطة التقسيط بنجاح');
 
             if (res.data?.down_payment_batch) {
+                let freshSummary = data?.student_payments;
+                try {
+                    const payRes = await axiosClient.get(`/students/${student.id}/payments`, {
+                        params: { academic_year: academicYear },
+                    });
+                    freshSummary = payRes.data;
+                } catch {
+                    // Fallback to cached summary
+                }
                 showInvoiceModal({
                     title: 'إيصال الدفعة المقدمة',
                     children: (
@@ -184,7 +193,7 @@ export default function StudentInstallments() {
                             batch={res.data.down_payment_batch}
                             student={student}
                             academicYear={academicYear}
-                            summaryData={data?.student_payments}
+                            summaryData={freshSummary}
                             recipientName={user?.name}
                         />
                     ),

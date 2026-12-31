@@ -20,6 +20,7 @@ export default function PaymentsReportsPicker() {
         select: (data) => data?.data?.map((academicYear) => academicYear.name)
     });
     const [showNotes, setShowNotes] = useState(false);
+    const [includeInactive, setIncludeInactive] = useState(false);
     const [formData, setFormData] = useState({
         reportSubType: undefined
     });
@@ -31,14 +32,18 @@ export default function PaymentsReportsPicker() {
         const result = {
             show_notes: showNotes,
             type: reportType,
+            ...(reportType === "الأقساط المتأخرة" ? { include_inactive: includeInactive } : {}),
         };
         let isValid = true;
-        const {sorting, language, ...rest} = formData;
+        const {sorting, language, classroom_id, ...rest} = formData;
         if (sorting !== "الكل") {
             result.sorting = sorting;
         }
         if (language !== "الكل") {
             result.language = language;
+        }
+        if (classroom_id) {
+            result.classroom = classroom_id;
         }
         if (!rest.reportSubType) {
             showSnackbar("يرجي اختيار تقرير", "error")
@@ -88,7 +93,7 @@ export default function PaymentsReportsPicker() {
                 <div className={styles.body}>
                     <label htmlFor={"reportType"}>نوع التقرير</label>
                     <SelectField
-                        options={[...Object.values(PaymentHelper.PAYMENT_TYPES)]}
+                        options={[...Object.values(PaymentHelper.PAYMENT_TYPES), "الأقساط المتأخرة"]}
                         id={"reportType"}
                         placeholder={"اختر نوع التقرير"}
                         value={reportType}
@@ -166,6 +171,14 @@ export default function PaymentsReportsPicker() {
                             sx={{color: "var(--primary-text-color)"}}
                             value={formData.grouped}
                             onChange={() => setFormData((prev) => ({...prev, grouped: !formData.grouped}))}
+                        />
+                    </Activity>
+                    <Activity mode={reportType === "الأقساط المتأخرة" ? "visible" : "hidden"}>
+                        <FormControlLabel
+                            control={<Checkbox checked={includeInactive} sx={{color: "var(--primary-text-color)"}}/>}
+                            label={"تضمين المنسحبين والمحولين"}
+                            sx={{color: "var(--primary-text-color)"}}
+                            onChange={() => setIncludeInactive(!includeInactive)}
                         />
                     </Activity>
                 </div>

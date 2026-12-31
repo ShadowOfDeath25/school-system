@@ -1,0 +1,127 @@
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
+.kpiGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+}
+
+.kpiCard {
+    background-color: var(--primary-color);
+    color: var(--primary-text-color);
+    border: 1px solid var(--border-card);
+    border-radius: var(--card-radius);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.15s ease;
+    text-align: right;
+}
+
+.kpiCard:hover {
+    border-color: var(--ternary-text-color);
+}
+
+.kpiActive {
+    border: 2px solid var(--ternary-text-color);
+    background-color: var(--surface-elevated);
+}
+
+.kpiLabel {
+    font-size: 0.9rem;
+    color: var(--ternary-text-color);
+    font-weight: 600;
+}
+
+.kpiAmount {
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.kpiCount {
+    font-size: 0.85rem;
+    opacity: 0.85;
+}
+
+.card {
+    background-color: var(--primary-color);
+    color: var(--primary-text-color);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-card);
+    box-shadow: var(--container-box-shadow);
+    padding: 20px 24px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.filterGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+}
+
+.toolbar {
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.toolbarActions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.tableWrapper {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.table th,
+.table td {
+    border: 1px solid var(--border-card);
+    padding: 8px 10px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.table thead th {
+    color: var(--ternary-text-color);
+    font-weight: 700;
+}
+
+.rowActions {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+}
+
+.empty {
+    text-align: center;
+    color: var(--ternary-text-color);
+    padding: 20px 0;
+}
