@@ -5,13 +5,15 @@
 </x-pdf-header>
 
 <div class="classroom-data">
-    <span><strong>العام الدراسي:</strong> {{ $academic_year }}</span>
-    |
-    <span><strong>الفئة:</strong> {{ $bucket_label }}</span>
-    |
-    <span><strong>حتى تاريخ:</strong> {{ $as_of }}</span>
-    |
-    <span><strong>عدد الأقساط:</strong> {{ count($rows) }}</span>
+    <div>
+        <span><strong>العام الدراسي:</strong> {{ $academic_year }}</span>
+        |
+        <span><strong>الفئة:</strong> {{ $bucket_label }}</span>
+        |
+        <span><strong>حتى تاريخ:</strong> {{ $as_of }}</span>
+        |
+        <span><strong>عدد الأقساط:</strong> {{ count($rows) }}</span>
+    </div>
 </div>
 
 <table class="table table-bordered pdf-landscape-table compact" style="margin-top: 10px;">
