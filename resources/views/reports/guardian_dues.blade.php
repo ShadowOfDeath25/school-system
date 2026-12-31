@@ -61,6 +61,41 @@
         </tbody>
     </table>
 
+    @if(!empty($child['installment_plan']))
+        <div style="margin-top: 10px;">
+            <h5 style="margin-bottom: 4px;">
+                جدول الأقساط ({{ $child['installment_plan']['schedule_type_label'] }})
+                @if($child['installment_plan']['is_paused'])
+                    <span style="color: #b00; font-size: 11px;">(خطة متوقفة — طالب غير مقيد حالياً)</span>
+                @endif
+            </h5>
+            <table class="table table-bordered pdf-portrait-table compact">
+                <thead>
+                    <tr>
+                        <th>رقم القسط</th>
+                        <th>تاريخ الاستحقاق</th>
+                        <th>المطلوب</th>
+                        <th>المدفوع</th>
+                        <th>المتبقي</th>
+                        <th>الحالة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($child['installment_plan']['installments'] as $inst)
+                        <tr>
+                            <td>{{ $inst['sequence'] }}</td>
+                            <td>{{ $inst['due_date'] }}</td>
+                            <td>{{ number_format($inst['amount'], 2) }}</td>
+                            <td>{{ number_format($inst['paid'], 2) }}</td>
+                            <td>{{ number_format($inst['remaining'], 2) }}</td>
+                            <td>{{ $inst['status_label'] }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+
     @if(!$loop->last)
         <div style="page-break-after: always;"></div>
     @endif

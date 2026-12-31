@@ -2,16 +2,19 @@
 
 namespace App\Services;
 
+use App\Enums\InstallmentStatus;
 use App\Models\Guardian;
+use App\Models\InstallmentPlan;
 use App\Models\Student;
-use Illuminate\Support\Collection;
+use App\Services\Installment\InstallmentScheduleGenerator;
 
 class GuardianDuesService
 {
-    public function __construct(private readonly StudentPaymentsService $paymentsService) {}
+    public function __construct(
+        private readonly StudentPaymentsService $paymentsService,
+        private readonly InstallmentScheduleGenerator $scheduleGenerator,
+    ) {}
 
-    // installment seam: when an installment mechanism lands, each line below
-    // becomes per-installment rows keyed by due date; the lines[] output shape stays
     public function getGuardianDues(Guardian $guardian, string $academicYear): array
     {
         $children = Student::query()
@@ -23,7 +26,19 @@ class GuardianDuesService
             ->orderByRaw('withdrawn asc')
             ->get();
 
-        $childrenData = $children->map(fn (Student $student) => $this->buildChild($student, $academicYear))->values()->all();
+        $activePlans = $children->isEmpty()
+            ? collect()
+            : InstallmentPlan::query()
+                ->active()
+                ->where('academic_year', $academicYear)
+                ->whereIn('student_id', $children->pluck('id'))
+                ->with(['installments'])
+                ->get()
+                ->keyBy('student_id');
+
+        $childrenData = $children->map(
+            fn (Student $student) => $this->buildChild($student, $academicYear, $activePlans->get($student->id))
+        )->values()->all();
 
         $total = ['required' => 0.0, 'paid' => 0.0, 'exemptions' => 0.0, 'remaining' => 0.0];
         foreach ($childrenData as $child) {
@@ -38,7 +53,7 @@ class GuardianDuesService
         ];
     }
 
-    private function buildChild(Student $student, string $academicYear): array
+    private function buildChild(Student $student, string $academicYear, ?InstallmentPlan $activePlan): array
     {
         $payments = $this->paymentsService->getStudentPayments($student, $academicYear);
         $types = StudentPaymentsService::PAYMENT_TYPES;
@@ -85,6 +100,58 @@ class GuardianDuesService
             'withdrawn' => (bool) $student->withdrawn,
             'lines' => $lines,
             'total' => $total,
+            'installment_plan' => $activePlan
+                ? $this->formatInstallmentPlan($activePlan, $student, (float) $total['remaining'])
+                : null,
+        ];
+    }
+
+    private function formatInstallmentPlan(InstallmentPlan $plan, Student $student, float $actualRemaining): array
+    {
+        $sorted = $plan->installments->sortBy([
+            ['due_date', 'asc'],
+            ['sequence', 'asc'],
+            ['id', 'asc'],
+        ])->values();
+
+        $scheduledUnpaid = 0.0;
+        $overdueAmount = 0.0;
+        $overdueCount = 0;
+        $rows = [];
+
+        foreach ($sorted as $inst) {
+            $amount = (float) $inst->amount;
+            $paid = (float) $inst->paid_amount;
+            $remaining = round(max(0.0, $amount - $paid), 2);
+            $status = $this->scheduleGenerator->computeStatus($amount, $paid, $inst->due_date, (int) $plan->grace_days);
+
+            $scheduledUnpaid += $remaining;
+            if ($status === InstallmentStatus::Overdue) {
+                $overdueAmount += $remaining;
+                $overdueCount++;
+            }
+
+            $rows[] = [
+                'sequence' => $inst->sequence,
+                'due_date' => $inst->due_date->toDateString(),
+                'amount' => $amount,
+                'paid' => $paid,
+                'remaining' => $remaining,
+                'status' => $status->value,
+                'status_label' => $status->label(),
+            ];
+        }
+
+        return [
+            'id' => $plan->id,
+            'schedule_type' => $plan->schedule_type->value,
+            'schedule_type_label' => $plan->schedule_type->label(),
+            'grace_days' => (int) $plan->grace_days,
+            'is_paused' => (bool) ($student->withdrawn || $student->transferred_out),
+            'drift' => round($actualRemaining - round($scheduledUnpaid, 2), 2),
+            'overdue_amount' => round($overdueAmount, 2),
+            'overdue_count' => $overdueCount,
+            'installments' => $rows,
         ];
     }
 }

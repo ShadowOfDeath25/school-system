@@ -182,5 +182,57 @@ it('finds children linked only via guardian_id without pivot', function () {
     $dues = app(GuardianDuesService::class)->getGuardianDues($guardian, '2098/2099');
 
     expect(count($dues['children']))->toBe(1)
-        ->and($dues['total']['remaining'])->toEqual(1000.0);
+        ->and($dues['total']['remaining'])->toEqual(1000.0)
+        ->and($dues['children'][0]['installment_plan'])->toBeNull();
+});
+
+it('attaches batch-loaded active installment plan schedule alongside fee-type lines', function () {
+    $guardian = Guardian::factory()->create();
+    $childWithPlan = makeStudent(['guardian_id' => $guardian->id]);
+    $childWithoutPlan = makeStudent(['guardian_id' => $guardian->id]);
+    linkChild($guardian, $childWithPlan);
+    linkChild($guardian, $childWithoutPlan);
+
+    addPaymentValue('مصروفات دراسية', 1200);
+
+    $plan = \App\Models\InstallmentPlan::create([
+        'student_id' => $childWithPlan->id,
+        'academic_year' => '2098/2099',
+        'status' => 'active',
+        'active_scope' => \App\Models\InstallmentPlan::activeScopeKey($childWithPlan->id, '2098/2099'),
+        'schedule_type' => \App\Enums\InstallmentScheduleType::Monthly,
+        'generation_mode' => \App\Enums\InstallmentGenerationMode::Count,
+        'first_payment_date' => '2026-01-01',
+        'down_payment_amount' => 0,
+        'grace_days' => 0,
+        'total_scheduled_amount' => 1000,
+        'baseline_remaining_amount' => 1000,
+    ]);
+    \App\Models\Installment::create([
+        'installment_plan_id' => $plan->id,
+        'sequence' => 1,
+        'due_date' => now()->subDays(10)->toDateString(),
+        'amount' => 500,
+        'paid_amount' => 100,
+    ]);
+    \App\Models\Installment::create([
+        'installment_plan_id' => $plan->id,
+        'sequence' => 2,
+        'due_date' => now()->addDays(20)->toDateString(),
+        'amount' => 500,
+        'paid_amount' => 0,
+    ]);
+
+    $dues = app(GuardianDuesService::class)->getGuardianDues($guardian, '2098/2099');
+    $cWith = collect($dues['children'])->firstWhere('id', $childWithPlan->id);
+    $cWithout = collect($dues['children'])->firstWhere('id', $childWithoutPlan->id);
+
+    expect($cWithout['installment_plan'])->toBeNull()
+        ->and($cWith['lines'])->not->toBeEmpty()
+        ->and($cWith['installment_plan'])->not->toBeNull()
+        ->and($cWith['installment_plan']['id'])->toBe($plan->id)
+        ->and($cWith['installment_plan']['overdue_count'])->toBe(1)
+        ->and((float) $cWith['installment_plan']['overdue_amount'])->toBe(400.0)
+        ->and((float) $cWith['installment_plan']['drift'])->toBe(300.0) // actual remaining 1200 - scheduled unpaid 900
+        ->and($cWith['installment_plan']['installments'])->toHaveCount(2);
 });
