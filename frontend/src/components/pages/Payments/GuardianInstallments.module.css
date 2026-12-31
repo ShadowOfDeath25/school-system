@@ -1,0 +1,224 @@
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
+.card {
+    background-color: var(--primary-color);
+    color: var(--primary-text-color);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-card);
+    box-shadow: var(--container-box-shadow);
+    padding: 20px 24px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.searchGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    align-items: end;
+}
+
+.searchGrid > * {
+    min-width: 0;
+}
+
+.searchActions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.primaryBtn {
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 10px 24px;
+    min-height: 44px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    white-space: nowrap;
+}
+
+.primaryBtn:hover:not(:disabled) {
+    background-color: var(--btn-primary-hover-bg);
+}
+
+.primaryBtn:disabled {
+    background-color: var(--btn-disabled-bg);
+    color: var(--btn-disabled-text);
+    cursor: not-allowed;
+}
+
+.matchList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.matchItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-card);
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-size: 14px;
+    text-align: right;
+}
+
+.matchItem:hover,
+.matchActive {
+    background-color: var(--surface-elevated);
+    border-color: var(--ternary-text-color);
+}
+
+.parentInfo {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.kpiGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.kpiCard {
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border-card);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.kpiDanger {
+    border-color: rgba(211, 47, 47, 0.55);
+}
+
+.kpiLabel {
+    font-size: 0.85rem;
+    color: var(--ternary-text-color);
+    font-weight: 600;
+}
+
+.kpiValue {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.kpiMeta {
+    font-size: 0.8rem;
+    opacity: 0.85;
+}
+
+.tabsRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 8px;
+}
+
+.statusChips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tableWrapper {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.table th,
+.table td {
+    border: 1px solid var(--border-card);
+    padding: 8px 10px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.table thead th {
+    color: var(--ternary-text-color);
+    font-weight: 700;
+}
+
+.rowActions {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.childrenList {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.childCard {
+    border: 1px solid var(--border-card);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background-color: var(--surface-elevated);
+}
+
+.childHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.childTitleGroup {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.childSub {
+    font-size: 0.88rem;
+    opacity: 0.85;
+}
+
+.noPlanNote {
+    font-size: 0.9rem;
+    color: var(--ternary-text-color);
+    padding: 6px 0;
+}
+
+.empty {
+    text-align: center;
+    color: var(--ternary-text-color);
+    padding: 20px 0;
+}

@@ -91,5 +91,10 @@ describe('sidebarItems', () => {
             to: '/payments/installment-collections',
             action: 'view payment-reports',
         });
+        expect(paymentsPanel.links).toContainEqual({
+            title: 'أقساط ولي الأمر',
+            to: '/payments/guardian-installments',
+            action: 'view payment-reports',
+        });
     });
 });

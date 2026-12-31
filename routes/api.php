@@ -16,6 +16,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\ExamHallController;
 use App\Http\Controllers\GuardianDuesController;
+use App\Http\Controllers\GuardianInstallmentsController;
 use App\Http\Controllers\InstallmentCollectionsController;
 use App\Http\Controllers\InstallmentPlanController;
 use App\Http\Controllers\ExamReportController;
@@ -123,6 +124,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
         });
         Route::get('payments/installments/collections', InstallmentCollectionsController::class)
             ->name('payments.installments.collections')
+            ->middleware('authorization:view payment-reports');
+        Route::get('payments/guardian-installments', GuardianInstallmentsController::class)
+            ->name('payments.guardian-installments')
             ->middleware('authorization:view payment-reports');
 
         Route::prefix('financial')->name('financial.')->group(function () {

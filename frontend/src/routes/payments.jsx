@@ -15,6 +15,7 @@ import PaymentsReports from "@pages/Payments/PaymentsReports.jsx";
 import GuardianDues from "@pages/Payments/GuardianDues.jsx";
 import StudentInstallments from "@pages/Payments/StudentInstallments.jsx";
 import InstallmentCollections from "@pages/Payments/InstallmentCollections.jsx";
+import GuardianInstallments from "@pages/Payments/GuardianInstallments.jsx";
 
 const routes = {
     path: "payments",
@@ -152,6 +153,16 @@ const routes = {
             handle: {
                 sidebar: {
                     title: "متابعة الأقساط",
+                },
+                action: "view payment-reports"
+            }
+        },
+        {
+            path: "guardian-installments",
+            element: <GuardianInstallments/>,
+            handle: {
+                sidebar: {
+                    title: "أقساط ولي الأمر",
                 },
                 action: "view payment-reports"
             }
