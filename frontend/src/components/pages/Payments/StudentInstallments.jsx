@@ -329,16 +329,16 @@ export default function StudentInstallments() {
     };
 
     if (isLoading) {
-        return <div className={styles.card}><LoadingScreen /></div>;
+        return <div className={`${styles.card} ${styles.fullWidth}`}><LoadingScreen /></div>;
     }
 
     const netExpectedForBuilder = Math.max(0, actualRemaining - Number(builder.down_payment_amount || 0));
     const builderMismatch = previewRows.length > 0 && hasRowSumMismatch(previewRows, netExpectedForBuilder);
 
     return (
-        <div className={styles.wrapper}>
+        <>
             {!activePlan ? (
-                <div className={styles.card}>
+                <div className={`${styles.card} ${styles.fullWidth}`}>
                     <h3 className={styles.title}>إنشاء خطة تقسيط للطالب</h3>
                     <div className={styles.statsRow}>
                         <div className={styles.statBox}>
@@ -812,7 +812,7 @@ export default function StudentInstallments() {
             )}
 
             {cancelledPlans.length > 0 && (
-                <Accordion className={styles.accordion}>
+                <Accordion className={`${styles.accordion} ${styles.fullWidth}`}>
                     <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                         <strong>الخطط الملغاة السابقة ({cancelledPlans.length})</strong>
                     </AccordionSummary>
@@ -934,6 +934,6 @@ export default function StudentInstallments() {
                     <Button variant="contained" onClick={handleRegenerate} disabled={isBusy}>تأكيد إعادة الجدولة</Button>
                 </DialogActions>
             </Dialog>
-        </div>
+        </>
     );
 }
