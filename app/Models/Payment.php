@@ -21,6 +21,7 @@ class Payment extends Model
         'level',
         'date',
         'recipient_id',
+        'installment_payment_batch_id',
     ];
 
     public function student(): BelongsTo
@@ -31,5 +32,10 @@ class Payment extends Model
     public function recipient(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recipient_id');
+    }
+
+    public function installmentPaymentBatch(): BelongsTo
+    {
+        return $this->belongsTo(InstallmentPaymentBatch::class, 'installment_payment_batch_id');
     }
 }
