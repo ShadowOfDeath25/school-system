@@ -236,3 +236,22 @@ it('attaches batch-loaded active installment plan schedule alongside fee-type li
         ->and((float) $cWith['installment_plan']['drift'])->toBe(300.0) // actual remaining 1200 - scheduled unpaid 900
         ->and($cWith['installment_plan']['installments'])->toHaveCount(2);
 });
+
+it('runs InstallmentSampleSeeder cleanly in testing env with valid Grade enum values', function () {
+    \Illuminate\Support\Facades\DB::table('payment_values')->insert([
+        ['type' => 'مصروفات دراسية', 'value' => 4000, 'academic_year' => '2098/2099', 'language' => 'عربي', 'level' => 'ابتدائي', 'created_at' => now(), 'updated_at' => now()],
+        ['type' => 'مصروفات دراسية', 'value' => 6000, 'academic_year' => '2098/2099', 'language' => 'لغات', 'level' => 'ابتدائي', 'created_at' => now(), 'updated_at' => now()],
+        ['type' => 'مصروفات دراسية', 'value' => 5000, 'academic_year' => '2098/2099', 'language' => 'عربي', 'level' => 'اعدادي', 'created_at' => now(), 'updated_at' => now()],
+        ['type' => 'مصروفات ادارية', 'value' => 250, 'academic_year' => '2098/2099', 'language' => 'عربي', 'level' => 'ابتدائي', 'created_at' => now(), 'updated_at' => now()],
+        ['type' => 'مصروفات ادارية', 'value' => 250, 'academic_year' => '2098/2099', 'language' => 'لغات', 'level' => 'ابتدائي', 'created_at' => now(), 'updated_at' => now()],
+        ['type' => 'مصروفات ادارية', 'value' => 250, 'academic_year' => '2098/2099', 'language' => 'عربي', 'level' => 'اعدادي', 'created_at' => now(), 'updated_at' => now()],
+        ['type' => 'سحب ملف', 'value' => 200, 'academic_year' => '2098/2099', 'language' => null, 'level' => null, 'created_at' => now(), 'updated_at' => now()],
+    ]);
+
+    app(\Database\Seeders\InstallmentSampleSeeder::class)->run();
+
+    expect(\App\Models\Classroom::where('name', '4/1')->where('academic_year', '2098/2099')->first()->grade)->toBe(6)
+        ->and(\App\Models\Classroom::where('name', '6/1')->where('academic_year', '2098/2099')->first()->grade)->toBe(8)
+        ->and(\App\Models\Classroom::where('name', '1/1 إعدادي')->where('academic_year', '2098/2099')->first()->grade)->toBe(9)
+        ->and(\App\Models\Guardian::where('nid', '29001011234567')->exists())->toBeTrue();
+});

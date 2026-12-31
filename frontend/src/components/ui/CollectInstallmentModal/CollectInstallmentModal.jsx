@@ -8,7 +8,7 @@ import { useInvoiceModal } from '@contexts/InvoiceModalContext.jsx';
 import { useCurrentUser } from '@hooks/api/auth.js';
 import axiosClient from '../../../axiosClient.js';
 import { toEnglishNumerals } from '@helpers/numberHelper.js';
-import { formatMoney } from '@helpers/installmentHelpers.js';
+import { formatMoney, todayLocalIso } from '@helpers/installmentHelpers.js';
 import styles from './styles.module.css';
 
 export default function CollectInstallmentModal({
@@ -23,7 +23,7 @@ export default function CollectInstallmentModal({
     onSuccess,
 }) {
     const [value, setValue] = useState(defaultAmount ? String(defaultAmount) : '');
-    const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+    const [date, setDate] = useState(todayLocalIso());
     const [notes, setNotes] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -37,7 +37,7 @@ export default function CollectInstallmentModal({
     useEffect(() => {
         if (open) {
             setValue(defaultAmount ? String(defaultAmount) : '');
-            setDate(new Date().toISOString().slice(0, 10));
+            setDate(todayLocalIso());
             setNotes('');
         }
     }, [open, defaultAmount]);
@@ -68,8 +68,8 @@ export default function CollectInstallmentModal({
                 // Non-blocking: receipt still prints batch breakdown
             }
 
-            queryClient.invalidateQueries({ queryKey: ['payments', effectiveStudentId] });
-            queryClient.invalidateQueries({ queryKey: ['payments', effectiveStudentId, academicYear] });
+            queryClient.invalidateQueries({ queryKey: ['payments'] });
+            queryClient.invalidateQueries({ queryKey: [`students/${effectiveStudentId}/payments`] });
             queryClient.invalidateQueries({ queryKey: ['installment-plan', effectiveStudentId, academicYear] });
             queryClient.invalidateQueries({ queryKey: ['installment-collections'] });
 
@@ -92,7 +92,9 @@ export default function CollectInstallmentModal({
                 });
             }
         } catch (error) {
-            const msg = error?.response?.data?.errors?.value?.[0]
+            const errors = error?.response?.data?.errors;
+            const firstErr = errors ? Object.values(errors).flat()[0] : null;
+            const msg = firstErr
                 || error?.response?.data?.message
                 || 'حدث خطأ أثناء تحصيل الدفعة';
             showSnackbar(msg, 'error');
@@ -102,7 +104,14 @@ export default function CollectInstallmentModal({
     };
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth dir="rtl" PaperProps={{ className: styles.paper }}>
+        <Dialog
+            open={open}
+            onClose={() => { if (!isSubmitting) onClose?.(); }}
+            maxWidth="xs"
+            fullWidth
+            dir="rtl"
+            PaperProps={{ className: styles.paper }}
+        >
             <DialogTitle className={styles.title}>تحصيل دفعة قسط</DialogTitle>
             <form onSubmit={handleSubmit}>
                 <DialogContent className={styles.content}>
@@ -141,7 +150,7 @@ export default function CollectInstallmentModal({
                 </DialogContent>
                 <DialogActions className={styles.actions}>
                     <Button onClick={onClose} color="inherit" disabled={isSubmitting}>إلغاء</Button>
-                    <Button type="submit" variant="contained" color="primary" disabled={isSubmitting || !value}>
+                    <Button type="submit" variant="contained" color="primary" disabled={isSubmitting || !(Number(value) > 0)}>
                         تأكيد التحصيل
                     </Button>
                 </DialogActions>

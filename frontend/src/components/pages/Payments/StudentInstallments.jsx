@@ -38,20 +38,19 @@ import {
     minRowAmount,
     formatInstallmentDate,
     formatMoney,
+    todayLocalIso,
 } from '@helpers/installmentHelpers.js';
 import styles from './StudentInstallments.module.css';
-
-const todayIso = () => new Date().toISOString().slice(0, 10);
 
 const defaultBuilderState = () => ({
     schedule_type: 'monthly',
     generation_mode: 'count',
-    first_payment_date: todayIso(),
+    first_payment_date: todayLocalIso(),
     second_semester_date: '',
     count: '4',
     fixed_amount: '',
     down_payment_amount: '0',
-    down_payment_date: todayIso(),
+    down_payment_date: todayLocalIso(),
     grace_days: '0',
     notes: '',
 });
@@ -78,7 +77,7 @@ export default function StudentInstallments() {
     const [regenForm, setRegenForm] = useState({
         schedule_type: 'monthly',
         generation_mode: 'count',
-        first_payment_date: todayIso(),
+        first_payment_date: todayLocalIso(),
         second_semester_date: '',
         count: '3',
         fixed_amount: '',
@@ -102,6 +101,8 @@ export default function StudentInstallments() {
     useEffect(() => {
         setPreviewRows([]);
         setLoadedPlanKey(null);
+        setBuilder(defaultBuilderState());
+        setAppendDueDate('');
     }, [student?.id, academicYear]);
 
     useEffect(() => {
@@ -120,7 +121,7 @@ export default function StudentInstallments() {
         setRegenForm({
             schedule_type: activePlan.schedule_type,
             generation_mode: activePlan.generation_mode,
-            first_payment_date: todayIso(),
+            first_payment_date: todayLocalIso(),
             second_semester_date: '',
             count: '3',
             fixed_amount: '',
@@ -130,11 +131,17 @@ export default function StudentInstallments() {
     }, [activePlan, loadedPlanKey]);
 
     const invalidateAll = () => {
-        setLoadedPlanKey(null);
-        queryClient.invalidateQueries({ queryKey: ['payments', student.id] });
-        queryClient.invalidateQueries({ queryKey: ['payments', student.id, academicYear] });
+        queryClient.invalidateQueries({ queryKey: ['payments'] });
+        queryClient.invalidateQueries({ queryKey: [`students/${student.id}/payments`] });
         queryClient.invalidateQueries({ queryKey: ['installment-plan', student.id, academicYear] });
         queryClient.invalidateQueries({ queryKey: ['installment-collections'] });
+    };
+
+    const syncActivePlanCache = (updatedPlan) => {
+        if (!updatedPlan) return;
+        queryClient.setQueryData(['installment-plan', student.id, academicYear], (old) => (
+            old ? { ...old, active_plan: updatedPlan } : old
+        ));
     };
 
     const showApiError = (error, fallback = 'حدث خطأ أثناء تنفيذ العملية') => {
@@ -224,7 +231,7 @@ export default function StudentInstallments() {
         if (!activePlan) return;
         setIsBusy(true);
         try {
-            await axiosClient.put(`/installment-plans/${activePlan.id}/installments`, {
+            const res = await axiosClient.put(`/installment-plans/${activePlan.id}/installments`, {
                 grace_days: Number(editGraceDays || 0),
                 notes: editNotes || null,
                 installments: editRows.map((r) => ({
@@ -234,6 +241,7 @@ export default function StudentInstallments() {
                     notes: r.notes || null,
                 })),
             });
+            syncActivePlanCache(res.data);
             invalidateAll();
             showSnackbar('تم حفظ تعديلات الأقساط بنجاح');
         } catch (err) {
@@ -247,11 +255,12 @@ export default function StudentInstallments() {
         if (!activePlan) return;
         setIsBusy(true);
         try {
-            await axiosClient.post(`/installment-plans/${activePlan.id}/rebalance`, {
+            const res = await axiosClient.post(`/installment-plans/${activePlan.id}/rebalance`, {
                 strategy,
                 ...(strategy === 'append' && appendDueDate ? { append_due_date: appendDueDate } : {}),
             });
             setAppendDueDate('');
+            syncActivePlanCache(res.data);
             invalidateAll();
             showSnackbar('تمت إعادة توازن الأقساط بنجاح');
         } catch (err) {
@@ -265,7 +274,7 @@ export default function StudentInstallments() {
         if (!activePlan) return;
         setIsBusy(true);
         try {
-            await axiosClient.post(`/installment-plans/${activePlan.id}/regenerate`, {
+            const res = await axiosClient.post(`/installment-plans/${activePlan.id}/regenerate`, {
                 schedule_type: regenForm.schedule_type,
                 generation_mode: regenForm.generation_mode,
                 first_payment_date: regenForm.first_payment_date,
@@ -279,6 +288,7 @@ export default function StudentInstallments() {
                     : {}),
             });
             setRegenOpen(false);
+            syncActivePlanCache(res.data);
             invalidateAll();
             showSnackbar('تمت إعادة جدولة الرصيد المتبقي بنجاح');
         } catch (err) {
@@ -462,7 +472,7 @@ export default function StudentInstallments() {
                                             startIcon={<AddIcon />}
                                             onClick={() => setPreviewRows((prev) => [
                                                 ...prev,
-                                                { due_date: todayIso(), amount: 0, notes: '' },
+                                                { due_date: todayLocalIso(), amount: 0, notes: '' },
                                             ])}
                                         >
                                             إضافة قسط
@@ -564,7 +574,7 @@ export default function StudentInstallments() {
                                     <Chip
                                         color="error"
                                         size="small"
-                                        label={student.withdrawn ? 'متوقفة — منسحب' : 'متوقفة — محول'}
+                                        label={student.withdrawn === true || student.withdrawn === 'نعم' ? 'متوقفة — مسحوب ملفه' : 'متوقفة — محول'}
                                     />
                                 )}
                                 <Chip size="small" label={`فترة السماح: ${activePlan.grace_days} يوم`} />
@@ -676,7 +686,7 @@ export default function StudentInstallments() {
                                 startIcon={<AddIcon />}
                                 onClick={() => setEditRows((prev) => [
                                     ...prev,
-                                    { sequence: prev.length + 1, due_date: todayIso(), amount: 0, paid_amount: 0, remaining: 0, status: 'upcoming', notes: '' },
+                                    { sequence: prev.length + 1, due_date: todayLocalIso(), amount: 0, paid_amount: 0, remaining: 0, status: 'upcoming', notes: '' },
                                 ])}
                             >
                                 إضافة قسط
@@ -727,7 +737,7 @@ export default function StudentInstallments() {
                                                     ) : formatMoney(row.amount)}
                                                 </td>
                                                 <td>{formatMoney(row.paid_amount)}</td>
-                                                <td>{formatMoney(row.remaining ?? Math.max(0, Number(row.amount) - Number(row.paid_amount || 0)))}</td>
+                                                <td>{formatMoney(Math.max(0, Number(row.amount || 0) - Number(row.paid_amount || 0)))}</td>
                                                 <td>
                                                     <Chip
                                                         size="small"
@@ -813,7 +823,7 @@ export default function StudentInstallments() {
 
             {cancelledPlans.length > 0 && (
                 <Accordion className={`${styles.accordion} ${styles.fullWidth}`}>
-                    <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                    <AccordionSummary expandIcon={<ExpandMoreIcon sx={{ color: 'var(--ternary-text-color)' }} />}>
                         <strong>الخطط الملغاة السابقة ({cancelledPlans.length})</strong>
                     </AccordionSummary>
                     <AccordionDetails>
@@ -855,6 +865,7 @@ export default function StudentInstallments() {
                 academicYear={academicYear}
                 defaultAmount={activePlan?.next_installment?.remaining ?? ''}
                 maxAmount={actualRemaining}
+                onSuccess={invalidateAll}
             />
 
             <ConfirmModal

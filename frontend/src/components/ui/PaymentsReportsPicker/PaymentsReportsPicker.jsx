@@ -72,21 +72,55 @@ export default function PaymentsReportsPicker() {
             return;
         }
         const snackbarId = showSnackbar('جاري تحميل التقرير', "info")
-        let response;
-        if (['letters', 'arrears-letters'].includes(formData.reportSubType)) {
-            response = await axiosClient.post(`reports/students/payments/${formData.reportSubType}`, normalizedData);
-            hideSnackbar(snackbarId)
-
-        } else {
-            response = await axiosClient.get(`reports/students/payments/${formData.reportSubType}`, {params: normalizedData});
-            hideSnackbar(snackbarId)
+        try {
+            let response;
+            if (['letters', 'arrears-letters'].includes(formData.reportSubType)) {
+                response = await axiosClient.post(`reports/students/payments/${formData.reportSubType}`, normalizedData);
+            } else {
+                response = await axiosClient.get(`reports/students/payments/${formData.reportSubType}`, {params: normalizedData});
+            }
+            if (response.status !== 200) {
+                showSnackbar(response.data.message, "error");
+                return;
+            }
+            showPDFPreview({url: response.data.preview_url});
+        } catch (error) {
+            const errors = error?.response?.data?.errors;
+            const firstErr = errors ? Object.values(errors).flat()[0] : null;
+            showSnackbar(firstErr || error?.response?.data?.message || 'حدث خطأ أثناء تحميل التقرير', "error");
+        } finally {
+            hideSnackbar(snackbarId);
         }
-        if (response.status !== 200) {
-            showSnackbar(response.data.message, "error");
-            return;
-        }
-        showPDFPreview({url: response.data.preview_url});
     }
+    const allSubTypeOptions = [
+        {
+            label: "سجلات المصروفات",
+            value: "tuition records"
+        },
+        {
+            label: "متأخرات المصروفات",
+            value: "arrears"
+        },
+        {
+            label: "خطابات متأخرات المصروفات",
+            value: "arrears-letters"
+        },
+        {
+            label: "خطابات",
+            value: "letters"
+        },
+        {
+            label: "احصائيات المصروفات",
+            value: "stats"
+        },
+        {
+            label: "المدفوعات اليومية",
+            value: "daily"
+        }
+    ];
+    const subTypeOptions = reportType === "الأقساط المتأخرة"
+        ? allSubTypeOptions.filter((opt) => ['arrears', 'arrears-letters'].includes(opt.value))
+        : allSubTypeOptions;
     return (
         <>
             <form className={styles.container}>
@@ -98,7 +132,13 @@ export default function PaymentsReportsPicker() {
                         id={"reportType"}
                         placeholder={"اختر نوع التقرير"}
                         value={reportType}
-                        handleChange={(e) => setReportType(e.target.value)}
+                        handleChange={(e) => {
+                            const nextType = e.target.value;
+                            setReportType(nextType);
+                            if (nextType === "الأقساط المتأخرة" && !['arrears', 'arrears-letters'].includes(formData.reportSubType)) {
+                                setFormData((prev) => ({...prev, reportSubType: 'arrears'}));
+                            }
+                        }}
                         name={"reportType"}
                     />
                     <br/>
@@ -108,33 +148,7 @@ export default function PaymentsReportsPicker() {
                         name={"reportSubType"}
                         value={formData.reportSubType}
                         handleChange={(e) => setFormData((prev) => ({...prev, [e.target.name]: e.target.value}))}
-                        options={[
-                            {
-                                label: "سجلات المصروفات",
-                                value: "tuition records"
-                            },
-                            {
-                                label: "متأخرات المصروفات",
-                                value: "arrears"
-                            },
-                            {
-                                label: "خطابات متأخرات المصروفات",
-                                value: "arrears-letters"
-                            },
-                            {
-                                label: "خطابات",
-                                value: "letters"
-                            },
-                            {
-                                label: "احصائيات المصروفات",
-                                value: "stats"
-                            },
-                            {
-                                label: "المدفوعات اليومية",
-                                value: "daily"
-                            }
-
-                        ]}
+                        options={subTypeOptions}
                     />
 
                     <Activity

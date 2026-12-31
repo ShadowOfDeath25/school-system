@@ -186,7 +186,7 @@ class StudentReportController extends Controller
         $filters = $this->extractStudentFilters($request);
         $isArrearsLetters = $request->routeIs('reports.students.payments.arrears-letters');
 
-        if ($filters['type'] === StudentReportService::OVERDUE_INSTALLMENTS_TYPE) {
+        if ($isArrearsLetters && $filters['type'] === StudentReportService::OVERDUE_INSTALLMENTS_TYPE) {
             $studentsByClassrooms = $service->getOverdueInstallmentStudentsGroupedByClassrooms(
                 academicYear: $filters['academicYear'],
                 language: $filters['language'],

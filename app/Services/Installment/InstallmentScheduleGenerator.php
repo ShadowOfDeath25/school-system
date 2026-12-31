@@ -12,6 +12,21 @@ class InstallmentScheduleGenerator
 {
     public const MAX_INSTALLMENTS = 120;
 
+    public const BUSINESS_TIMEZONE = 'Africa/Cairo';
+
+    public function normalizeCalendarDate(Carbon|string|null $date = null): string
+    {
+        if ($date === null) {
+            return now(self::BUSINESS_TIMEZONE)->toDateString();
+        }
+
+        if ($date instanceof Carbon) {
+            return $date->toDateString();
+        }
+
+        return Carbon::parse($date)->toDateString();
+    }
+
     /**
      * @return array<int, array{sequence: int, due_date: string, amount: float}>
      */
@@ -26,7 +41,7 @@ class InstallmentScheduleGenerator
     ): array {
         $totalCents = (int) round($totalAmount * 100);
         if ($totalCents <= 0) {
-            throw new InvalidArgumentException('Total amount must be greater than zero.');
+            throw new InvalidArgumentException('يجب أن يكون إجمالي المبلغ أكبر من صفر.');
         }
 
         $amountsCents = match ($mode) {
@@ -79,19 +94,21 @@ class InstallmentScheduleGenerator
             return InstallmentStatus::Paid;
         }
 
-        $today = ($asOf ?? now())->copy()->startOfDay();
-        $due = $dueDate->copy()->startOfDay();
-        $graceEnd = $due->copy()->addDays(max(0, $graceDays));
+        $todayStr = $this->normalizeCalendarDate($asOf);
+        $dueStr = $dueDate->toDateString();
+        $graceEndStr = Carbon::createFromFormat('Y-m-d', $dueStr, 'UTC')
+            ->addDays(max(0, $graceDays))
+            ->toDateString();
 
-        if ($today->gt($graceEnd)) {
+        if ($todayStr > $graceEndStr) {
             return InstallmentStatus::Overdue;
         }
 
-        if ($today->isSameDay($due)) {
+        if ($todayStr === $dueStr) {
             return InstallmentStatus::DueToday;
         }
 
-        if ($today->gt($due)) {
+        if ($todayStr > $dueStr) {
             return InstallmentStatus::WithinGrace;
         }
 
@@ -113,7 +130,7 @@ class InstallmentScheduleGenerator
     private function splitByCount(int $totalCents, int $count): array
     {
         if ($count < 1 || $count > self::MAX_INSTALLMENTS) {
-            throw new InvalidArgumentException('Installment count must be between 1 and '.self::MAX_INSTALLMENTS.'.');
+            throw new InvalidArgumentException('يجب أن يكون عدد الأقساط بين 1 و'.self::MAX_INSTALLMENTS.'.');
         }
 
         $base = intdiv($totalCents, $count);
@@ -131,12 +148,12 @@ class InstallmentScheduleGenerator
     private function splitByFixedAmount(int $totalCents, ?float $fixedAmount): array
     {
         if ($fixedAmount === null) {
-            throw new InvalidArgumentException('Fixed installment amount is required.');
+            throw new InvalidArgumentException('قيمة القسط الثابتة مطلوبة.');
         }
 
         $fixedCents = (int) round($fixedAmount * 100);
         if ($fixedCents <= 0) {
-            throw new InvalidArgumentException('Fixed installment amount must be greater than zero.');
+            throw new InvalidArgumentException('يجب أن تكون قيمة القسط الثابتة أكبر من صفر.');
         }
 
         $chunks = [];
@@ -144,7 +161,7 @@ class InstallmentScheduleGenerator
 
         while ($remaining > 0) {
             if (count($chunks) >= self::MAX_INSTALLMENTS) {
-                throw new InvalidArgumentException('Schedule exceeds maximum of '.self::MAX_INSTALLMENTS.' installments.');
+                throw new InvalidArgumentException('يتجاوز الجدول الحد الأقصى البالغ '.self::MAX_INSTALLMENTS.' قسطاً.');
             }
             $slice = min($fixedCents, $remaining);
             $chunks[] = $slice;

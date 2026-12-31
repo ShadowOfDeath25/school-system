@@ -20,7 +20,7 @@ class InstallmentCollectionsRequest extends FormRequest
             'bucket' => ['nullable', 'string', Rule::in(InstallmentCollectionsService::BUCKETS)],
             'language' => ['nullable', 'string', Rule::in(['عربي', 'لغات'])],
             'level' => ['nullable', 'string', Rule::in(['ابتدائي', 'اعدادي', 'رياض أطفال'])],
-            'grade' => ['nullable', 'integer', 'min:1', 'max:12'],
+            'grade' => ['nullable', 'integer', 'min:1', 'max:11'],
             'classroom' => ['nullable', 'integer', 'exists:classrooms,id'],
             'search' => ['nullable', 'string', 'max:255'],
             'include_inactive' => ['nullable', 'boolean'],
@@ -48,8 +48,11 @@ class InstallmentCollectionsRequest extends FormRequest
             'level' => 'المرحلة',
             'grade' => 'الصف',
             'classroom' => 'الفصل',
+            'search' => 'البحث',
             'include_inactive' => 'تضمين المسحوب ملفاتهم والمحولين',
             'as_of' => 'حتى تاريخ',
+            'per_page' => 'عدد النتائج في الصفحة',
+            'export' => 'صيغة التصدير',
         ];
     }
 }

@@ -260,4 +260,35 @@ it('serves overdue installments arrears PDF, grouped PDF, Excel, arrears-letters
         'classroom' => $this->classroom->id,
         'letter' => 'إخطار عام',
     ])->assertOk()->assertJsonStructure(['uuid', 'preview_url']);
+
+    // Plain letters with type=الأقساط المتأخرة does not fail or enter overdue-only branch
+    $this->postJson('/api/reports/students/payments/letters', [
+        'academic_year' => '2098/2099',
+        'classroom' => $this->classroom->id,
+        'type' => StudentReportService::OVERDUE_INSTALLMENTS_TYPE,
+        'letter' => 'إخطار عام',
+    ])->assertOk()->assertJsonStructure(['uuid', 'preview_url']);
+});
+
+it('drops fully paid fee types even when another fee type is overdue on the plan', function () {
+    \App\Models\Payment::create([
+        'academic_year' => '2098/2099',
+        'type' => PaymentType::TUITION->value,
+        'value' => 1000,
+        'student_id' => $this->overdue->id,
+        'level' => 'ابتدائي',
+        'date' => now()->subDays(25)->toDateString(),
+    ]);
+
+    // Add extra due so plan still has overdue balance (300) if unpaid; here tuition is fully paid (remaining = 0)
+    $service = app(StudentReportService::class);
+    $students = $service->getStudentsByClassrooms(
+        academicYear: '2098/2099',
+        classroom: $this->classroom->id,
+        min: 0,
+        type: PaymentType::TUITION->value,
+        includePayments: true,
+    )->keyBy('id');
+
+    expect($students->has($this->overdue->id))->toBeFalse();
 });

@@ -68,8 +68,9 @@ class InstallmentPlanController extends Controller
         $updated = $this->planService->updateInstallments(
             plan: $plan,
             rows: $validated['installments'],
-            graceDays: array_key_exists('grace_days', $validated) ? (int) $validated['grace_days'] : null,
-            notes: array_key_exists('notes', $validated) ? $validated['notes'] : null,
+            graceDays: isset($validated['grace_days']) ? (int) $validated['grace_days'] : null,
+            notes: $validated['notes'] ?? null,
+            hasNotes: array_key_exists('notes', $validated),
         );
 
         $student = $updated->student()->with('classroom')->firstOrFail();
@@ -139,7 +140,7 @@ class InstallmentPlanController extends Controller
     {
         $student = $plan->student()->with(['classroom', 'parents', 'guardian'])->firstOrFail();
         $summary = $this->planService->getPlanSummary($student, $plan->academic_year);
-        $formattedPlan = $summary['active_plan'] ?? $this->planService->formatPlan($plan->load('installments'), $student, (float) $summary['actual_remaining']);
+        $formattedPlan = $this->planService->formatPlan($plan->load('installments'), $student, (float) $summary['actual_remaining']);
 
         ['uuid' => $uuid, 'filePath' => $filePath] = generateReportUUID();
 

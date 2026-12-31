@@ -6,7 +6,9 @@
 
 <div class="classroom-data">
     <h4>{{ $student->full_name }}
-        @if($plan['is_paused'])
+        @if(($plan['status'] ?? null) === 'cancelled')
+            <span style="color: #b00; font-size: 12px;">(خطة ملغاة)</span>
+        @elseif($plan['is_paused'])
             <span style="color: #b00; font-size: 12px;">({{ $student->withdrawn ? 'منسحب' : 'محول' }})</span>
         @endif
     </h4>
@@ -101,12 +103,12 @@
         <td style="width: 50%; border: none;">
             <div><strong>توقيع ولي الأمر</strong></div>
             <div style="margin-top: 26px;">............................................</div>
-            <div style="margin-top: 8px;">التاريخ: {{ now()->toDateString() }}</div>
+            <div style="margin-top: 8px;">التاريخ: {{ now(\App\Services\Installment\InstallmentScheduleGenerator::BUSINESS_TIMEZONE)->toDateString() }}</div>
         </td>
         <td style="width: 50%; border: none;">
             <div><strong>توقيع مسؤول الحسابات</strong></div>
             <div style="margin-top: 26px;">............................................</div>
-            <div style="margin-top: 8px;">التاريخ: {{ now()->toDateString() }}</div>
+            <div style="margin-top: 8px;">التاريخ: {{ now(\App\Services\Installment\InstallmentScheduleGenerator::BUSINESS_TIMEZONE)->toDateString() }}</div>
         </td>
     </tr>
 </table>

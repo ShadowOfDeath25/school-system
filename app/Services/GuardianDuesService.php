@@ -22,7 +22,7 @@ class GuardianDuesService
                 $q->where('guardian_id', $guardian->id)
                     ->orWhereHas('parents', fn ($pq) => $pq->where('parents.id', $guardian->id));
             })
-            ->with('classroom')
+            ->with(['classroom', 'parents', 'guardian'])
             ->orderByRaw('withdrawn asc')
             ->get();
 

@@ -14,7 +14,7 @@ class CollectInstallmentPaymentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'value' => ['required', 'numeric', 'gt:0'],
+            'value' => ['required', 'numeric', 'min:0.01', 'max:99999999.99', 'decimal:0,2'],
             'date' => ['required', 'date'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];

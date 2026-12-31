@@ -185,19 +185,20 @@ class InstallmentPlanService
                 }
 
                 $netToSchedule = round($actualRemaining - $downPayment, 2);
-                $rowSum = 0.0;
+                $netToScheduleCents = (int) round($netToSchedule * 100);
+                $rowSumCents = 0;
                 foreach ($rows as $row) {
-                    $amt = round((float) ($row['amount'] ?? 0), 2);
-                    if ($amt <= 0) {
+                    $amtCents = (int) round(((float) ($row['amount'] ?? 0)) * 100);
+                    if ($amtCents <= 0) {
                         throw ValidationException::withMessages([
                             'installments' => ['يجب أن تكون قيمة كل قسط أكبر من صفر'],
                         ]);
                     }
-                    $rowSum += $amt;
+                    $rowSumCents += $amtCents;
                 }
-                $rowSum = round($rowSum, 2);
+                $rowSum = round($rowSumCents / 100, 2);
 
-                if (abs($rowSum - $netToSchedule) > 0.01) {
+                if ($rowSumCents !== $netToScheduleCents) {
                     throw ValidationException::withMessages([
                         'installments' => ['مجموع الأقساط لا يطابق المبلغ المتبقي بعد المقدم'],
                     ]);
@@ -241,6 +242,7 @@ class InstallmentPlanService
                         paymentDate: $downPaymentDate,
                         notes: $data['notes'] ?? 'دفعة مقدمة عند إنشاء خطة التقسيط',
                         isDownPayment: true,
+                        actor: $actor,
                     );
                 }
 
@@ -287,8 +289,9 @@ class InstallmentPlanService
         array $rows,
         ?int $graceDays = null,
         ?string $notes = null,
+        bool $hasNotes = false,
     ): InstallmentPlan {
-        return DB::transaction(function () use ($plan, $rows, $graceDays, $notes) {
+        return DB::transaction(function () use ($plan, $rows, $graceDays, $notes, $hasNotes) {
             $lockedPlan = InstallmentPlan::whereKey($plan->id)->lockForUpdate()->firstOrFail();
             if ($lockedPlan->status !== 'active') {
                 throw ValidationException::withMessages([
@@ -308,10 +311,15 @@ class InstallmentPlanService
                 ->filter(fn (Installment $inst) => ((float) $inst->paid_amount) + 0.001 >= ((float) $inst->amount))
                 ->map(fn (Installment $inst) => $inst->due_date->toDateString())
                 ->max();
+            $maxFrozenDueDate = $existing
+                ->filter(fn (Installment $inst) => ((float) $inst->paid_amount) > 0.001)
+                ->map(fn (Installment $inst) => $inst->due_date->toDateString())
+                ->max();
 
             foreach ($rows as $row) {
-                $amount = round((float) ($row['amount'] ?? 0), 2);
-                if ($amount <= 0) {
+                $amtCents = (int) round(((float) ($row['amount'] ?? 0)) * 100);
+                $amount = round($amtCents / 100, 2);
+                if ($amtCents <= 0) {
                     throw ValidationException::withMessages([
                         'installments' => ['يجب أن تكون قيمة كل قسط أكبر من صفر'],
                     ]);
@@ -349,15 +357,21 @@ class InstallmentPlanService
                                 'installments' => ['لا يمكن تقليل قيمة قسط مسدد جزئياً عن المبلغ المدفوع بالفعل'],
                             ]);
                         }
-                        if ($maxPaidDueDate !== null && $newDate < $maxPaidDueDate) {
+                        if ($paid > 0.001) {
+                            if ($maxPaidDueDate !== null && $newDate < $maxPaidDueDate) {
+                                throw ValidationException::withMessages([
+                                    'installments' => ["لا يمكن تحديد تاريخ استحقاق أقدم من آخر قسط مسدد ({$maxPaidDueDate})"],
+                                ]);
+                            }
+                        } elseif ($maxFrozenDueDate !== null && $newDate < $maxFrozenDueDate) {
                             throw ValidationException::withMessages([
-                                'installments' => ["لا يمكن تحديد تاريخ استحقاق أقدم من آخر قسط مسدد ({$maxPaidDueDate})"],
+                                'installments' => ["لا يمكن تحديد تاريخ استحقاق أقدم من آخر قسط مسدد أو مسدد جزئياً ({$maxFrozenDueDate})"],
                             ]);
                         }
                     }
-                } elseif ($maxPaidDueDate !== null && $newDate < $maxPaidDueDate) {
+                } elseif ($maxFrozenDueDate !== null && $newDate < $maxFrozenDueDate) {
                     throw ValidationException::withMessages([
-                        'installments' => ["لا يمكن إضافة قسط بتاريخ أقدم من آخر قسط مسدد ({$maxPaidDueDate})"],
+                        'installments' => ["لا يمكن إضافة قسط بتاريخ أقدم من آخر قسط مسدد أو مسدد جزئياً ({$maxFrozenDueDate})"],
                     ]);
                 }
             }
@@ -378,10 +392,35 @@ class InstallmentPlanService
                     ->delete();
             }
 
-            usort($rows, fn ($a, $b) => strcmp(
-                Carbon::parse($a['due_date'])->toDateString(),
-                Carbon::parse($b['due_date'])->toDateString()
-            ));
+            $indexedRows = [];
+            foreach (array_values($rows) as $originalIndex => $row) {
+                $existingInst = ! empty($row['id']) ? $existing->get((int) $row['id']) : null;
+                $isFrozen = $existingInst !== null && ((float) $existingInst->paid_amount) > 0.001;
+                $indexedRows[] = [
+                    'row' => $row,
+                    'due_date' => Carbon::parse($row['due_date'])->toDateString(),
+                    'frozen_rank' => $isFrozen ? 0 : 1,
+                    'old_sequence' => $existingInst?->sequence ?? PHP_INT_MAX,
+                    'old_id' => $existingInst?->id ?? PHP_INT_MAX,
+                    'original_index' => $originalIndex,
+                ];
+            }
+
+            usort($indexedRows, fn (array $a, array $b) => [
+                $a['due_date'],
+                $a['frozen_rank'],
+                $a['old_sequence'],
+                $a['old_id'],
+                $a['original_index'],
+            ] <=> [
+                $b['due_date'],
+                $b['frozen_rank'],
+                $b['old_sequence'],
+                $b['old_id'],
+                $b['original_index'],
+            ]);
+
+            $rows = array_column($indexedRows, 'row');
 
             $totalScheduled = 0.0;
             foreach ($rows as $index => $row) {
@@ -413,7 +452,7 @@ class InstallmentPlanService
             if ($graceDays !== null) {
                 $updates['grace_days'] = max(0, $graceDays);
             }
-            if ($notes !== null) {
+            if ($hasNotes || $notes !== null) {
                 $updates['notes'] = $notes;
             }
             $lockedPlan->forceFill($updates)->save();
@@ -459,12 +498,28 @@ class InstallmentPlanService
                 return $lockedPlan->fresh(['installments']);
             }
 
+            $maxFrozenDueDate = $installments
+                ->filter(fn (Installment $inst) => ((float) $inst->paid_amount) > 0.001)
+                ->map(fn (Installment $inst) => $inst->due_date->toDateString())
+                ->max();
+
             if ($strategy === 'append') {
+                if ($installments->count() >= InstallmentScheduleGenerator::MAX_INSTALLMENTS) {
+                    throw ValidationException::withMessages([
+                        'strategy' => ['يتجاوز الجدول الحد الأقصى البالغ '.InstallmentScheduleGenerator::MAX_INSTALLMENTS.' قسطاً'],
+                    ]);
+                }
 
                 $lastDue = $installments->last()?->due_date?->toDateString() ?? $lockedPlan->first_payment_date->toDateString();
                 $dueDate = $appendDueDate
                     ? Carbon::parse($appendDueDate)->toDateString()
                     : $this->generator->nextDueDate($lastDue, $lockedPlan->schedule_type, $lockedPlan->first_payment_date->day);
+
+                if ($maxFrozenDueDate !== null && $dueDate < $maxFrozenDueDate) {
+                    throw ValidationException::withMessages([
+                        'append_due_date' => ["لا يمكن إضافة قسط تسوية بتاريخ أقدم من آخر قسط مسدد أو مسدد جزئياً ({$maxFrozenDueDate})"],
+                    ]);
+                }
 
                 Installment::create([
                     'installment_plan_id' => $lockedPlan->id,
@@ -481,10 +536,22 @@ class InstallmentPlanService
 
                 if ($driftCents > 0) {
                     if ($editable->isEmpty()) {
+                        if ($installments->count() >= InstallmentScheduleGenerator::MAX_INSTALLMENTS) {
+                            throw ValidationException::withMessages([
+                                'strategy' => ['يتجاوز الجدول الحد الأقصى البالغ '.InstallmentScheduleGenerator::MAX_INSTALLMENTS.' قسطاً'],
+                            ]);
+                        }
+
                         $lastDue = $installments->last()?->due_date?->toDateString() ?? $lockedPlan->first_payment_date->toDateString();
                         $dueDate = $appendDueDate
                             ? Carbon::parse($appendDueDate)->toDateString()
                             : $this->generator->nextDueDate($lastDue, $lockedPlan->schedule_type, $lockedPlan->first_payment_date->day);
+
+                        if ($maxFrozenDueDate !== null && $dueDate < $maxFrozenDueDate) {
+                            throw ValidationException::withMessages([
+                                'append_due_date' => ["لا يمكن إضافة قسط تسوية بتاريخ أقدم من آخر قسط مسدد أو مسدد جزئياً ({$maxFrozenDueDate})"],
+                            ]);
+                        }
 
                         Installment::create([
                             'installment_plan_id' => $lockedPlan->id,
@@ -546,6 +613,16 @@ class InstallmentPlanService
                         }
                     }
 
+                    $survivingCount = $installments->count() - collect($rowsState)
+                        ->filter(fn (array $state) => $state['amount_cents'] <= 0 && $state['paid_cents'] === 0)
+                        ->count();
+
+                    if ($survivingCount === 0) {
+                        throw ValidationException::withMessages([
+                            'strategy' => ['لا يوجد رصيد متبقٍ على الطالب؛ يرجى إلغاء خطة التقسيط بدلاً من التوزيع'],
+                        ]);
+                    }
+
                     foreach ($rowsState as $state) {
                         if ($state['amount_cents'] <= 0 && $state['paid_cents'] === 0) {
                             $state['model']->delete();
@@ -592,8 +669,18 @@ class InstallmentPlanService
 
             if (! empty($params['installments'])) {
                 $newRows = $params['installments'];
-                $sum = round(array_sum(array_map(fn ($r) => (float) $r['amount'], $newRows)), 2);
-                if (abs($sum - $actualRemaining) > 0.01) {
+                $targetCents = (int) round($actualRemaining * 100);
+                $sumCents = 0;
+                foreach ($newRows as $row) {
+                    $amtCents = (int) round(((float) ($row['amount'] ?? 0)) * 100);
+                    if ($amtCents <= 0) {
+                        throw ValidationException::withMessages([
+                            'installments' => ['يجب أن تكون قيمة كل قسط أكبر من صفر'],
+                        ]);
+                    }
+                    $sumCents += $amtCents;
+                }
+                if ($sumCents !== $targetCents) {
                     throw ValidationException::withMessages([
                         'installments' => ['مجموع الأقساط الجديدة لا يطابق الرصيد المتبقي الحالي'],
                     ]);
@@ -615,6 +702,13 @@ class InstallmentPlanService
             }
 
             $existing = $lockedPlan->installments()->get();
+            $frozenCount = $existing->filter(fn (Installment $inst) => ((float) $inst->paid_amount) > 0.001)->count();
+            if (($frozenCount + count($newRows)) > InstallmentScheduleGenerator::MAX_INSTALLMENTS) {
+                throw ValidationException::withMessages([
+                    'schedule' => ['يتجاوز الجدول الحد الأقصى البالغ '.InstallmentScheduleGenerator::MAX_INSTALLMENTS.' قسطاً'],
+                ]);
+            }
+
             $lastFrozenDueDate = $existing
                 ->filter(fn (Installment $inst) => ((float) $inst->paid_amount) > 0.001)
                 ->map(fn (Installment $inst) => $inst->due_date->toDateString())
@@ -765,6 +859,18 @@ class InstallmentPlanService
             'overdue_count' => $overdueCount,
             'next_installment' => $nextInstallment,
             'notes' => $plan->notes,
+            'updated_marker' => md5(json_encode([
+                $plan->id,
+                $plan->status,
+                $plan->schedule_type->value,
+                $plan->generation_mode->value,
+                $plan->first_payment_date->toDateString(),
+                (float) $plan->down_payment_amount,
+                (int) $plan->grace_days,
+                (float) $plan->total_scheduled_amount,
+                $plan->notes,
+                $formattedRows,
+            ])),
             'installments' => $formattedRows,
         ];
     }
@@ -792,7 +898,7 @@ class InstallmentPlanService
     private function isUniqueConstraintViolation(QueryException $e): bool
     {
         return $e instanceof UniqueConstraintViolationException
-            || $e->getCode() === '23000'
-            || str_contains(strtolower($e->getMessage()), 'unique');
+            || (int) ($e->errorInfo[1] ?? 0) === 1062
+            || str_contains(strtolower($e->getMessage()), 'unique constraint');
     }
 }

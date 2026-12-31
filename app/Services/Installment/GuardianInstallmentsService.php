@@ -32,7 +32,11 @@ class GuardianInstallmentsService
         ?string $statusFilter = null,
         ?Carbon $asOf = null,
     ): array {
-        $effectiveAsOf = ($asOf ?? now())->copy()->startOfDay();
+        $effectiveAsOf = Carbon::createFromFormat(
+            'Y-m-d',
+            $this->generator->normalizeCalendarDate($asOf),
+            InstallmentScheduleGenerator::BUSINESS_TIMEZONE
+        )->startOfDay();
         $filter = $statusFilter && in_array($statusFilter, self::STATUS_FILTERS, true)
             ? $statusFilter
             : 'all';

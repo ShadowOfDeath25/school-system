@@ -151,3 +151,11 @@ it('computes installment status across grace-period boundaries', function () {
         ->and($this->generator->isPartiallyPaid(1000, 0))->toBeFalse()
         ->and($this->generator->isPartiallyPaid(1000, 1000))->toBeFalse();
 });
+
+it('compares calendar dates accurately when asOf carries a timezone offset', function () {
+    $due = Carbon::parse('2026-10-06');
+    $offsetAsOf = Carbon::parse('2026-10-06T23:30:00-05:00');
+
+    expect($this->generator->computeStatus(1000, 0, $due, 0, $offsetAsOf))
+        ->toBe(InstallmentStatus::DueToday);
+});

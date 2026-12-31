@@ -30,9 +30,11 @@ class InstallmentCollectionsService
 
     public function getCollections(array $filters): array
     {
-        $asOf = ! empty($filters['as_of'])
-            ? Carbon::parse($filters['as_of'])->startOfDay()
-            : now()->startOfDay();
+        $asOf = Carbon::createFromFormat(
+            'Y-m-d',
+            $this->generator->normalizeCalendarDate($filters['as_of'] ?? null),
+            InstallmentScheduleGenerator::BUSINESS_TIMEZONE
+        )->startOfDay();
         $bucket = $filters['bucket'] ?? 'overdue';
         $perPage = max(1, min(100, (int) ($filters['per_page'] ?? 25)));
 
@@ -65,9 +67,11 @@ class InstallmentCollectionsService
 
     public function getAllRowsForExport(array $filters): array
     {
-        $asOf = ! empty($filters['as_of'])
-            ? Carbon::parse($filters['as_of'])->startOfDay()
-            : now()->startOfDay();
+        $asOf = Carbon::createFromFormat(
+            'Y-m-d',
+            $this->generator->normalizeCalendarDate($filters['as_of'] ?? null),
+            InstallmentScheduleGenerator::BUSINESS_TIMEZONE
+        )->startOfDay();
         $bucket = $filters['bucket'] ?? 'overdue';
 
         $query = $this->applyBucket($this->buildBaseQuery($filters), $bucket, $asOf)

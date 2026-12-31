@@ -178,4 +178,13 @@ it('returns unified chronological timeline, per-child rollups, summary KPIs, and
     $excelRes = $this->get("/api/reports/payments/guardian-installments?guardian_id={$guardian->id}&academic_year=2098/2099&as_of=2026-10-06&export=excel");
     $excelRes->assertOk();
     expect($excelRes->headers->get('content-type'))->toContain('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+    // Filtered PDF/Excel views render filtered subtotal row
+    $html = view('reports.guardian_installments', [
+        ...$res->json(),
+        'status_filter' => 'overdue',
+        'title' => 'أقساط ولي الأمر',
+        'installments' => [$res->json('installments.1')],
+    ])->render();
+    expect($html)->toContain('إجمالي المعروض');
 });

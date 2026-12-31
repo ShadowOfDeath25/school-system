@@ -44,9 +44,17 @@ export default function InstallmentCollections() {
     const [grade, setGrade] = useState('');
     const [classroom, setClassroom] = useState('');
     const [search, setSearch] = useState('');
+    const [debouncedSearch, setDebouncedSearch] = useState('');
     const [includeInactive, setIncludeInactive] = useState(false);
     const [page, setPage] = useState(1);
     const [collectTarget, setCollectTarget] = useState(null);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearch(search);
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [search]);
 
     useEffect(() => {
         if (!academicYear && academicYearsList.length > 0) {
@@ -74,14 +82,14 @@ export default function InstallmentCollections() {
         ...(level ? { level } : {}),
         ...(grade ? { grade } : {}),
         ...(classroom ? { classroom } : {}),
-        ...(search.trim() ? { search: search.trim() } : {}),
+        ...(debouncedSearch.trim() ? { search: debouncedSearch.trim() } : {}),
         ...(includeInactive ? { include_inactive: true } : {}),
         page,
         per_page: 25,
     });
 
     const { data, isLoading } = useQuery({
-        queryKey: ['installment-collections', academicYear, bucket, language, level, grade, classroom, search, includeInactive, page],
+        queryKey: ['installment-collections', academicYear, bucket, language, level, grade, classroom, debouncedSearch, includeInactive, page],
         queryFn: () => axiosClient.get('/reports/payments/installments/collections', {
             params: buildParams(),
         }).then((r) => r.data),
@@ -137,7 +145,10 @@ export default function InstallmentCollections() {
                             id="col-year"
                             label="العام الدراسي"
                             value={academicYear}
-                            handleChange={(e) => resetPageAnd(setAcademicYear)(e.target.value)}
+                            handleChange={(e) => {
+                                resetPageAnd(setAcademicYear)(e.target.value);
+                                setClassroom('');
+                            }}
                             options={academicYearsList.map((y) => ({ value: y.name, label: y.name }))}
                             placeholder="اختر العام الدراسي"
                         />
@@ -152,7 +163,10 @@ export default function InstallmentCollections() {
                             id="col-language"
                             label="اللغة"
                             value={language}
-                            handleChange={(e) => resetPageAnd(setLanguage)(e.target.value)}
+                            handleChange={(e) => {
+                                resetPageAnd(setLanguage)(e.target.value);
+                                setClassroom('');
+                            }}
                             options={[
                                 { value: '', label: 'الكل' },
                                 { value: 'عربي', label: 'عربي' },
@@ -287,7 +301,9 @@ export default function InstallmentCollections() {
                                                         <Chip
                                                             size="small"
                                                             color={statusMeta.tone === 'default' ? undefined : statusMeta.tone}
-                                                            label={statusMeta.label}
+                                                            label={row.is_partially_paid && !['paid', 'partial'].includes(row.status)
+                                                                ? `${statusMeta.label} (جزئي)`
+                                                                : statusMeta.label}
                                                         />
                                                     </td>
                                                     <td>
@@ -339,6 +355,7 @@ export default function InstallmentCollections() {
                 studentId={collectTarget?.student_id}
                 academicYear={academicYear}
                 defaultAmount={collectTarget?.remaining ?? ''}
+                maxAmount={collectTarget?.remaining}
             />
         </Page>
     );

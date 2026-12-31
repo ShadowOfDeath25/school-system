@@ -7,6 +7,7 @@ use App\Models\InstallmentAllocation;
 use App\Models\InstallmentPaymentBatch;
 use App\Models\InstallmentPlan;
 use App\Models\Payment;
+use App\Models\User;
 use App\Services\StudentPaymentsService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -49,8 +50,9 @@ class InstallmentAllocationService
         string $paymentDate,
         ?string $notes = null,
         bool $isDownPayment = false,
+        ?User $actor = null,
     ): InstallmentPaymentBatch {
-        $batch = DB::transaction(function () use ($plan, $amount, $paymentDate, $notes, $isDownPayment) {
+        $batch = DB::transaction(function () use ($plan, $amount, $paymentDate, $notes, $isDownPayment, $actor) {
             $lockedPlan = InstallmentPlan::whereKey($plan->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedPlan->status !== 'active') {
@@ -101,22 +103,24 @@ class InstallmentAllocationService
                 $paymentDate,
                 $notes,
                 $isDownPayment,
-                $remainingByType
+                $remainingByType,
+                $actor
             ) {
+                $normalizedDate = Carbon::parse($paymentDate)->toDateString();
+
                 $batch = InstallmentPaymentBatch::create([
                     'installment_plan_id' => $lockedPlan->id,
                     'student_id' => $student->id,
                     'academic_year' => $lockedPlan->academic_year,
                     'total_amount' => round($amountCents / 100, 2),
-                    'payment_date' => Carbon::parse($paymentDate)->toDateString(),
+                    'payment_date' => $normalizedDate,
                     'is_down_payment' => $isDownPayment,
-                    'recipient_id' => auth()->id(),
+                    'recipient_id' => $actor?->id ?? auth()->id(),
                     'notes' => $notes,
                 ]);
 
                 $unallocatedCents = $amountCents;
                 $level = $student->classroom?->level ?? $student->level ?? '';
-                $normalizedDate = Carbon::parse($paymentDate)->toDateString();
 
                 foreach ($remainingByType as $typeValue => $typeRemainingCents) {
                     if ($unallocatedCents <= 0) {

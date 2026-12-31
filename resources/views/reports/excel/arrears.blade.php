@@ -11,7 +11,7 @@
     @endphp
     <thead>
         <tr>
-            <td colspan="4" style="font-weight: bold; background-color: #e0e0e0;">
+            <td colspan="4" data-type="s" style="font-weight: bold; background-color: #e0e0e0;">
                 الفصل: {{ $classroom['classroom']->name ?? "الغير مقيدون"}} |
                 العام الدراسي: {{ $classroom['classroom']->academic_year ?? "N/A" }}
             </td>
@@ -40,16 +40,20 @@
                 <tr>
                     <td>{{ $i++ }}</td>
                     <td data-type="s" style="text-align: center;">{{ $student->reg_number }}</td>
-                    <td>{{ $student->full_name }}</td>
+                    <td data-type="s">{{ $student->full_name }}</td>
                     <td>{{ ($student->total_sum ?? 0) + ($student->exemption_amount ?? 0) }}</td>
                     <td>{{ $student->paid_sum ?? 0 }}</td>
                     <td>{{ $student->exemption_amount ?? 0 }}</td>
-                    <td>{{ $student->remaining_due ?? (($student->total_sum ?? 0) - ($student->paid_sum ?? 0)) }}</td>
+                    @if(! empty($student->is_installment_capped))
+                        <td data-type="s">{{ $student->remaining_due ?? (($student->total_sum ?? 0) - ($student->paid_sum ?? 0)) }} (قسط مستحق)</td>
+                    @else
+                        <td>{{ $student->remaining_due ?? (($student->total_sum ?? 0) - ($student->paid_sum ?? 0)) }}</td>
+                    @endif
                     <td data-type="s" style="text-align: center;">
                         {{ $student->guardian?->phone_number ?? 'غير مسجل' }}
                     </td>
                     @if(request()->boolean("show_notes"))
-                        <td>{{$student->note ?? "لا يوجد"}}</td>
+                        <td data-type="s">{{$student->note ?? "لا يوجد"}}</td>
                     @endif
                 </tr>
             @endforeach

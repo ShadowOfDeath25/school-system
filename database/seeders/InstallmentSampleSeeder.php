@@ -21,13 +21,22 @@ use App\Models\UniformPurchase;
 use App\Models\User;
 use App\Services\Installment\InstallmentAllocationService;
 use App\Services\Installment\InstallmentPlanService;
+use App\Services\Installment\InstallmentScheduleGenerator;
+use App\Services\StudentPaymentsService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class InstallmentSampleSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment(['local', 'development', 'testing'])) {
+            $this->command?->warn('InstallmentSampleSeeder is restricted to local/development/testing environments.');
+
+            return;
+        }
+
         if (Guardian::where('nid', '29001011234567')->exists()) {
             $this->command?->info('InstallmentSampleSeeder already seeded — skipping.');
 
@@ -42,14 +51,35 @@ class InstallmentSampleSeeder extends Seeder
         }
 
         $year = $activeYear->name;
+        $previousUser = Auth::user();
         $actor = User::first();
-        if ($actor) {
-            Auth::login($actor);
+
+        try {
+            if ($actor) {
+                Auth::login($actor);
+            }
+
+            DB::transaction(function () use ($year, $actor) {
+                $this->seedSampleData($year, $actor);
+            });
+        } finally {
+            if ($previousUser) {
+                Auth::login($previousUser);
+            } else {
+                Auth::logout();
+            }
         }
 
+        $this->command?->info("Seeded installment sample data for academic year {$year}.");
+    }
+
+    private function seedSampleData(string $year, ?User $actor): void
+    {
         $planService = app(InstallmentPlanService::class);
         $allocationService = app(InstallmentAllocationService::class);
-        $today = now()->startOfDay();
+        $paymentsService = app(StudentPaymentsService::class);
+        $generator = app(InstallmentScheduleGenerator::class);
+        $today = now(InstallmentScheduleGenerator::BUSINESS_TIMEZONE)->startOfDay();
 
         $building = Building::firstOrCreate(['name' => 'المبنى الرئيسي']);
         $floor = Floor::firstOrCreate(['name' => 'الدور الأول', 'building_id' => $building->id]);
@@ -58,7 +88,7 @@ class InstallmentSampleSeeder extends Seeder
             ['name' => '4/1', 'academic_year' => $year],
             [
                 'level' => 'ابتدائي',
-                'grade' => 4,
+                'grade' => 6,
                 'language' => 'عربي',
                 'class_number' => 1,
                 'max_capacity' => 35,
@@ -70,7 +100,7 @@ class InstallmentSampleSeeder extends Seeder
             ['name' => '6/1', 'academic_year' => $year],
             [
                 'level' => 'ابتدائي',
-                'grade' => 6,
+                'grade' => 8,
                 'language' => 'لغات',
                 'class_number' => 1,
                 'max_capacity' => 35,
@@ -82,7 +112,7 @@ class InstallmentSampleSeeder extends Seeder
             ['name' => '1/1 إعدادي', 'academic_year' => $year],
             [
                 'level' => 'اعدادي',
-                'grade' => 7,
+                'grade' => 9,
                 'language' => 'عربي',
                 'class_number' => 1,
                 'max_capacity' => 35,
@@ -91,7 +121,7 @@ class InstallmentSampleSeeder extends Seeder
         );
 
         $book = Book::firstOrCreate(
-            ['type' => 'كتاب الصف الرابع', 'grade' => 4, 'academic_year' => $year],
+            ['type' => 'كتاب الصف الرابع', 'grade' => 6, 'academic_year' => $year],
             [
                 'level' => 'ابتدائي',
                 'language' => 'عربي',
@@ -138,24 +168,32 @@ class InstallmentSampleSeeder extends Seeder
             'quantity' => 1,
             'paid' => false,
         ]);
+        $youssefRem = round(max(0.0, (float) ($paymentsService->getStudentPayments($youssef, $year)['total']['remaining'] ?? 0)), 2);
+        $youssefDown = min(600.0, round($youssefRem * 0.2, 2));
+        $youssefNet = round($youssefRem - $youssefDown, 2);
+        $youssefRows = $generator->generate($youssefNet, $today->copy()->subDays(35)->toDateString(), InstallmentScheduleType::Monthly, InstallmentGenerationMode::Count, count: 4);
+        $youssefRows[0]['due_date'] = $today->copy()->subDays(35)->toDateString();
+        $youssefRows[0]['notes'] = 'القسط الأول';
+        $youssefRows[1]['due_date'] = $today->copy()->subDays(10)->toDateString();
+        $youssefRows[1]['notes'] = 'القسط الثاني';
+        $youssefRows[2]['due_date'] = $today->copy()->addDays(3)->toDateString();
+        $youssefRows[2]['notes'] = 'القسط الثالث';
+        $youssefRows[3]['due_date'] = $today->copy()->addDays(33)->toDateString();
+        $youssefRows[3]['notes'] = 'القسط الرابع';
+
         ['plan' => $youssefPlan] = $planService->createPlan($youssef, [
             'academic_year' => $year,
             'schedule_type' => InstallmentScheduleType::Monthly->value,
             'generation_mode' => InstallmentGenerationMode::Count->value,
             'first_payment_date' => $today->copy()->subDays(35)->toDateString(),
-            'down_payment_amount' => 600,
+            'down_payment_amount' => $youssefDown,
             'down_payment_date' => $today->copy()->subDays(40)->toDateString(),
             'grace_days' => 3,
             'notes' => 'خطة شهرية بأربعة أقساط بعد دفع المقدم',
-            'installments' => [
-                ['due_date' => $today->copy()->subDays(35)->toDateString(), 'amount' => 1000, 'notes' => 'القسط الأول'],
-                ['due_date' => $today->copy()->subDays(10)->toDateString(), 'amount' => 1000, 'notes' => 'القسط الثاني'],
-                ['due_date' => $today->copy()->addDays(3)->toDateString(), 'amount' => 1000, 'notes' => 'القسط الثالث'],
-                ['due_date' => $today->copy()->addDays(33)->toDateString(), 'amount' => 1000, 'notes' => 'القسط الرابع'],
-            ],
+            'installments' => $youssefRows,
         ], $actor);
-        $allocationService->collectPayment($youssefPlan, 1000, $today->copy()->subDays(34)->toDateString(), 'سداد القسط الأول');
-        $allocationService->collectPayment($youssefPlan, 400, $today->copy()->subDays(8)->toDateString(), 'سداد جزئي للقسط الثاني');
+        $allocationService->collectPayment($youssefPlan, $youssefRows[0]['amount'], $today->copy()->subDays(34)->toDateString(), 'سداد القسط الأول', actor: $actor);
+        $allocationService->collectPayment($youssefPlan, round($youssefRows[1]['amount'] * 0.4, 2), $today->copy()->subDays(8)->toDateString(), 'سداد جزئي للقسط الثاني', actor: $actor);
 
         // Student 1B: Per-semester plan with due_today + mid-year drift (+600)
         $salma = $this->createStudent($guardian1, $class6En, [
@@ -170,19 +208,24 @@ class InstallmentSampleSeeder extends Seeder
             'type' => 'خصم أشقاء',
             'value' => 500,
         ]);
+        $salmaRem = round(max(0.0, (float) ($paymentsService->getStudentPayments($salma, $year)['total']['remaining'] ?? 0)), 2);
+        $salmaDown = min(750.0, round($salmaRem * 0.2, 2));
+        $salmaNet = round($salmaRem - $salmaDown, 2);
+        $salmaRows = $generator->generate($salmaNet, $today->toDateString(), InstallmentScheduleType::PerSemester, InstallmentGenerationMode::Count, count: 2);
+        $salmaRows[0]['notes'] = 'قسط الترم الأول';
+        $salmaRows[1]['due_date'] = $today->copy()->addMonths(4)->toDateString();
+        $salmaRows[1]['notes'] = 'قسط الترم الثاني';
+
         $planService->createPlan($salma, [
             'academic_year' => $year,
             'schedule_type' => InstallmentScheduleType::PerSemester->value,
             'generation_mode' => InstallmentGenerationMode::Count->value,
             'first_payment_date' => $today->toDateString(),
-            'down_payment_amount' => 750,
+            'down_payment_amount' => $salmaDown,
             'down_payment_date' => $today->copy()->subDays(15)->toDateString(),
             'grace_days' => 0,
             'notes' => 'خطة فصلية — قسط مستحق اليوم',
-            'installments' => [
-                ['due_date' => $today->toDateString(), 'amount' => 2500, 'notes' => 'قسط الترم الأول'],
-                ['due_date' => $today->copy()->addMonths(4)->toDateString(), 'amount' => 2500, 'notes' => 'قسط الترم الثاني'],
-            ],
+            'installments' => $salmaRows,
         ], $actor);
         // Add fees after plan creation to trigger +600 drift banner
         UniformPurchase::create([
@@ -234,6 +277,15 @@ class InstallmentSampleSeeder extends Seeder
             'level' => 'ابتدائي',
             'date' => $today->copy()->subDays(30)->toDateString(),
         ]);
+        $mariamRem = round(max(0.0, (float) ($paymentsService->getStudentPayments($mariam, $year)['total']['remaining'] ?? 0)), 2);
+        $mariamRows = $generator->generate($mariamRem, $today->copy()->subDays(14)->toDateString(), InstallmentScheduleType::Weekly, InstallmentGenerationMode::Count, count: 6);
+        $mariamRows[0]['due_date'] = $today->copy()->subDays(14)->toDateString();
+        $mariamRows[1]['due_date'] = $today->copy()->subDays(2)->toDateString();
+        $mariamRows[2]['due_date'] = $today->copy()->addDays(5)->toDateString();
+        $mariamRows[3]['due_date'] = $today->copy()->addDays(12)->toDateString();
+        $mariamRows[4]['due_date'] = $today->copy()->addDays(19)->toDateString();
+        $mariamRows[5]['due_date'] = $today->copy()->addDays(26)->toDateString();
+
         ['plan' => $mariamPlan] = $planService->createPlan($mariam, [
             'academic_year' => $year,
             'schedule_type' => InstallmentScheduleType::Weekly->value,
@@ -242,16 +294,9 @@ class InstallmentSampleSeeder extends Seeder
             'down_payment_amount' => 0,
             'grace_days' => 5,
             'notes' => 'خطة أسبوعية بقيمة ثابتة مع فترة سماح 5 أيام',
-            'installments' => [
-                ['due_date' => $today->copy()->subDays(14)->toDateString(), 'amount' => 500],
-                ['due_date' => $today->copy()->subDays(2)->toDateString(), 'amount' => 500],
-                ['due_date' => $today->copy()->addDays(5)->toDateString(), 'amount' => 500],
-                ['due_date' => $today->copy()->addDays(12)->toDateString(), 'amount' => 500],
-                ['due_date' => $today->copy()->addDays(19)->toDateString(), 'amount' => 500],
-                ['due_date' => $today->copy()->addDays(26)->toDateString(), 'amount' => 500],
-            ],
+            'installments' => $mariamRows,
         ], $actor);
-        $allocationService->collectPayment($mariamPlan, 500, $today->copy()->subDays(14)->toDateString(), 'سداد القسط الأسبوعي الأول');
+        $allocationService->collectPayment($mariamPlan, $mariamRows[0]['amount'], $today->copy()->subDays(14)->toDateString(), 'سداد القسط الأسبوعي الأول', actor: $actor);
 
         // Student 2B: Withdrawn student with overdue paused plan
         $karim = $this->createStudent($guardian2, $class6En, [
@@ -263,6 +308,10 @@ class InstallmentSampleSeeder extends Seeder
             'withdrawn' => true,
             'status' => 'سحب ملف',
         ]);
+        $karimRem = round(max(0.0, (float) ($paymentsService->getStudentPayments($karim, $year)['total']['remaining'] ?? 0)), 2);
+        $karimRows = $generator->generate($karimRem, $today->copy()->subDays(15)->toDateString(), InstallmentScheduleType::Monthly, InstallmentGenerationMode::Count, count: 2);
+        $karimRows[1]['due_date'] = $today->copy()->addDays(30)->toDateString();
+
         $planService->createPlan($karim, [
             'academic_year' => $year,
             'schedule_type' => InstallmentScheduleType::Monthly->value,
@@ -271,10 +320,7 @@ class InstallmentSampleSeeder extends Seeder
             'down_payment_amount' => 0,
             'grace_days' => 0,
             'notes' => 'خطة متوقفة لطالب مسحوب ملفه',
-            'installments' => [
-                ['due_date' => $today->copy()->subDays(15)->toDateString(), 'amount' => 3225],
-                ['due_date' => $today->copy()->addDays(30)->toDateString(), 'amount' => 3225],
-            ],
+            'installments' => $karimRows,
         ], $actor);
 
         // ============================================================
@@ -295,6 +341,10 @@ class InstallmentSampleSeeder extends Seeder
             'birth_date' => '2013-11-11',
             'gender' => 'male',
         ]);
+        $ziadInitialRem = round(max(0.0, (float) ($paymentsService->getStudentPayments($ziad, $year)['total']['remaining'] ?? 0)), 2);
+        $ziadOldRows = $generator->generate($ziadInitialRem, $today->copy()->subDays(20)->toDateString(), InstallmentScheduleType::PerSemester, InstallmentGenerationMode::Count, count: 2);
+        $ziadOldRows[1]['due_date'] = $today->copy()->addMonths(4)->toDateString();
+
         ['plan' => $oldPlan] = $planService->createPlan($ziad, [
             'academic_year' => $year,
             'schedule_type' => InstallmentScheduleType::PerSemester->value,
@@ -303,13 +353,15 @@ class InstallmentSampleSeeder extends Seeder
             'down_payment_amount' => 0,
             'grace_days' => 0,
             'notes' => 'خطة أولى ملغاة بعد دفع جزء من الرسوم',
-            'installments' => [
-                ['due_date' => $today->copy()->subDays(20)->toDateString(), 'amount' => 2625],
-                ['due_date' => $today->copy()->addMonths(4)->toDateString(), 'amount' => 2625],
-            ],
+            'installments' => $ziadOldRows,
         ], $actor);
-        $allocationService->collectPayment($oldPlan, 1000, $today->copy()->subDays(18)->toDateString(), 'دفعة قبل إعادة الاتفاق');
+        $allocationService->collectPayment($oldPlan, min(1000.0, round($ziadInitialRem * 0.25, 2)), $today->copy()->subDays(18)->toDateString(), 'دفعة قبل إعادة الاتفاق', actor: $actor);
         $planService->cancelPlan($oldPlan, $actor);
+
+        $ziadRemaining = round(max(0.0, (float) ($paymentsService->getStudentPayments($ziad, $year)['total']['remaining'] ?? 0)), 2);
+        $ziadNewRows = $generator->generate($ziadRemaining, $today->copy()->addDays(10)->toDateString(), InstallmentScheduleType::Monthly, InstallmentGenerationMode::Count, count: 3);
+        $ziadNewRows[1]['due_date'] = $today->copy()->addDays(40)->toDateString();
+        $ziadNewRows[2]['due_date'] = $today->copy()->addDays(70)->toDateString();
 
         $planService->createPlan($ziad, [
             'academic_year' => $year,
@@ -319,14 +371,8 @@ class InstallmentSampleSeeder extends Seeder
             'down_payment_amount' => 0,
             'grace_days' => 3,
             'notes' => 'خطة بديلة منتظمة (لا توجد متأخرات)',
-            'installments' => [
-                ['due_date' => $today->copy()->addDays(10)->toDateString(), 'amount' => 1416.66],
-                ['due_date' => $today->copy()->addDays(40)->toDateString(), 'amount' => 1416.66],
-                ['due_date' => $today->copy()->addDays(70)->toDateString(), 'amount' => 1416.68],
-            ],
+            'installments' => $ziadNewRows,
         ], $actor);
-
-        $this->command?->info("Seeded installment sample data for academic year {$year}.");
     }
 
     private function createGuardian(string $name, string $nid, string $phone, string $job, string $edu): Guardian

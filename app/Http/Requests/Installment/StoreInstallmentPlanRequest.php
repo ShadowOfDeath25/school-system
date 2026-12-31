@@ -21,13 +21,13 @@ class StoreInstallmentPlanRequest extends FormRequest
             'schedule_type' => ['required', 'string', Rule::enum(InstallmentScheduleType::class)],
             'generation_mode' => ['required', 'string', Rule::enum(InstallmentGenerationMode::class)],
             'first_payment_date' => ['required', 'date'],
-            'down_payment_amount' => ['nullable', 'numeric', 'min:0'],
+            'down_payment_amount' => ['nullable', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
             'down_payment_date' => ['nullable', 'date'],
             'grace_days' => ['nullable', 'integer', 'min:0', 'max:365'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'installments' => ['required', 'array', 'min:1', 'max:120'],
             'installments.*.due_date' => ['required', 'date'],
-            'installments.*.amount' => ['required', 'numeric', 'gt:0'],
+            'installments.*.amount' => ['required', 'numeric', 'min:0.01', 'max:99999999.99', 'decimal:0,2'],
             'installments.*.notes' => ['nullable', 'string', 'max:255'],
         ];
     }

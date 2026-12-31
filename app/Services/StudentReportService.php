@@ -277,7 +277,7 @@ class StudentReportService
 
                 return [
                     'name' => $classroom->name ?? 'الغير مقيدون',
-                    'language' => $classroom->language,
+                    'language' => $classroom?->language,
                     'max_capacity' => $classroom->max_capacity ?? 0,
                     'students_count' => $classroom->students_count ?? $classroomStudents->count(),
                     'required_sum' => $classroomStudents->sum(fn ($s) => ($s->total_sum ?? 0) + ($s->exemption_amount ?? 0)),
@@ -364,7 +364,7 @@ class StudentReportService
 
                     return [
                         'name' => $classroom->name ?? 'الغير مقيدون',
-                        'language' => $classroom->language,
+                        'language' => $classroom?->language,
                         'max_capacity' => $classroom->max_capacity ?? 0,
                         'students_count' => $classroom->students_count ?? $classroomStudents->count(),
                         'overdue_students_count' => $classroomStudents->count(),
@@ -512,7 +512,7 @@ class StudentReportService
             $typeRemaining = max(0.0, (float) ($student->total_sum ?? 0) - $paidSum);
             $capped = round(min($typeRemaining, $overdueRemaining), 2);
 
-            if ($capped < $min) {
+            if ($capped <= 0.001 || $capped < $min) {
                 return false;
             }
 

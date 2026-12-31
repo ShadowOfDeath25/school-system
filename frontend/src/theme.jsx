@@ -198,6 +198,27 @@ const theme = createTheme({
                 },
             },
         },
+        MuiPaginationItem: {
+            styleOverrides: {
+                root: {
+                    color: '#fefffe',
+                    '&:hover': {
+                        backgroundColor: 'rgba(191, 161, 92, 0.16)',
+                    },
+                    '&.Mui-selected': {
+                        backgroundColor: '#bfa15c',
+                        color: '#1b223c',
+                        fontWeight: 700,
+                        '&:hover': {
+                            backgroundColor: '#a88a3e',
+                        },
+                    },
+                },
+                ellipsis: {
+                    color: 'rgba(254, 255, 254, 0.65)',
+                },
+            },
+        },
     },
 });
 

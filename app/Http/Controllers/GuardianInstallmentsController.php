@@ -6,6 +6,7 @@ use App\Exports\GuardianInstallmentsExport;
 use App\Http\Requests\Installment\GuardianInstallmentsRequest;
 use App\Models\Guardian;
 use App\Services\Installment\GuardianInstallmentsService;
+use App\Services\Installment\InstallmentScheduleGenerator;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Maatwebsite\Excel\Facades\Excel;
@@ -21,7 +22,9 @@ class GuardianInstallmentsController extends Controller
     ): JsonResponse|BinaryFileResponse {
         $validated = $request->validated();
         $guardian = Guardian::findOrFail((int) $validated['guardian_id']);
-        $asOf = ! empty($validated['as_of']) ? Carbon::parse($validated['as_of']) : null;
+        $asOf = ! empty($validated['as_of'])
+            ? Carbon::createFromFormat('Y-m-d', Carbon::parse($validated['as_of'])->toDateString(), InstallmentScheduleGenerator::BUSINESS_TIMEZONE)->startOfDay()
+            : null;
 
         $data = $service->getGuardianInstallments(
             guardian: $guardian,

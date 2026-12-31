@@ -372,3 +372,92 @@ it('cancels a plan while preserving payment history and allowing a fresh plan, a
     expect($newPlan->status)->toBe('active')
         ->and($newPlan->id)->not->toBe($cancelled->id);
 });
+
+it('prevents allocation theft on same-date reorders, partial rows, and backdated rebalance append', function () {
+    $student = planTestStudent();
+    seedTuition(1500);
+    $service = app(InstallmentPlanService::class);
+    $alloc = app(InstallmentAllocationService::class);
+
+    ['plan' => $plan] = $service->createPlan($student, [
+        'academic_year' => '2098/2099',
+        'schedule_type' => 'monthly',
+        'generation_mode' => 'count',
+        'first_payment_date' => '2026-10-01',
+        'down_payment_amount' => 0,
+        'installments' => [
+            ['due_date' => '2026-10-01', 'amount' => 500],
+            ['due_date' => '2026-11-01', 'amount' => 500],
+            ['due_date' => '2026-12-01', 'amount' => 500],
+        ],
+    ], $this->user);
+
+    $alloc->collectPayment($plan, 700, '2026-10-02');
+    $inst = $plan->fresh('installments')->installments;
+
+    // 1. Same-date unpaid row placed BEFORE paid row must still sort AFTER paid row
+    $updated = $service->updateInstallments($plan, [
+        ['due_date' => '2026-11-01', 'amount' => 200],
+        ['id' => $inst[0]->id, 'due_date' => '2026-10-01', 'amount' => 500],
+        ['id' => $inst[1]->id, 'due_date' => '2026-11-01', 'amount' => 500],
+        ['id' => $inst[2]->id, 'due_date' => '2026-12-01', 'amount' => 300],
+    ]);
+    $after = $updated->fresh('installments')->installments;
+    expect($after->firstWhere('id', $inst[0]->id)->paid_amount)->toEqual(500.0)
+        ->and($after->firstWhere('id', $inst[1]->id)->paid_amount)->toEqual(200.0);
+
+    // 2. Unpaid row moved before partial row (2026-11-01) is rejected
+    expect(fn () => $service->updateInstallments($plan, [
+        ['id' => $inst[0]->id, 'due_date' => '2026-10-01', 'amount' => 500],
+        ['id' => $inst[1]->id, 'due_date' => '2026-11-01', 'amount' => 500],
+        ['id' => $inst[2]->id, 'due_date' => '2026-10-15', 'amount' => 500],
+    ]))->toThrow(ValidationException::class);
+
+    // 3. Rebalance append backdated earlier than partial/paid row is rejected
+    DB::table('extra_dues')->insert([
+        'student_id' => $student->id, 'value' => 200, 'academic_year' => '2098/2099',
+        'note' => 'رحلة', 'created_at' => now(), 'updated_at' => now(),
+    ]);
+    expect(fn () => $service->rebalancePlan($plan, 'append', '2026-09-01'))
+        ->toThrow(ValidationException::class);
+});
+
+it('rejects sub-piaster and 0.01 mismatch sums and forwards actor to down-payment batch', function () {
+    $student = planTestStudent();
+    seedTuition(1000);
+    $service = app(InstallmentPlanService::class);
+    $actor = User::factory()->create(['email' => 'actor_'.uniqid().'@example.com']);
+
+    // 0.01 mismatch rejected in createPlan
+    expect(fn () => $service->createPlan($student, [
+        'academic_year' => '2098/2099',
+        'schedule_type' => 'monthly',
+        'generation_mode' => 'count',
+        'first_payment_date' => '2026-10-01',
+        'down_payment_amount' => 0,
+        'installments' => [['due_date' => '2026-10-01', 'amount' => 999.99]],
+    ], $actor))->toThrow(ValidationException::class);
+
+    // Valid plan forwards explicit $actor to down_payment_batch
+    ['plan' => $plan, 'down_payment_batch' => $batch] = $service->createPlan($student, [
+        'academic_year' => '2098/2099',
+        'schedule_type' => 'monthly',
+        'generation_mode' => 'count',
+        'first_payment_date' => '2026-10-01',
+        'down_payment_amount' => 200,
+        'installments' => [['due_date' => '2026-10-01', 'amount' => 800]],
+    ], $actor);
+
+    expect($batch->recipient_id)->toBe($actor->id);
+
+    // regenerateRemaining rejects sub-piaster 0.004 row
+    expect(fn () => $service->regenerateRemaining($plan, [
+        'schedule_type' => 'monthly',
+        'generation_mode' => 'count',
+        'first_payment_date' => '2026-11-01',
+        'installments' => [
+            ['due_date' => '2026-11-01', 'amount' => 0.004],
+            ['due_date' => '2026-12-01', 'amount' => 800],
+        ],
+    ]))->toThrow(ValidationException::class);
+});

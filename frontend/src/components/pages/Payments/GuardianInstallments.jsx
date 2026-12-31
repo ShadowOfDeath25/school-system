@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Chip, Tab, Tabs } from '@mui/material';
 import Page from '@ui/Page/Page.jsx';
@@ -50,6 +50,7 @@ export default function GuardianInstallments() {
     const [result, setResult] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
     const [collectTarget, setCollectTarget] = useState(null);
+    const requestIdRef = useRef(0);
 
     useEffect(() => {
         if (!academicYear && academicYearsList.length > 0) {
@@ -78,15 +79,20 @@ export default function GuardianInstallments() {
             return;
         }
 
+        const reqId = ++requestIdRef.current;
         setIsLoading(true);
         try {
             const res = await axiosClient.get('/reports/payments/guardian-installments', { params });
+            if (reqId !== requestIdRef.current) return;
             setSelectedGuardianId(guardianId);
             setResult(res.data);
         } catch (error) {
+            if (reqId !== requestIdRef.current) return;
             showSnackbar(error?.response?.data?.message || 'حدث خطأ أثناء تحميل الأقساط', 'error');
         } finally {
-            setIsLoading(false);
+            if (reqId === requestIdRef.current) {
+                setIsLoading(false);
+            }
         }
     };
 
@@ -131,6 +137,7 @@ export default function GuardianInstallments() {
 
     const handleYearChange = (nextYear) => {
         setAcademicYear(nextYear);
+        setResult(null);
         if (selectedGuardianId) {
             fetchInstallments(selectedGuardianId, nextYear, statusFilter);
         }
@@ -168,7 +175,7 @@ export default function GuardianInstallments() {
                                 type="button"
                                 variant="outlined"
                                 disabled={!result || isLoading}
-                                onClick={() => fetchInstallments(result.parent.id, academicYear, statusFilter, 'pdf')}
+                                onClick={() => fetchInstallments(result.parent.id, result?.academic_year || academicYear, statusFilter, 'pdf')}
                             >
                                 طباعة PDF
                             </Button>
@@ -178,7 +185,7 @@ export default function GuardianInstallments() {
                                 disabled={!result || isLoading}
                                 onClick={() => exportAsExcel('reports/payments/guardian-installments', () => ({
                                     guardian_id: result.parent.id,
-                                    academic_year: academicYear,
+                                    academic_year: result?.academic_year || academicYear,
                                     status: statusFilter,
                                 }))}
                             >
@@ -325,7 +332,9 @@ export default function GuardianInstallments() {
                                                                 <Chip
                                                                     size="small"
                                                                     color={statusMeta.tone === 'default' ? undefined : statusMeta.tone}
-                                                                    label={statusMeta.label}
+                                                                    label={row.is_partially_paid && !['paid', 'partial'].includes(row.status)
+                                                                        ? `${statusMeta.label} (جزئي)`
+                                                                        : statusMeta.label}
                                                                 />
                                                             </td>
                                                             <td>
@@ -424,7 +433,9 @@ export default function GuardianInstallments() {
                                                                             <Chip
                                                                                 size="small"
                                                                                 color={statusMeta.tone === 'default' ? undefined : statusMeta.tone}
-                                                                                label={statusMeta.label}
+                                                                                label={inst.is_partially_paid && !['paid', 'partial'].includes(inst.status)
+                                                                                    ? `${statusMeta.label} (جزئي)`
+                                                                                    : statusMeta.label}
                                                                             />
                                                                         </td>
                                                                         <td>
@@ -459,11 +470,12 @@ export default function GuardianInstallments() {
                 onClose={() => setCollectTarget(null)}
                 planId={collectTarget?.installment_plan_id}
                 studentId={collectTarget?.student_id}
-                academicYear={academicYear}
+                academicYear={result?.academic_year || academicYear}
                 defaultAmount={collectTarget?.remaining ?? ''}
+                maxAmount={collectTarget?.remaining}
                 onSuccess={() => {
                     if (selectedGuardianId) {
-                        fetchInstallments(selectedGuardianId, academicYear, statusFilter);
+                        fetchInstallments(selectedGuardianId, result?.academic_year || academicYear, statusFilter);
                     }
                 }}
             />

@@ -196,3 +196,28 @@ it('exports collections tracker as PDF and Excel', function () {
     $excelRes->assertOk();
     expect($excelRes->headers->get('content-type'))->toContain('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 });
+
+it('stores formula-like student names as plain strings in Excel exports', function () {
+    actingAsCollectionsReporter();
+
+    $student = Student::factory()->create([
+        'name_in_arabic' => '=1+1',
+        'classroom_id' => $this->classroom->id,
+        'language' => 'عربي', 'level' => 'ابتدائي', 'grade' => 6,
+        'withdrawn' => false, 'transferred_out' => false,
+    ]);
+    makeTrackedInstallment($student, '2026-09-01', 450);
+
+    $excelRes = $this->get('/api/reports/payments/installments/collections?academic_year=2098/2099&bucket=overdue&as_of=2026-10-07&classroom='.$this->classroom->id.'&export=excel');
+    $excelRes->assertOk();
+
+    $tmpPath = tempnam(sys_get_temp_dir(), 'col_xlsx_');
+    file_put_contents($tmpPath, $excelRes->getFile()->getContent());
+    try {
+        $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($tmpPath);
+        $cell = $spreadsheet->getActiveSheet()->getCell('C3');
+        expect($cell->getDataType())->toBe(\PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+    } finally {
+        @unlink($tmpPath);
+    }
+});

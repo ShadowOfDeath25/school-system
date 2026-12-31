@@ -198,3 +198,75 @@ it('rejects overpayment and invalid schedule payloads with 422', function () {
     ])->assertUnprocessable()
         ->assertJsonPath('errors.value.0', 'المبلغ المدفوع يتجاوز إجمالي المتبقي على الطالب');
 });
+
+it('handles cancelled plan PDF, grace_days null preservation, notes clearing, and validation bounds', function () {
+    actingAsPaymentsManager();
+
+    // Create plan 1, cancel it, then create active plan 2
+    $plan1Id = $this->postJson("/api/students/{$this->student->id}/installment-plan", [
+        'academic_year' => '2098/2099',
+        'schedule_type' => 'monthly',
+        'generation_mode' => 'count',
+        'first_payment_date' => '2026-10-01',
+        'down_payment_amount' => 0,
+        'grace_days' => 5,
+        'notes' => 'ملاحظة أولى',
+        'installments' => [['due_date' => '2026-10-01', 'amount' => 1200]],
+    ])->assertCreated()->json('plan.id');
+
+    $this->postJson("/api/installment-plans/{$plan1Id}/cancel")->assertOk();
+
+    $plan2Res = $this->postJson("/api/students/{$this->student->id}/installment-plan", [
+        'academic_year' => '2098/2099',
+        'schedule_type' => 'per_semester',
+        'generation_mode' => 'count',
+        'first_payment_date' => '2026-11-01',
+        'down_payment_amount' => 0,
+        'grace_days' => 7,
+        'notes' => 'ملاحظة قابلة للمسح',
+        'installments' => [
+            ['due_date' => '2026-11-01', 'amount' => 600],
+            ['due_date' => '2027-03-01', 'amount' => 600],
+        ],
+    ])->assertCreated();
+    $plan2Id = $plan2Res->json('plan.id');
+    $show = $this->getJson("/api/students/{$this->student->id}/installment-plan?academic_year=2098/2099")->assertOk();
+    $inst = $show->json('active_plan.installments');
+    expect($show->json('active_plan.updated_marker'))->not->toBeEmpty();
+
+    // grace_days: null keeps 7, notes: null clears notes
+    $updated = $this->putJson("/api/installment-plans/{$plan2Id}/installments", [
+        'grace_days' => null,
+        'notes' => null,
+        'installments' => [
+            ['id' => $inst[0]['id'], 'due_date' => '2026-11-01', 'amount' => 600],
+            ['id' => $inst[1]['id'], 'due_date' => '2027-03-01', 'amount' => 600],
+        ],
+    ])->assertOk()
+        ->assertJsonPath('grace_days', 7)
+        ->assertJsonPath('notes', null);
+    expect($updated->json('updated_marker'))->not->toBe($show->json('active_plan.updated_marker'));
+
+    // Reject amount > decimal(10,2) max
+    $this->putJson("/api/installment-plans/{$plan2Id}/installments", [
+        'installments' => [
+            ['id' => $inst[0]['id'], 'due_date' => '2026-11-01', 'amount' => 100000000],
+        ],
+    ])->assertUnprocessable()->assertJsonValidationErrors('installments.0.amount');
+
+    // Preview rejects second_semester_date <= first_payment_date and missing fixed_amount
+    $this->postJson("/api/students/{$this->student->id}/installment-plan/preview", [
+        'academic_year' => '2098/2099',
+        'schedule_type' => 'per_semester',
+        'generation_mode' => 'fixed_amount',
+        'first_payment_date' => '2026-10-01',
+        'second_semester_date' => '2026-09-01',
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors(['second_semester_date', 'fixed_amount']);
+
+    // PDF for cancelled plan 1 renders without error (and uses plan 1)
+    $pdfRes = $this->getJson("/api/installment-plans/{$plan1Id}/pdf")
+        ->assertOk()
+        ->assertJsonStructure(['uuid', 'preview_url']);
+    expect(file_exists(storage_path('app/reports/'.$pdfRes->json('uuid').'.pdf')))->toBeTrue();
+});

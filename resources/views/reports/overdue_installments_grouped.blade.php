@@ -30,7 +30,7 @@
                 </tr>
             @endforeach
             <tr style="background-color: #cbcbcb; font-weight: bold;">
-                <td style="text-align: center;">الصف {{ \App\Enums\Grade::from((int) $gradeData['grade'])->label() }}</td>
+                <td style="text-align: center;">الصف {{ \App\Enums\Grade::tryFrom((int) $gradeData['grade'])?->label() ?? 'غير محدد' }}</td>
                 <td style="text-align: center;">{{ $gradeData['totals']['classrooms_count'] }}</td>
                 <td style="text-align: center;">{{ number_format($gradeData['totals']['students_count']) }}</td>
                 <td style="text-align: center;">{{ number_format($gradeData['totals']['overdue_students_count']) }}</td>

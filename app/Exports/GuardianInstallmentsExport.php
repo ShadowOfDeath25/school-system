@@ -9,6 +9,7 @@ use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
 class GuardianInstallmentsExport implements FromView, ShouldAutoSize, WithEvents
 {
@@ -42,6 +43,8 @@ class GuardianInstallmentsExport implements FromView, ShouldAutoSize, WithEvents
                             ],
                         ],
                     ]);
+
+                $sheet->getStyle('B:C')->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_TEXT);
             },
         ];
     }

@@ -19,7 +19,7 @@ class UpdateInstallmentsRequest extends FormRequest
             'installments' => ['required', 'array', 'min:1', 'max:120'],
             'installments.*.id' => ['nullable', 'integer', 'distinct'],
             'installments.*.due_date' => ['required', 'date'],
-            'installments.*.amount' => ['required', 'numeric', 'gt:0'],
+            'installments.*.amount' => ['required', 'numeric', 'min:0.01', 'max:99999999.99', 'decimal:0,2'],
             'installments.*.notes' => ['nullable', 'string', 'max:255'],
         ];
     }

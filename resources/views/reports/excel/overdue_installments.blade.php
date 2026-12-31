@@ -11,10 +11,10 @@
     @endphp
     <thead>
         <tr>
-            <td colspan="4" style="font-weight: bold; background-color: #e0e0e0;">
+            <td colspan="4" data-type="s" style="font-weight: bold; background-color: #e0e0e0;">
                 الفصل: {{ $classroom['classroom']->name ?? 'الغير مقيدون' }} | العام الدراسي: {{ $classroom['classroom']->academic_year ?? 'N/A' }}
             </td>
-            <td colspan="{{ request()->boolean('show_notes') ? 6 : 5 }}" style="font-weight: bold; background-color: #e0e0e0;">
+            <td colspan="{{ request()->boolean('show_notes') ? 6 : 5 }}" data-type="s" style="font-weight: bold; background-color: #e0e0e0;">
                 {{ $title }}
             </td>
         </tr>
@@ -39,7 +39,12 @@
                 <tr>
                     <td>{{ $i++ }}</td>
                     <td data-type="s" style="text-align: center;">{{ $student->reg_number }}</td>
-                    <td>{{ $student->full_name }}</td>
+                    <td data-type="s">
+                        {{ $student->full_name }}
+                        @if($student->withdrawn || $student->transferred_out)
+                            ({{ $student->withdrawn ? 'مسحوب ملفه' : 'محول' }})
+                        @endif
+                    </td>
                     <td>{{ $student->plan_total }}</td>
                     <td>{{ $student->plan_paid }}</td>
                     <td>{{ $student->overdue_count }}</td>
@@ -47,7 +52,7 @@
                     <td>{{ $student->overdue_amount }}</td>
                     <td data-type="s" style="text-align: center;">{{ $student->parentPhonesDisplay('غير مسجل') }}</td>
                     @if(request()->boolean('show_notes'))
-                        <td>{{ $student->note ?? 'لا يوجد' }}</td>
+                        <td data-type="s">{{ $student->note ?? 'لا يوجد' }}</td>
                     @endif
                 </tr>
             @endforeach

@@ -87,6 +87,9 @@ export default function PaymentsTable({ student, type, types, academicYear, btnT
                             queryKey: ["payments", student.id],
                         })
                         queryClient.invalidateQueries({
+                            queryKey: [`students/${student.id}/payments`],
+                        })
+                        queryClient.invalidateQueries({
                             queryKey: ["installment-plan", student.id, academicYear],
                         })
                         queryClient.invalidateQueries({
@@ -129,6 +132,9 @@ export default function PaymentsTable({ student, type, types, academicYear, btnT
                         showSnackbar("تم تحديث العنصر بنجاح")
                         queryClient.invalidateQueries({
                             queryKey: ["payments", student.id],
+                        })
+                        queryClient.invalidateQueries({
+                            queryKey: [`students/${student.id}/payments`],
                         })
                         queryClient.invalidateQueries({
                             queryKey: ["installment-plan", student.id, academicYear],

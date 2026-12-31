@@ -357,3 +357,34 @@ it('syncs batch total_amount and plan down_payment_amount when batch-linked paym
     $regPayments[1]->delete(); // deletes last slice, removing empty batch
     expect(InstallmentPaymentBatch::find($regularBatch->id))->toBeNull();
 });
+
+it('blocks moving batch-linked payments via API, detaches on direct move, and keeps batch alive when sum is zero', function () {
+    $studentA = allocStudent();
+    $studentB = allocStudent();
+    seedStudentAllFees($studentA);
+    $planA = allocPlan($studentA, [1500]);
+
+    $service = app(InstallmentAllocationService::class);
+    $batch = $service->collectPayment($planA, 300, '2026-10-05'); // Admin 200 + Tuition 100
+    $rows = Payment::where('installment_payment_batch_id', $batch->id)->orderBy('id')->get();
+
+    // Grant update payments permission for HTTP PUT
+    \Spatie\Permission\Models\Permission::firstOrCreate(['name' => 'update payments', 'guard_name' => 'web']);
+    app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+    $this->user->givePermissionTo('update payments');
+
+    $this->putJson("/api/payments/{$rows[0]->id}", [
+        'student_id' => $studentB->id,
+    ])->assertUnprocessable()->assertJsonValidationErrors('student_id');
+
+    // Editing values to sum to 0 keeps the batch alive while rows exist
+    $rows[0]->update(['value' => 0]);
+    $rows[1]->update(['value' => 0]);
+    expect(InstallmentPaymentBatch::find($batch->id))->not->toBeNull()
+        ->and((float) $batch->fresh()->total_amount)->toBe(0.0);
+
+    // Direct model move detaches installment_payment_batch_id and removes old batch when empty
+    $rows[0]->update(['student_id' => $studentB->id]);
+    expect($rows[0]->fresh()->installment_payment_batch_id)->toBeNull()
+        ->and(InstallmentPaymentBatch::find($batch->id))->not->toBeNull();
+});

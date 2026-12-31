@@ -74,6 +74,14 @@
                 <td colspan="9" style="text-align: center;">لا توجد أقساط مطابقة</td>
             </tr>
         @endforelse
+        @if(($status_filter ?? 'all') !== 'all')
+            <tr style="background-color: #eef2f7; font-weight: bold;">
+                <td colspan="5">إجمالي المعروض</td>
+                <td>{{ number_format((float) collect($installments)->sum('amount'), 2) }}</td>
+                <td>{{ number_format((float) collect($installments)->sum('paid_amount'), 2) }}</td>
+                <td colspan="2">{{ number_format((float) collect($installments)->sum('remaining'), 2) }} ج.م</td>
+            </tr>
+        @endif
         <tr style="background-color: #f8f9fa; font-weight: bold;">
             <td colspan="5">الإجمالي العام لجميع الخطط</td>
             <td>{{ number_format((float) $summary['total_scheduled'], 2) }}</td>
