@@ -48,7 +48,7 @@ class InstallmentCollectionsRequest extends FormRequest
             'level' => 'المرحلة',
             'grade' => 'الصف',
             'classroom' => 'الفصل',
-            'include_inactive' => 'تضمين المنسحبين والمحولين',
+            'include_inactive' => 'تضمين المسحوب ملفاتهم والمحولين',
             'as_of' => 'حتى تاريخ',
         ];
     }

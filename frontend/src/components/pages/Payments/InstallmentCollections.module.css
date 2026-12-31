@@ -73,10 +73,16 @@
     min-width: 0;
 }
 
+.checkboxCell {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+}
+
 .toolbar {
     margin-top: 14px;
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;

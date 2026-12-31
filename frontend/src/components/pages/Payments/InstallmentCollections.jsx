@@ -206,19 +206,22 @@ export default function InstallmentCollections() {
                             handleChange={(e) => resetPageAnd(setSearch)(e.target.value)}
                             placeholder="الاسم / رقم القيد / الرقم القومي"
                         />
+                        <div className={styles.checkboxCell}>
+                            <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        checked={includeInactive}
+                                        onChange={(e) => resetPageAnd(setIncludeInactive)(e.target.checked)}
+                                        sx={{ color: 'var(--primary-text-color)', paddingInlineStart: 0 }}
+                                    />
+                                }
+                                label="تضمين المسحوب ملفاتهم والمحولين"
+                                sx={{ margin: 0, color: 'var(--primary-text-color)' }}
+                            />
+                        </div>
                     </div>
 
                     <div className={styles.toolbar}>
-                        <FormControlLabel
-                            control={
-                                <Checkbox
-                                    checked={includeInactive}
-                                    onChange={(e) => resetPageAnd(setIncludeInactive)(e.target.checked)}
-                                    sx={{ color: 'var(--primary-text-color)' }}
-                                />
-                            }
-                            label="تضمين المنسحبين والمحولين"
-                        />
                         <div className={styles.toolbarActions}>
                             <Button variant="contained" onClick={handleExportPdf} disabled={!academicYear}>
                                 طباعة PDF

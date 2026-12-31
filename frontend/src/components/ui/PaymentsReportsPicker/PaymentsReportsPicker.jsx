@@ -176,9 +176,9 @@ export default function PaymentsReportsPicker() {
                     </Activity>
                     <Activity mode={reportType === "الأقساط المتأخرة" ? "visible" : "hidden"}>
                         <FormControlLabel
-                            control={<Checkbox checked={includeInactive} sx={{color: "var(--primary-text-color)"}}/>}
-                            label={"تضمين المنسحبين والمحولين"}
-                            sx={{color: "var(--primary-text-color)"}}
+                            control={<Checkbox checked={includeInactive} sx={{color: "var(--primary-text-color)", paddingInlineStart: 0}}/>}
+                            label={"تضمين المسحوب ملفاتهم والمحولين"}
+                            sx={{color: "var(--primary-text-color)", margin: 0}}
                             onChange={() => setIncludeInactive(!includeInactive)}
                         />
                     </Activity>

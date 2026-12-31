@@ -58,7 +58,7 @@ trait HasReportFilters
             'type' => 'نوع الدفع',
             'show_notes' => 'عرض الملاحظات',
             'grouped' => 'التجميع',
-            'include_inactive' => 'تضمين المنسحبين والمحولين',
+            'include_inactive' => 'تضمين المسحوب ملفاتهم والمحولين',
         ];
     }
 
