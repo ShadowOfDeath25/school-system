@@ -1,0 +1,170 @@
+.wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+}
+
+.card {
+    background-color: var(--primary-color);
+    color: var(--primary-text-color);
+    border-radius: var(--card-radius);
+    border: 1px solid var(--border-card);
+    box-shadow: var(--container-box-shadow);
+    padding: 20px 24px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ternary-text-color);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.sectionHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.statsRow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.statBox {
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border-card);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.9rem;
+}
+
+.statBox strong {
+    font-size: 1.05rem;
+    color: var(--ternary-text-color);
+}
+
+.formGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.metaGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.actionsBar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 14px;
+}
+
+.previewSection {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.tableWrapper {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.table th,
+.table td {
+    border: 1px solid var(--border-card);
+    padding: 8px 10px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.table thead th {
+    color: var(--ternary-text-color);
+    font-weight: 700;
+}
+
+.inlineInput {
+    background-color: transparent;
+    color: inherit;
+    border: 1px solid var(--border-card);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 13px;
+    max-width: 150px;
+}
+
+.sumBar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 24px;
+    margin: 12px 0;
+    font-size: 0.95rem;
+}
+
+.driftBanner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+}
+
+.driftActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.empty {
+    color: var(--ternary-text-color);
+    padding: 12px 0;
+    text-align: center;
+}
+
+.accordion {
+    background-color: var(--primary-color) !important;
+    color: var(--primary-text-color) !important;
+    border: 1px solid var(--border-card);
+}
+
+.dialogContent {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 12px !important;
+}
