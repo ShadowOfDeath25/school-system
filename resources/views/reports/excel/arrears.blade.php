@@ -5,7 +5,7 @@
         $totalRemaining = 0;
         foreach($classroom['students'] as $c) {
             foreach($c as $s) {
-                $totalRemaining += ($s->total_sum ?? 0) - ($s->paid_sum ?? 0);
+                $totalRemaining += $s->remaining_due ?? (($s->total_sum ?? 0) - ($s->paid_sum ?? 0));
             }
         }
     @endphp
@@ -44,7 +44,7 @@
                     <td>{{ ($student->total_sum ?? 0) + ($student->exemption_amount ?? 0) }}</td>
                     <td>{{ $student->paid_sum ?? 0 }}</td>
                     <td>{{ $student->exemption_amount ?? 0 }}</td>
-                    <td>{{ ($student->total_sum ?? 0) - ($student->paid_sum ?? 0) }}</td>
+                    <td>{{ $student->remaining_due ?? (($student->total_sum ?? 0) - ($student->paid_sum ?? 0)) }}</td>
                     <td data-type="s" style="text-align: center;">
                         {{ $student->guardian?->phone_number ?? 'غير مسجل' }}
                     </td>

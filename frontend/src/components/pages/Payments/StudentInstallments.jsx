@@ -74,6 +74,7 @@ export default function StudentInstallments() {
     const [collectOpen, setCollectOpen] = useState(false);
     const [cancelOpen, setCancelOpen] = useState(false);
     const [regenOpen, setRegenOpen] = useState(false);
+    const [loadedPlanKey, setLoadedPlanKey] = useState(null);
     const [regenForm, setRegenForm] = useState({
         schedule_type: 'monthly',
         generation_mode: 'count',
@@ -99,24 +100,37 @@ export default function StudentInstallments() {
     const cancelledPlans = data?.cancelled_plans ?? [];
 
     useEffect(() => {
-        if (activePlan) {
-            setEditRows(activePlan.installments.map((row) => ({ ...row })));
-            setEditGraceDays(String(activePlan.grace_days ?? 0));
-            setEditNotes(activePlan.notes ?? '');
-            setRegenForm({
-                schedule_type: activePlan.schedule_type,
-                generation_mode: activePlan.generation_mode,
-                first_payment_date: todayIso(),
-                second_semester_date: '',
-                count: '3',
-                fixed_amount: '',
-                grace_days: String(activePlan.grace_days ?? 0),
-                notes: activePlan.notes ?? '',
-            });
+        setPreviewRows([]);
+        setLoadedPlanKey(null);
+    }, [student?.id, academicYear]);
+
+    useEffect(() => {
+        if (!activePlan) {
+            setLoadedPlanKey(null);
+            return;
         }
-    }, [activePlan]);
+        const planKey = `${activePlan.id}:${activePlan.updated_marker ?? activePlan.total_scheduled_amount}:${activePlan.installments.length}`;
+        if (loadedPlanKey === planKey) {
+            return;
+        }
+        setLoadedPlanKey(planKey);
+        setEditRows(activePlan.installments.map((row) => ({ ...row })));
+        setEditGraceDays(String(activePlan.grace_days ?? 0));
+        setEditNotes(activePlan.notes ?? '');
+        setRegenForm({
+            schedule_type: activePlan.schedule_type,
+            generation_mode: activePlan.generation_mode,
+            first_payment_date: todayIso(),
+            second_semester_date: '',
+            count: '3',
+            fixed_amount: '',
+            grace_days: String(activePlan.grace_days ?? 0),
+            notes: activePlan.notes ?? '',
+        });
+    }, [activePlan, loadedPlanKey]);
 
     const invalidateAll = () => {
+        setLoadedPlanKey(null);
         queryClient.invalidateQueries({ queryKey: ['payments', student.id] });
         queryClient.invalidateQueries({ queryKey: ['payments', student.id, academicYear] });
         queryClient.invalidateQueries({ queryKey: ['installment-plan', student.id, academicYear] });

@@ -58,6 +58,7 @@ export default function TuitionReports({formData, setFormData, academicYears, re
             />
             <SelectField
                 {...ClassroomHelper.FIELDS.CLASSROOM}
+                multiple={false}
                 value={formData.classroom_id}
                 name={"classroom_id"}
                 disabled={!(formData.level && formData.grade && formData.language && formData.academic_year)}

@@ -130,7 +130,7 @@ class InstallmentPlanController extends Controller
 
     public function showBatch(InstallmentPaymentBatch $batch): InstallmentPaymentBatchResource
     {
-        $batch->load(['payments', 'recipient']);
+        $batch->load(['payments', 'recipient', 'student.classroom', 'student.parents', 'student.guardian']);
 
         return new InstallmentPaymentBatchResource($batch);
     }

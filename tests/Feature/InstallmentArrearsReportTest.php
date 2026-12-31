@@ -168,9 +168,21 @@ it('suppresses compliant active-plan students and caps overdue active-plan stude
 
     expect($students->has($this->compliant->id))->toBeFalse()
         ->and($students->has($this->overdue->id))->toBeTrue()
-        ->and((float) $students->get($this->overdue->id)->total_sum - (float) ($students->get($this->overdue->id)->paid_sum ?? 0))->toBe(300.0)
+        ->and((float) $students->get($this->overdue->id)->total_sum)->toBe(1000.0)
+        ->and((float) $students->get($this->overdue->id)->remaining_due)->toBe(300.0)
+        ->and($students->get($this->overdue->id)->is_installment_capped)->toBeTrue()
         ->and($students->has($this->noPlan->id))->toBeTrue()
         ->and((float) $students->get($this->noPlan->id)->total_sum - (float) ($students->get($this->noPlan->id)->paid_sum ?? 0))->toBe(1000.0);
+
+    $grouped = $service->getArrearsGroupedByGrade(
+        academicYear: '2098/2099',
+        classroom: $this->classroom->id,
+        min: 0,
+        type: PaymentType::TUITION->value,
+    );
+    // Active-plan overdue (1000/300) + noPlan (1000/1000) + withdrawnOverdue (1000/500) => required 3000, remaining 1800
+    expect((float) $grouped->first()['totals']['required_sum'])->toBe(3000.0)
+        ->and((float) $grouped->first()['totals']['remaining_sum'])->toBe(1800.0);
 });
 
 it('returns only overdue active-plan students in overdue installments mode and respects include_inactive', function () {

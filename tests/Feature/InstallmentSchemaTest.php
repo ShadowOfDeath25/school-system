@@ -139,7 +139,7 @@ it('links payments to batches and cascades allocation deletion when a payment is
         'is_down_payment' => false,
     ]);
 
-    $payment = Payment::create([
+    $payment = Payment::withoutEvents(fn () => Payment::create([
         'academic_year' => '2098/2099',
         'type' => PaymentType::TUITION->value,
         'value' => 500,
@@ -147,7 +147,7 @@ it('links payments to batches and cascades allocation deletion when a payment is
         'level' => 'ابتدائي',
         'date' => '2026-10-02',
         'installment_payment_batch_id' => $batch->id,
-    ]);
+    ]));
 
     $allocation = InstallmentAllocation::create([
         'installment_plan_id' => $plan->id,

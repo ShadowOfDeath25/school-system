@@ -131,7 +131,7 @@ it('executes the full installment plan lifecycle via HTTP endpoints', function (
         'notes' => 'سداد قسط',
     ])->assertCreated()
         ->assertJsonPath('total_amount', 500)
-        ->assertJsonStructure(['id', 'installment_plan_id', 'total_amount', 'payment_date', 'recipient', 'allocations']);
+        ->assertJsonStructure(['id', 'installment_plan_id', 'total_amount', 'payment_date', 'recipient', 'student' => ['id', 'full_name', 'nid', 'classroom'], 'allocations']);
 
     $batchId = $collectRes->json('id');
 

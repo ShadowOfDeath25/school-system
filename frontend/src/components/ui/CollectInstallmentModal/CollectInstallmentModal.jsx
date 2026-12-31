@@ -56,17 +56,13 @@ export default function CollectInstallmentModal({
             const batch = response.data;
 
             let summaryData = null;
-            let resolvedStudent = student;
+            let resolvedStudent = student ?? batch?.student ?? null;
             try {
                 if (effectiveStudentId && academicYear) {
                     const payRes = await axiosClient.get(`/students/${effectiveStudentId}/payments`, {
                         params: { academic_year: academicYear },
                     });
                     summaryData = payRes.data;
-                }
-                if (!resolvedStudent && effectiveStudentId) {
-                    const stuRes = await axiosClient.get(`/students/${effectiveStudentId}`);
-                    resolvedStudent = stuRes.data?.data ?? stuRes.data;
                 }
             } catch {
                 // Non-blocking: receipt still prints batch breakdown

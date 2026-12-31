@@ -42,8 +42,9 @@ export default function PaymentsReportsPicker() {
         if (language !== "الكل") {
             result.language = language;
         }
-        if (classroom_id) {
-            result.classroom = classroom_id;
+        const normalizedClassroom = Array.isArray(classroom_id) ? classroom_id[0] : classroom_id;
+        if (normalizedClassroom !== undefined && normalizedClassroom !== null && normalizedClassroom !== "") {
+            result.classroom = normalizedClassroom;
         }
         if (!rest.reportSubType) {
             showSnackbar("يرجي اختيار تقرير", "error")

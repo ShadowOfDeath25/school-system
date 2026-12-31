@@ -44,6 +44,9 @@ class StoreInstallmentPlanRequest extends FormRequest
             'grace_days' => 'فترة السماح',
             'notes' => 'ملاحظات',
             'installments' => 'الأقساط',
+            'installments.*.due_date' => 'تاريخ استحقاق القسط',
+            'installments.*.amount' => 'قيمة القسط',
+            'installments.*.notes' => 'ملاحظات القسط',
         ];
     }
 }

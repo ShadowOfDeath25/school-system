@@ -40,7 +40,12 @@ class RegenerateInstallmentPlanRequest extends FormRequest
             'first_payment_date' => 'تاريخ أول قسط',
             'count' => 'عدد الأقساط',
             'fixed_amount' => 'قيمة القسط الثابتة',
+            'second_semester_date' => 'تاريخ قسط الترم الثاني',
             'grace_days' => 'فترة السماح',
+            'installments' => 'الأقساط',
+            'installments.*.due_date' => 'تاريخ استحقاق القسط',
+            'installments.*.amount' => 'قيمة القسط',
+            'installments.*.notes' => 'ملاحظات القسط',
         ];
     }
 }

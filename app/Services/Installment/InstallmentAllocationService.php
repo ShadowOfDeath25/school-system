@@ -147,7 +147,7 @@ class InstallmentAllocationService
             return $batch;
         });
 
-        return $batch->load(['payments', 'recipient']);
+        return $batch->load(['payments', 'recipient', 'student.classroom', 'student.parents', 'student.guardian']);
     }
 
     public function reconcileForStudentYear(int $studentId, string $academicYear): void
@@ -168,6 +168,7 @@ class InstallmentAllocationService
     public function reconcilePlan(InstallmentPlan $plan): void
     {
         DB::transaction(function () use ($plan) {
+            $plan = InstallmentPlan::whereKey($plan->id)->lockForUpdate()->firstOrFail();
             InstallmentAllocation::where('installment_plan_id', $plan->id)->delete();
 
             $installments = $plan->installments()

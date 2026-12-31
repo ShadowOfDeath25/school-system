@@ -283,7 +283,7 @@ class StudentReportService
                     'required_sum' => $classroomStudents->sum(fn ($s) => ($s->total_sum ?? 0) + ($s->exemption_amount ?? 0)),
                     'paid_sum' => $classroomStudents->sum('paid_sum'),
                     'exemption_sum' => $classroomStudents->sum('exemption_amount'),
-                    'remaining_sum' => $classroomStudents->sum(fn ($s) => ($s->total_sum ?? 0) - ($s->paid_sum ?? 0)),
+                    'remaining_sum' => $classroomStudents->sum(fn ($s) => $s->remaining_due ?? (($s->total_sum ?? 0) - ($s->paid_sum ?? 0))),
                 ];
             })->values();
 
@@ -516,7 +516,8 @@ class StudentReportService
                 return false;
             }
 
-            $student->total_sum = $paidSum + $capped;
+            $student->remaining_due = $capped;
+            $student->is_installment_capped = $capped < $typeRemaining;
 
             return true;
         })->values();

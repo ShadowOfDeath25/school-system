@@ -17,7 +17,7 @@ class UpdateInstallmentsRequest extends FormRequest
             'grace_days' => ['nullable', 'integer', 'min:0', 'max:365'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'installments' => ['required', 'array', 'min:1', 'max:120'],
-            'installments.*.id' => ['nullable', 'integer'],
+            'installments.*.id' => ['nullable', 'integer', 'distinct'],
             'installments.*.due_date' => ['required', 'date'],
             'installments.*.amount' => ['required', 'numeric', 'gt:0'],
             'installments.*.notes' => ['nullable', 'string', 'max:255'],
@@ -30,6 +30,10 @@ class UpdateInstallmentsRequest extends FormRequest
             'grace_days' => 'فترة السماح',
             'notes' => 'ملاحظات',
             'installments' => 'الأقساط',
+            'installments.*.id' => 'معرف القسط',
+            'installments.*.due_date' => 'تاريخ استحقاق القسط',
+            'installments.*.amount' => 'قيمة القسط',
+            'installments.*.notes' => 'ملاحظات القسط',
         ];
     }
 }

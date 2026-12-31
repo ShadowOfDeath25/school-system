@@ -50,7 +50,7 @@
                         <td>{{ number_format(($student->total_sum ?? 0) + ($student->exemption_amount ?? 0), 2) }}</td>
                         <td>{{ number_format($student->paid_sum ?? 0, 2) }}</td>
                         <td>{{ number_format($student->exemption_amount ?? 0, 2) }}</td>
-                        <td>{{ number_format(($student->total_sum ?? 0) - ($student->paid_sum ?? 0), 2) }}</td>
+                        <td>{{ number_format($student->remaining_due ?? (($student->total_sum ?? 0) - ($student->paid_sum ?? 0)), 2) }}@if(!empty($student->is_installment_capped)) <span style="font-size:10px;color:#666;">(قسط مستحق)</span>@endif</td>
                         <td>
                             {{ $student->guardian?->phone_number ?? 'غير مسجل' }}
                         </td>
@@ -64,7 +64,7 @@
                         $totalRemaining = 0;
                         foreach($classroom['students'] as $c) {
                             foreach($c as $s) {
-                                $totalRemaining += ($s->total_sum ?? 0) - ($s->paid_sum ?? 0);
+                                $totalRemaining += $s->remaining_due ?? (($s->total_sum ?? 0) - ($s->paid_sum ?? 0));
                             }
                         }
                     @endphp

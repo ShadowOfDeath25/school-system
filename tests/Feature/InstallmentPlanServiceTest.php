@@ -251,6 +251,20 @@ it('validates inline installment edits and protects paid and partially paid rows
         ['id' => $inst[2]->id, 'due_date' => '2026-12-01', 'amount' => 850],
     ]))->toThrow(ValidationException::class);
 
+    // Cannot submit duplicate installment IDs
+    expect(fn () => $service->updateInstallments($plan, [
+        ['id' => $inst[0]->id, 'due_date' => '2026-10-01', 'amount' => 500],
+        ['id' => $inst[1]->id, 'due_date' => '2026-11-01', 'amount' => 500],
+        ['id' => $inst[1]->id, 'due_date' => '2026-11-01', 'amount' => 500],
+    ]))->toThrow(ValidationException::class);
+
+    // Cannot move or add an editable row before the latest fully paid row's due_date (2026-10-01)
+    expect(fn () => $service->updateInstallments($plan, [
+        ['id' => $inst[0]->id, 'due_date' => '2026-10-01', 'amount' => 500],
+        ['id' => $inst[1]->id, 'due_date' => '2026-09-15', 'amount' => 500],
+        ['id' => $inst[2]->id, 'due_date' => '2026-12-01', 'amount' => 500],
+    ]))->toThrow(ValidationException::class);
+
     // Valid edit: change due dates, split row #3 into two rows, update grace_days
     $updated = $service->updateInstallments($plan, [
         ['id' => $inst[0]->id, 'due_date' => '2026-10-01', 'amount' => 500],
@@ -287,6 +301,14 @@ it('freezes paid rows, shrinks partial rows, and regenerates remaining balance',
     ], $this->user);
 
     $alloc->collectPayment($plan, 700, '2026-10-02');
+
+    // Reject regenerating with first_payment_date earlier than latest frozen/shrunk row (2026-11-01)
+    expect(fn () => $service->regenerateRemaining($plan, [
+        'schedule_type' => 'weekly',
+        'generation_mode' => 'count',
+        'first_payment_date' => '2026-10-15',
+        'count' => 2,
+    ]))->toThrow(ValidationException::class);
 
     $regen = $service->regenerateRemaining($plan, [
         'schedule_type' => 'weekly',

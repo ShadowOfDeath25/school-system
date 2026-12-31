@@ -333,3 +333,27 @@ it('caps collection against net total remaining when a post-payment exemption ma
     expect(fn () => app(InstallmentAllocationService::class)->collectPayment($plan, 100, '2026-10-05'))
         ->toThrow(ValidationException::class);
 });
+
+it('syncs batch total_amount and plan down_payment_amount when batch-linked payments are edited or deleted', function () {
+    $student = allocStudent();
+    seedStudentAllFees($student);
+    $plan = allocPlan($student, [1500], ['down_payment_amount' => 0]);
+
+    $service = app(InstallmentAllocationService::class);
+    $downBatch = $service->collectPayment($plan, 300, '2026-09-15', 'مقدم', isDownPayment: true);
+    $plan->forceFill(['down_payment_amount' => 300])->save();
+
+    $downPayments = Payment::where('installment_payment_batch_id', $downBatch->id)->orderBy('id')->get();
+    $downPayments[0]->update(['value' => 150]); // Admin 200 -> 150
+
+    expect((float) $downBatch->fresh()->total_amount)->toBe(250.0)
+        ->and((float) $plan->fresh()->down_payment_amount)->toBe(250.0);
+
+    $regularBatch = $service->collectPayment($plan, 200, '2026-10-05');
+    $regPayments = Payment::where('installment_payment_batch_id', $regularBatch->id)->orderBy('id')->get();
+    $regPayments[0]->delete(); // deletes Admin 50 slice, leaving Tuition 150 slice
+    expect((float) $regularBatch->fresh()->total_amount)->toBe(150.0);
+
+    $regPayments[1]->delete(); // deletes last slice, removing empty batch
+    expect(InstallmentPaymentBatch::find($regularBatch->id))->toBeNull();
+});
